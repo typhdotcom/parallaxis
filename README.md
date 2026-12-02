@@ -1,8 +1,8 @@
 # parallaxis
 
-Multi-clock provability dynamics, arithmetical realization, and `Descent`
-defects over theory extensions, in Lean 4 (`v4.34.1`, importing `../descent`
-and `../incomplete`).
+Multi-clock provability dynamics, arithmetical realization, `Descent` defects
+over theory extensions, and quantum-channel clock-skew error correction, in
+Lean 4 (`v4.34.1`, importing `../descent`, `../incomplete`, and `../anamnesis`).
 
 The library maps four exact regimes of self-referential provability across
 clocks (theory extensions and intuitionistic vantage points):
@@ -53,8 +53,8 @@ clocks (theory extensions and intuitionistic vantage points):
 
 ## Lean (`Parallaxis`)
 
-All thirteen modules build cleanly with zero `sorry` and zero `native_decide`; all
-102 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
+All fourteen modules build cleanly with zero `sorry` and zero `native_decide`;
+all 120 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
 via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
 
 - `Parallaxis/Basic.lean`: `Clock := ℕ → Bool`, multi-clock systems `MSys V E C`
@@ -313,6 +313,36 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
     `d₁, d₂ ≥ 2`, and 3-layer radial Singleton codes with `t_mid ≥ 1` admit
     simultaneous coexistence of frozen outer rind, stretched-horizon gap shell,
     and active deep core.
+- `Parallaxis/QuantumChannel.lean`: **Anamnesis-Backed Quantum Channels, Choi
+  Certificates, Exact 3-Qutrit ADH Decoupling, and Three-Zone Channel
+  Separation**:
+  - `bellState`, `bellState_isPure`, `traceRight_bellState`, `choiState`,
+    `choiState_eq_iff`, `choiState_conjMap_isPure`, and
+    `vonNeumannEntropy_choiState_isometry`: constructs normalized Choi density
+    operators on `Anamnesis.Density` for any `Anamnesis.IsChannel`, proves
+    Choi–Jamiołkowski faithfulness (`choiState Φ = choiState Ψ ↔ Φ = Ψ`), and
+    proves every isometric channel `conjMap V` has a pure Choi state with zero
+    `Anamnesis.vonNeumannEntropy`.
+  - `depolChannel_preserves_uniform`, `choiState_depolChannel`, and
+    `depolChannel_choiState_ne_isometry`: universal discriminating separation
+    for every dimension `|ι| ≥ 2`—the completely depolarizing channel preserves
+    `Density.uniform ι` identically yet has Choi state `Density.uniform (ι × ι)`,
+    which is never pure and therefore differs from `conjMap U` for every
+    isometry/unitary `U`.
+  - `adhV_isometry`, `adh_refDecoupled_all_sites`, `adh_site2_marginal_uniform`,
+    `unrecV_isometry`, `unrecV_refSite2_eq_bell`, `unrecV_not_refDecoupled_site2`,
+    and `unrecV_active_pair_blind`: formalizes the exact 3-qutrit
+    Almheiri–Dong–Harlow encoder `adhV`, proves `adhVᴴ * adhV = 1`, proves exact
+    ADH eq. 19 reference decoupling `ρ_RE = (I/3) ⊗ (I/3)` on all three erased
+    sites `E ∈ {0, 1, 2}`, proves single-site marginals are `I/3` for every
+    logical `Density (Fin 3)`, and proves the unrecoverable negative control
+    `unrecV` is isometric yet active-pair blind with pure Bell marginal on site 2.
+  - `isChannel_inducedLogicalChannel`,
+    `inducedLogicalChannel_eq_conjMap_of_recovery`, and
+    `three_zone_channel_separation`: proves CPTP closure of hierarchical
+    logical-channel contraction `conjMap Vᴴ ∘ₗ R ∘ₗ Φ_phys ∘ₗ conjMap V`, exact
+    unitary collapse under recovery, and pairwise channel + Choi separation of
+    exact freeze, non-unitary stretched-horizon gap channels, and coherent ticks.
 
 ## Experiments
 

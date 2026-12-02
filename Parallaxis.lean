@@ -11,3 +11,4 @@ import Parallaxis.Heyting
 import Parallaxis.Completion
 import Parallaxis.Endogenous
 import Parallaxis.QuantumGap
+import Parallaxis.QuantumChannel

@@ -23,5 +23,9 @@ path = "../descent"
 name = "incomplete"
 path = "../incomplete"
 
+[[require]]
+name = "anamnesis"
+path = "../anamnesis"
+
 [[lean_lib]]
 name = "Parallaxis"
