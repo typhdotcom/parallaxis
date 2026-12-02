@@ -306,13 +306,23 @@ Run all three Python scans with `nu tasks.nu experiments`:
 - `experiments/heyting_parallax.py`: verifies `parallaxFrame5` ruler lock,
   purely constructive hole, ruler-locked bimodal `HSys` ignition, and
   `sawtoothFrame N` Gödel-sentence oscillation.
-- `experiments/quantum_testbed.py`: quantum-physics falsification suite (`nu tasks.nu quantum`,
-  via `uv` + `numpy`) testing how the four multi-clock regimes behave in finite-dimensional
-  Hilbert spaces: 3-qutrit ADH and `[[5,1,3]]` HaPPY holographic QEC under boundary clock
-  freezing/skew (revealing the $n \\ge 4t+1$ quantum decoherence gap between exact recovery
-  and frame-0 freeze), mutually-gated Page–Wootters / Wheeler–DeWitt deadlock vs. tunneling,
-  unitary Ising vs. causal-record CPTP two-clock vacuum ignition, and horizon entanglement
-  vs. local firewall checks and dynamical flip-density metrics.
+- `experiments/quantum_testbed.py`: verified quantum-physics falsification suite
+  (`nu tasks.nu quantum`, via `uv` + `numpy`) enforcing density-matrix validity,
+  explicit outcome tolerances, and maintained fault-detection tests across four
+  finite-dimensional models:
+  - 3-qutrit ADH reference-decoupling erasure certificates (`rho_RE = rho_R ⊗ rho_E`
+    on all three sites, rejecting an unrecoverable negative-control encoder)
+    separated from unknown-location Knill–Laflamme checks, plus `[[5,1,3]]` HaPPY
+    syndrome recovery, frame-0 freeze, intermediate decoherence gap, Haar-random
+    rogue clock, staggered skew, and 3-qubit continuous-angle sweep;
+  - mutually-gated Page–Wootters / Wheeler–DeWitt deadlock, live-seed
+    superpositions, tunneling escape, and history-state entropy;
+  - unitary 4-qubit Ising vs. 3-level causal-record CPTP two-clock vacuum ignition;
+  - binary-chain flip-density / Markov-1 conditional entropy, and a 4-qubit cut
+    reporting bipartite entanglement `S(rho_A)`, single-qubit marginal deviation
+    `max_i ||rho_i - I/2||` (1-body invariance only), and the named two-body
+    interaction energy `⟨H_int⟩` for `H_int = -Z_0 Z_1 - Z_2 Z_3` (which shifts
+    from `-2` to `0` on the first step, rejecting blanket local-energy invariance).
 
 ## Usage
 
