@@ -9,3 +9,4 @@ import Parallaxis.Arith
 import Parallaxis.ArithWitnesses
 import Parallaxis.Heyting
 import Parallaxis.Completion
+import Parallaxis.Endogenous

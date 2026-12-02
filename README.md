@@ -53,8 +53,8 @@ clocks (theory extensions and intuitionistic vantage points):
 
 ## Lean (`Parallaxis`)
 
-All eleven modules build cleanly with zero `sorry` and zero `native_decide`; all
-78 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
+All twelve modules build cleanly with zero `sorry` and zero `native_decide`; all
+88 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
 via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
 
 - `Parallaxis/Basic.lean`: `Clock := ℕ → Bool`, multi-clock systems `MSys V E C`
@@ -253,6 +253,39 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
     level and vertex whenever `rogueCount W_ref W ≤ t` (even for arbitrarily
     skewed, paused, or frozen rogue clocks), whereas `frozenCount W ≥ t + 1`
     freezes the encoded system permanently at frame `0`.
+- `Parallaxis/Endogenous.lean`: **Endogenous Mutual Clocking, Logical
+  Reciprocity, Catalytic Immunity, and Currency Transduction**:
+  - `mutual_timeWarp`, `mutual_interval_law`, `mutual_rigidity_dichotomy`, and
+    `mutual_starvation_witness`: closing a 1-clock universe by letting `(A, outA)`
+    and `(B, outB)` clock each other preserves the 2-flip Interval Law and
+    forces an exact dichotomy—if `B`'s mutual limit at `outB` is `true`, `A` is
+    100% rigid (identical limit and holes to `fullClock`), whereas if `false`,
+    `A` freezes at a finite snapshot. Two solo-`true` Gödel sentences
+    (`goedel1Sys`) succeed under one-way clocking (`limit = true` on both sides)
+    yet deadlock at frame `0` into permanent `false` with zero ticks under
+    mutual clocking (**Mutual Starvation**).
+  - `logical_reciprocity`: on the connected 3-vertex bimodal system `recipSys`
+    (`out = 0`, its own Gödel sentence), one-way coupling preserves the
+    observer's closure (`limit 1 = true`, `¬ IsHole 2`) while igniting the
+    observed (`limit 1 = false`, vertex `2` becomes a hole for both clocks);
+    mutual coupling breaks closure on **both** subsystems simultaneously.
+  - `vacuumImmune_tfae` & `immuneVacuumSys_nontrivial_immune`: **Universal-Catalyst
+    Theorem for Vacuum Immunity**—4-way `List.TFAE` proving that a bimodal
+    `MSys` has `stabM (pairClock W₀ W₁) = 0` for *every* clock pair `(W₀, W₁)`
+    (infinite or finite) iff it survives all infinite pairs iff it survives the
+    three minimal `Con(T)` probes `(fullClock, fullClock)`,
+    `(fullClock, skipClock {0})`, and `(skipClock {0}, fullClock)` iff its
+    frame-0 failing-edge survival tables preserve `evalAt (fun _ => true)`.
+    `immuneVacuumSys` exhibits a nontrivial two-clock immune vacuum with
+    genuinely dying edges on both clocks.
+  - `Heyting.seed_bit_conservation`, `Heyting.flat_goedel_bias_dominates`, and
+    `Heyting.sawtooth_currency_transduction`: establishes the 1-bit Seed ledger
+    `seedBias p + binEntropy p ≥ Real.log 2` for `p ∈ [0, 1]`, proves that on
+    every flat Heyting–GL frame and every `acc`-chain of length `N + 1` the
+    Gödel sentence `goedelMSys` recovers classical negation (`g ↔ ¬□_i g`), is
+    `False` at most once, and satisfies `seedBias ≥ ((N - 1) / (N + 1)) * log 2`,
+    while on the ruler-locked `sawtoothFrame (2 * m + 1)` it hits `freq = 1 / 2`,
+    `seedBias = 0`, and `binEntropy = Real.log 2` identically.
 
 ## Experiments
 

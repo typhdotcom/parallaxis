@@ -78,3 +78,13 @@ import Parallaxis
 #print axioms Parallaxis.vacuumIgnition_iff_firstTick_ne
 #print axioms Parallaxis.majEncode_exact_recovery
 #print axioms Parallaxis.majEncode_freezes_at_threshold
+#print axioms Parallaxis.mutual_timeWarp
+#print axioms Parallaxis.mutual_interval_law
+#print axioms Parallaxis.mutual_rigidity_dichotomy
+#print axioms Parallaxis.mutual_starvation_witness
+#print axioms Parallaxis.logical_reciprocity
+#print axioms Parallaxis.vacuumImmune_tfae
+#print axioms Parallaxis.immuneVacuumSys_nontrivial_immune
+#print axioms Parallaxis.Heyting.seed_bit_conservation
+#print axioms Parallaxis.Heyting.flat_goedel_bias_dominates
+#print axioms Parallaxis.Heyting.sawtooth_currency_transduction
