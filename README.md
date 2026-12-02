@@ -53,8 +53,8 @@ clocks (theory extensions and intuitionistic vantage points):
 
 ## Lean (`Parallaxis`)
 
-All fourteen modules build cleanly with zero `sorry` and zero `native_decide`;
-all 128 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
+All fifteen modules build cleanly with zero `sorry` and zero `native_decide`;
+all 144 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
 via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
 
 - `Parallaxis/Basic.lean`: `Clock := ℕ → Bool`, multi-clock systems `MSys V E C`
@@ -356,6 +356,37 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
     logical-channel contraction `conjMap Vᴴ ∘ₗ R ∘ₗ Φ_phys ∘ₗ conjMap V`, exact
     unitary collapse under recovery, and pairwise channel + Choi separation of
     exact freeze, non-unitary stretched-horizon gap channels, and coherent ticks.
+- `Parallaxis/QuantumNoCloning.lean`: **Operational No-Cloning Derivation of the
+  Quantum Singleton Bound, Bit-Flip Sharp-Cliff Separation, and Exact `[[5,1,3]]`
+  HaPPY Channels**:
+  - `purity_traceRight_eq_traceLeft`, `no_complementary_decoupling`,
+    `quantum_singleton_from_no_cloning`, and
+    `operational_quantum_singleton_forces_gap`: proves bipartite purity symmetry
+    `Tr(ρ_A²) = Tr(ρ_B²)` for pure states in `Anamnesis`, derives complementary
+    no-cloning (`¬(ρ_RA = ρ_R ⊗ ρ_A ∧ ρ_RB = ρ_R ⊗ ρ_B)` for `2 ≤ |ι_R|`), and
+    proves the Quantum Singleton bound `2 * d - 1 ≤ n` directly from
+    `(d - 1)`-site reference decoupling (`DecoupledOnSites`), discharging the
+    Singleton assumption of `QuantumGap.quantum_singleton_forces_gap`.
+  - `rep3V_isometry`, `isChannel_rep3Recovery`,
+    `rep3_sharp_cliff_all_quantum_states`, and `rep3_not_decoupled_site0`:
+    formalizes the 3-qubit bit-flip code `rep3V` and its 4-Kraus recovery
+    `rep3Recovery`, proving a zero-gap sharp cliff across all 8 freeze patterns
+    under `X ⊗ X ⊗ X` for *every* quantum density matrix (`k ≤ 1` gives exact
+    `conjMap pauliX`, `2 ≤ k` gives exact `conjMap 1`), while proving why it
+    evades no-cloning (`¬ DecoupledOnSites rep3V {0}` because single-site `Z₀`
+    already leaks logical `Z`).
+  - `happyV_isometry`, `happy_knill_laflamme`, `isChannel_happyRecovery`,
+    `happyV_transversal_K`, `isChannel_happyChannel`,
+    `depolChannel_eq_pauli_avg`, `happy513_three_phase_channels`, and
+    `happy513_unconditional_three_zone_separation`: formalizes the exact 5-qubit
+    `[[5,1,3]]` HaPPY encoder `happyV`, 16-syndrome Knill–Laflamme conditions,
+    CPTP recovery `happyRecovery`, transversal Clifford tick `cliffordK = S * H`,
+    and exact induced bulk channel for all 32 boundary freeze subsets
+    (`k ≤ 1 ↦ conjMap cliffordK`, `k = 2 ↦ (1/4) • conjMap cliffordK + (3/4) • depolChannel Bool`,
+    `k = 3 ↦ (1/4) • conjMap 1 + (3/4) • depolChannel Bool`, `k ≥ 4 ↦ conjMap 1`),
+    unconditionally discharging every assumption of
+    `QuantumChannel.three_zone_channel_separation` without assuming a mixed
+    horizon channel.
 
 ## Experiments
 
