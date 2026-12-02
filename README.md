@@ -54,7 +54,7 @@ clocks (theory extensions and intuitionistic vantage points):
 ## Lean (`Parallaxis`)
 
 All fourteen modules build cleanly with zero `sorry` and zero `native_decide`;
-all 120 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
+all 128 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
 via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
 
 - `Parallaxis/Basic.lean`: `Clock := ℕ → Bool`, multi-clock systems `MSys V E C`
@@ -329,14 +329,27 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
     `Density.uniform ι` identically yet has Choi state `Density.uniform (ι × ι)`,
     which is never pure and therefore differs from `conjMap U` for every
     isometry/unitary `U`.
-  - `adhV_isometry`, `adh_refDecoupled_all_sites`, `adh_site2_marginal_uniform`,
-    `unrecV_isometry`, `unrecV_refSite2_eq_bell`, `unrecV_not_refDecoupled_site2`,
-    and `unrecV_active_pair_blind`: formalizes the exact 3-qutrit
-    Almheiri–Dong–Harlow encoder `adhV`, proves `adhVᴴ * adhV = 1`, proves exact
-    ADH eq. 19 reference decoupling `ρ_RE = (I/3) ⊗ (I/3)` on all three erased
-    sites `E ∈ {0, 1, 2}`, proves single-site marginals are `I/3` for every
-    logical `Density (Fin 3)`, and proves the unrecoverable negative control
-    `unrecV` is isometric yet active-pair blind with pure Bell marginal on site 2.
+  - `adhV_isometry`, `adhV_logicalX`, `adh_refDecoupled_all_sites`,
+    `adh_site2_marginal_uniform`, `unrecV_isometry`, `unrecV_refSite2_eq_bell`,
+    `unrecV_not_refDecoupled_site2`, `unrecV_active_pair_blind`,
+    `d10Transport_conj_adhFullTick`, `d10ControlV_isometry`,
+    `d10ControlV_logicalX`, `d10ControlV_active_pair_blind`,
+    `d10ControlV_partial_tick_active_pair_eq`,
+    `d10ControlV_refSite2_eq_transported_bell`, and
+    `d10ControlV_not_refDecoupled_site2`: formalizes the exact 3-qutrit
+    Almheiri–Dong–Harlow encoder `adhV` together with the production physical
+    tick `adhFullTick = Z3 ⊗ (X3 Z3) ⊗ (X3² Z3)`, proves `adhVᴴ * adhV = 1`,
+    proves `adhFullTick * adhV = adhV * qutritX`, proves exact ADH eq. 19
+    reference decoupling `ρ_RE = (I/3) ⊗ (I/3)` on all three erased sites
+    `E ∈ {0, 1, 2}`, and proves the site-2 marginal is `I/3` for every logical
+    `Density (Fin 3)`. Transports the canonical site-2 building block `unrecV`
+    by the local unitary `d10Transport = I ⊗ d10W1 ⊗ d10W2` (mapping
+    `(adhU0, adhU1, adhU2)` to `(Z3, Z3, X3)`) to construct the fixed-tick
+    formal D10 negative control `d10ControlV`, proving isometry, full-product
+    logical-`X` intertwining with the exact production ADH factors, all-input
+    active-pair blindness, all-input active-pair agreement with the logical-`X`
+    target after the partial tick `adhPartialTick = adhU0 ⊗ adhU1 ⊗ I`, and
+    site-2 reference-decoupling failure (transported pure Bell state).
   - `isChannel_inducedLogicalChannel`,
     `inducedLogicalChannel_eq_conjMap_of_recovery`, and
     `three_zone_channel_separation`: proves CPTP closure of hierarchical
