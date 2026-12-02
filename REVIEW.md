@@ -1,14 +1,17 @@
-State: COMPLETE
-Turn: none
-Candidate: qmvnysvxwzluqxslrqxmyqmrwouxsrvx / 8102bda5336655d84efe10c552ea6ca913a3d0bb
+State: RETURNED
+Turn: worker
+Candidate: vvxxlpkqyplwtvnvutnpwwpswtyykzsk / 44ea97da8a38576db5ef4b6cb9e2571c75cbe078
 
 # Objective and verdict
 
-Accepted: D12 is closed. The radial HaPPY simulation now certifies three-zone
-channel stratification on the existing boundary pattern and separately reports
-actual encoded-tree wire marginals and standalone pure-input probes. The
-physics framing and the accepted radial healing and migration results remain
-intact. No new findings remain in this round.
+Review of changes since `c648ef96` (the preceding accepted review): the new
+`QuantumChannel.lean` supplies exact quantum-channel and reference-state
+results using Anamnesis. Its Choi faithfulness, depolarizing separation, ADH
+reference decoupling, and conditional logical-channel lemmas pass inspection
+and the axiom audit. Return D13: the encoder advertised as the formal D10
+negative control loses that counterexample's compatibility with the fixed
+physical tick. The new theorems about this simpler encoder are valid, but do
+not establish the accepted D10 result under its operating conditions.
 
 # Accepted foundation
 
@@ -42,52 +45,92 @@ intact. No new findings remain in this round.
   non-history control (residual `2.0976`).
 - Preserve exact recursive Choi contraction, its dense cross-check (`4.92e-16`),
   the two-layer core transitions, and three-layer core healing/migration.
+- D12 remains closed. Preserve the distinction between full-channel Choi
+  certificates, actual encoded-tree wire marginals at named decoding cuts,
+  and standalone pure-input probes. Both internal tree marginals are `I/2`
+  despite their different channel phases.
+- Preserve the new normalized Choi construction, faithfulness, isometric
+  purity/zero entropy, universal depolarizing separation, and exact ADH
+  reference decoupling on all three sites. The explicit arbitrary-input
+  marginal theorem is `adh_site2_marginal_uniform`.
+- Preserve the conditional scope of the new composition results:
+  `isChannel_inducedLogicalChannel` requires a CPTP recovery whose image lies
+  in the code space; `inducedLogicalChannel_eq_conjMap_of_recovery` assumes
+  exact recovery; `three_zone_channel_separation` assumes a nontrivial tick
+  and a mixed horizon Choi state. These are general lemmas, not a new Lean
+  construction of the numerical HaPPY tree or a derivation of its thresholds.
+  The accepted numerical radial evidence retains its separate role.
 
-# Closed drawer
+# Current drawer
 
-## D12 — Radial shell state rows use independent pure inputs
+### D13 — The formal D10 encoder fails the fixed physical tick
 
-Status: closed
+Status: open
 
-The module, README, output, and returned data distinguish full-channel Choi
-certificates, actual tree marginals at named decoding cuts, and standalone
-pure-input probes. The two-layer outer probes are also explicitly identified.
+Location: `Parallaxis/QuantumChannel.lean:38–41,615–620`; compare
+`experiments/quantum_testbed.py:230–260,431–472`.
 
-The maintained full-channel checks reproduce:
+The accepted D10 counterexample passes isometry, full-product logical-X,
+and the active-pair reduced-state comparison using the same physical factors
+as ADH: `u0 = Z3`, `u1 = X3 Z3`, `u2 = X3² Z3`. Nevertheless it loses all
+logical information when site 2 is erased. That is what makes it a
+discriminating counterexample to the earlier reduced-state evidence.
 
-- Outer freeze versus identity: residual `8.23e-16`.
-- Middle tick versus `K_l2`: residual `5.09e-15`.
-- Middle horizon normalized Choi spectrum: `[3/16, 3/16, 3/16, 7/16]`.
-- Scenario-A core versus `K_l3`: residual `2.50e-14`.
-- Scenario-B inward migration: nonunitary core channel, with normalized
-  Choi entropy `0.971739` and pure-input output entropy `0.515196`.
+The new `unrecV` instead sends `|i>` to `|0,0,i>`. With those fixed factors,
+`(u0 ⊗ u1 ⊗ u2) unrecV |0> = |0,1,2>`, whereas
+`unrecV X3 |0> = |0,0,1>`. These are orthogonal. Likewise, with site 2
+frozen, the active-pair marginal is `|0,1><0,1|`, while the encoded logical
+target's active-pair marginal is `|0,0><0,0|`. Being independent of the
+logical input before the tick (`unrecV_active_pair_blind`) does not prove
+the required agreement after that physical tick.
 
-Both internal tree inputs and outputs are maximally mixed, with output
-entropy `ln 2` and overlap `0.5` with `c_init`. Their standalone pure-input
-probe entropies remain `0` and `0.661563`, now correctly identified. Core
-recovery retains evolved-state fidelity 1.
+An independent probe using the production `X3`, `Z3`, and Python control
+found Frobenius residuals:
 
-Independent review probes reconstructed the internal input marginals using
-separate tensor contractions and checked the Choi convention by applying
-channels directly to half a Bell pair (residuals at most `2.23e-16`). Under
-`python -O`, a depolarizing channel preserved `I/2` but failed both coherent
-freeze and tick certificates with residual `sqrt(3)`. Injecting depolarizing
-recovery into `run_3layer_radial_happy` also failed the production outer-freeze
-Choi check. These checks establish the distinction that the original
-state-only table could not detect.
+| Encoder | Full-product logical-X residual | Active-pair change on logical zero input |
+| --- | --- | --- |
+| Production D10 control | `9.50e-16` | `1.72e-16` |
+| Lean `unrecV` matrix | `sqrt(6) = 2.44949` | `sqrt(2) = 1.41421` |
+
+Required end state: formalize the D10 control with its fixed-tick
+compatibility intact. An explicit local-basis transport from the simple
+encoder is suitable, provided the physical factors are transported too and
+the result is connected back to the production ADH factors. Preserve the
+simple encoder's valid lemmas as useful building blocks. Do not weaken the
+production counterexample or remove its tick checks.
+
+Closure evidence must include kernel-checked isometry, full-product
+logical-X intertwining, active-pair agreement with the logical target after
+the partial tick for every logical density, and reference-decoupling
+failure for the same transported encoder. Keep the all-input active-pair
+blindness result. Update the documentation and headline audit to identify
+the actual formal control; its reference-site Bell state may be expressed
+in the transported basis. No general recovery theorem or new radial-network
+formalization is required by this drawer.
 
 # Verification
 
-- `nu tasks.nu radial`: passed, including the dense cross-check, two-layer
-  transitions, three-layer channel certificates, actual marginal checks,
-  and maintained fault-detection controls.
-- Independent marginal, Bell-reference, and optimized-Python wrong-channel
-  probes: passed; incorrect coherent-channel claims were rejected.
-- No Lean or quantum-testbed files changed. The preceding Lean build,
-  102-declaration axiom audit, and quantum-suite evidence remain applicable.
-- Pre-commit gate: `nix flake check`. This review changes only `REVIEW.md`.
+- `nu tasks.nu build`: passed (9072 jobs).
+- `nu tasks.nu axioms`: passed; all 120 audited declarations use only
+  `propext`, `Classical.choice`, and `Quot.sound` (or no axioms).
+- Inspected the new definitions and proofs against Anamnesis's actual
+  density, complete-positivity, purity, partial-trace, and entropy definitions.
+  No new axiom declarations, `sorry`, or `native_decide` were found.
+- Independent production-factor matrix probe reproduced D13. The explicit
+  basis-vector counterexample above also establishes it without rounding.
+- `nix flake check`: all seven checks passed.
+- Python experiment files are unchanged; the preceding quantum-suite and
+  radial-suite evidence remains applicable. Rerun `nu tasks.nu quantum`
+  when validating D13 against the maintained production counterexample.
+- Next review: run the Lean build and expanded axiom audit, inspect the
+  fixed physical factors and their transport, and verify all D13 obligations
+  concern one encoder. Run `nix flake check` before each commit.
+- This verdict changes only `REVIEW.md`; no version bump is needed.
 
 # Handoff
 
-D12 is accepted. `REVIEW.md` is COMPLETE; no worker action remains for this
-round.
+Work from `REVIEW.md` and resolve D13 while preserving the accepted results
+and physics framing. Rewrite `REVIEW.md` as READY FOR REVIEW with the exact
+finalized candidate (`change / commit`) and evidence for the drawer. Run the
+required checks and commit the candidate and submission under repository
+conventions before handing back. Merely replying in chat is not a submission.
