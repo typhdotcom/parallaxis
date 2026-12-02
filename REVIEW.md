@@ -1,138 +1,213 @@
-State: COMPLETE
-Turn: none
-Candidate: nonkwktzwttrquxurqywxuupxtwwmzuv / 31730615e82be5f9ec7fcecc9e20ec50abdf3f62
+State: RETURNED
+Turn: worker
+Candidate: qrrnryxytsotwuskqptqrwyzzqoklzts / 58145b16454d8e2bae8420ac491681c5dad6f16e
 
 # Objective and verdict
 
-Accepted with the presentation corrections below. `Endogenous.lean` defines
-mutually generated clocks, proves their reduction to the existing semantics,
-establishes rigidity or starvation for single-clock coupling, constructs a
-bimodal coupling witness, characterizes universal vacuum immunity by finite
-probes, and derives frequency-based bias and entropy results on Heyting frames.
-No worker action remains.
+Returned: the quantum testbed executes and produces numerical results, but
+three reproduced verification defects prevent acceptance as a falsification
+suite. Fix the failure detection, the ADH recovery certificate, and the scope
+of the local-energy diagnostic. These findings concern specific computations
+and inferences; they do not adjudicate the broader physics program.
 
-The candidate adds the module, its import, ten axiom audits, and README
-coverage. The reviewer corrected terminology and scope in the README and
-module comments. Definitions and proofs are unchanged.
+This candidate adds `experiments/quantum_testbed.py`, the `quantum` task, and
+README coverage. No Lean definitions or proofs changed. This review modifies
+only `REVIEW.md`; the worker owns the implementation and documentation fixes.
 
 # Accepted foundation
 
-- D1–D6 remain closed. Preserve the matching-domain stabilization comparisons,
-  negative controls, and single-clock active-change bound in `TimeWarp.lean`,
-  `Witnesses.lean`, and `Separations.lean`.
-- Preserve the original `MSys` Interval Law, Time-Warp, stabilization, and
-  infinite-clock consensus under their stated hypotheses.
-- `General.lean` owns the exact bound
-  `if n = 0 then 0 else k * (n + 1)` with parameterwise attainment, including
-  empty cases and infinite clocks.
-- `Schism.lean` concerns quantified level semantics. The arithmetic modules
-  concern clock-indexed, separately compiled sentence families under their
-  letterless-formula, `TablesFor`, well-formedness, classical-logic, and
-  soundness assumptions. They do not realize quantified schism or the Heyting
-  constructions. Preserve the distinction between modal levels, truth, and
-  implication-provability.
-- `Heyting.lean` establishes ruler-locked spatial parallax, the sufficient
-  flatness condition for the Interval Law, and unbounded finite oscillation
-  across a family of frames. Flatness is not an iff classification.
-- `Completion.lean` establishes the arbitrary-infinite-pair synchronization
-  dichotomy, the unequal-first-tick ignition criterion, and majority recovery
-  with its freezing threshold. Majority recovery requires a fixed majority
-  of matching clock functions; hole comparisons also fix the observer.
+- D1–D8 remain closed. Preserve the matching-domain comparisons, negative
+  controls, Time-Warp, Interval Law, stabilization, and infinite-clock
+  consensus in the existing Lean modules.
+- Preserve `General.lean`'s exact parameterwise bound and attainment, and
+  `Completion.lean`'s synchronization dichotomy, first-tick ignition criterion,
+  and majority-recovery results with their stated assumptions.
+- The arithmetic bridge realizes clock-indexed sentence families under its
+  documented assumptions. Quantified schism and the Heyting constructions
+  retain their separate semantic domains.
+- Preserve Heyting ruler lock, spatial parallax, the sufficient flatness
+  condition, and the universal finite sawtooth family. Preserve the endogenous
+  clock correspondences, starvation and coupling witnesses, vacuum-immunity
+  characterization, and frequency-based entropy results.
+- Existing observer and entropy distinctions remain in force: hole status
+  depends on its observer; marginal frequency does not determine temporal
+  ordering. The new flip-density and conditional-entropy calculations are
+  useful additions to that distinction.
+- Keep the quantum investigation and its numerical constructions. This round
+  requires discriminating checks and conclusions tied to their measurements,
+  without a blanket demand to justify the entire physics program.
 
-# Accepted results and scope
+# Current drawers
 
-`mutualBoxes` updates both subsystems from their previous survival tables.
-Its correspondence with `boxesAt` for the generated clocks is proved by
-induction, so the existing single-clock Time-Warp and Interval Law apply
-without treating the generated clocks as independent inputs. If the partner's
-output limit is true, its clock eventually ticks at every level and the
-receiving subsystem retains its base limit and endogenous-clock hole status.
-If false, the receiving subsystem freezes at a finite tick-count snapshot.
-Two Gödel systems supply the starvation witness: each succeeds alone and in
-the stated one-way setup, but together neither ever supplies the initial tick.
+## D9 — Incorrect channel outputs do not fail the suite
 
-`coupledBoxes` retains a full baseline clock and generates each second clock
-from the partner's output. The correspondence with ordinary `MSys` semantics
-is proved for arbitrary coupled systems. The concrete `recipSys` witness
-keeps output vertex zero autonomous, while vertices one and two respond to
-the received clock. The one-way source stays on its synchronized baseline;
-the recipient changes its limit and acquires holes. Connecting both directions
-produces those changes on both copies. This is an explicit witness, not a
-universal claim about coupled systems or a claim of feedback into the outputs.
+Status: open
 
-`vacuumImmune_tfae` holds for arbitrary finite bimodal `MSys`: universal
-constancy from frame zero, constancy for every infinite pair, constancy on
-three specified probe runs, and the finite frame-zero survival criterion are
-equivalent. The proof tracks whether each clock has ever ticked; preservation
-of the initial values restricts all reachable tables to four possibilities.
-The theorem includes finite and permanently frozen clocks. The maintained
-immune witness has dying edges on both clocks, despite constant vertex values.
+Relevant code: `apply_kraus`, `run_testbed_1`, `run_testbed_3`, and `main` in
+`experiments/quantum_testbed.py`; particularly the unconditional recovery
+conclusions near lines 391–400. Constructor assertions check some matrices,
+but the claimed recovery/freeze/ignition outcomes are mostly printed.
 
-`seed_bit_conservation` is a lower bound for two functions of an empirical
-frequency: scaled absolute imbalance and binary Shannon entropy in nats.
-On flat frames, the Gödel predicate has at most one false position along an
-accessibility chain, giving the stated frequency and bias bounds. On each
-`sawtoothFrame (2 * m + 1)`, parity gives exactly half true positions, hence
-zero bias and binary entropy `log 2`. These are finite-chain marginal
-statistics, not a temporal entropy rate or a conserved dynamical quantity.
+A disposable probe imported the module, replaced only
 
-# Closed drawers
+```python
+q.apply_kraus = lambda rho, kraus: np.zeros_like(rho)
+```
 
-- D1, D2, D3, D4, D5, and D6 remain closed.
+and called `q.main()` with normal assertions enabled. It returned successfully.
+The output simultaneously contained:
 
-## D7 — Direction and scope of the coupling witness
+```text
+1 arbitrary Haar-random rogue clock ... F(evolved) = 0.0000000000
+t=1 frozen/rogue clock gives EXACT recovery (F=1.0),
+```
 
-Status: closed
+The mutation is a test of failure detection, not a proposed physical channel.
+It demonstrates that invalid channel results and failed headline predictions
+can leave the advertised suite successful.
 
-The candidate called `A` the one-way observer and `B` the observed, while its
-actual construction supplies `A`'s output as a clock to `B`. Its own coupling
-definition describes the recipient as observing the partner. This reversal
-obscured which subsystem reads which output and which subsystem changes.
+A second probe replaced recovery with the trace-preserving identity channel
+(`lambda rho, kraus: rho.copy()`). `run_testbed_1()` again returned successfully,
+reporting one-rogue fidelity `0.0000466895` alongside the same exact-recovery
+conclusion. Checking trace preservation alone would therefore be insufficient.
 
-The reviewer replaced the labels with clock source and recipient, specifying
-`A → B`. The presentation also records the exact scope established by
-`recipSys_val0_any`: each output remains `skipClock {0}` under every partner
-clock. The witness's two directed effects use autonomous emitted clocks.
-The proved limit and hole changes are preserved without attributing an
-unproved change in the emitted clocks to mutual observation.
+Required end state: compute named measurements, check state validity and the
+expected numerical outcomes with explicit tolerances, and make failed checks
+produce a nonzero exit. Success statements must depend on those checks. Keep
+exploratory values distinguishable from asserted predictions. Cover the
+recovery, freezing, clock-skew, deadlock, and ignition cases actually advertised
+by the existing command; this does not require enlarging their physical scope.
 
-## D8 — Marginal entropy and a lower bound, not lossless temporal conversion
+Closure evidence: the unmodified `nu tasks.nu quantum` succeeds; the zero-output
+channel mutation fails. A trace-preserving but incorrect recovery mutation,
+such as returning the input state unchanged, must also fail the claimed
+one-rogue recovery case. This separates state-validity checks from checks of
+the intended dynamics. Preserve these fault-detection cases as maintained tests.
 
-Status: closed
+## D10 — The ADH reduced-state match does not certify erasure recovery
 
-The candidate described the balanced sawtooth result as “100% oscillation
-entropy” and a ledger shifting “losslessly.” `chainFreq` counts true positions;
-`binEntropy` uses only that frequency. For example, `0101` and `0011` have
-the same ledger values despite different change patterns. The perfectly
-alternating sawtooth trace is deterministic and still has maximal binary
-marginal entropy when a chain position is sampled uniformly.
+Status: open
 
-The reviewer made that sampling interpretation explicit and described the
-sawtooth equality as attainment of the proved lower bound. There is no
-formal transformation transporting an invariant from a flat frame to a
-sawtooth frame, and the general ledger theorem is an inequality. The exact
-frequency, bias, entropy, and ruler-lock results remain accepted unchanged.
+Relevant code: `build_adh_qutrit_code` and the known-erasure block in
+`run_testbed_1`, approximately lines 96–154 and 260–298.
 
-# Verification
+The block compares an active pair's reduced state after a missed third-site
+gate with its reduced state after all three product gates. Once the full
+product gate implements the target logical operation, this equality follows
+from invariance of partial trace under a unitary on the traced-out site. It
+holds independently of whether the active pair retains logical information.
+The analogous frozen-pair comparison has the same limitation.
 
-- `lake build`: passed, 9058 jobs reported.
-- `lake env lean scripts/Axioms.lean`: all 88 declarations audited with no
-  axioms beyond `propext`, `Classical.choice`, and `Quot.sound`.
-- Disposable Lean probes passed on the public constructions: isolated and
-  coupled `recipSys` traces, autonomous output samples, zero ticks for both
-  starving Gödel systems, genuine edge deaths under one-sided clocking,
-  and constant immune-witness values under finite clocks.
-- Probes also checked equal true-counts under temporal rearrangement and
-  zero bias at frequency one half.
-- `nix flake check`: passed all seven checks after the prose corrections;
-  required again for the final review artifact before committing.
+A negative control using the production factors `u0 = Z`, `u1 = XZ`, and
+`u2 = X²Z` passed both isometry and logical-X checks and the active-pair match:
 
-The full new module was inspected, including recursion, semantic
-correspondence, observer clocks in hole comparisons, both directions of the
-immunity criterion, the entropy inequality, and chain cardinality proofs.
-Finite probes supplement these universal proofs and do not replace them.
-Unchanged Python experiments were not rerun. Disposable probes were removed.
+```text
+isometry residual:                         3.34e-16
+full product gate vs. logical-X residual:  9.50e-16
+active-pair evolved-match residual:        1.88e-16
+active-pair difference for logical 0/1:    0
+```
+
+Construction: let `a = |0>`, choose normalized `b` with `XZ b = b`, set
+`B = [a, u2 a, u2² a]`, and encode logical `|i>` as
+`a ⊗ b ⊗ B|i>`. All logical information resides on the third site. Erasing it
+leaves the same active-pair state for orthogonal logical inputs, so recovery
+is impossible even though the current comparison passes. This finding does
+not dispute the ADH code's recoverability; it identifies what its current
+numerical check fails to establish.
+
+Required end state: retain the reduced-state matches as appropriate checks,
+and add a reference-decoupling certificate for each known erased site. Encode
+half of a maximally entangled logical/reference pair and check
+`rho_RE = rho_R ⊗ rho_E` for the erased site `E`. The correct ADH encoder must
+pass and the negative-control encoder above must fail. This tests recovery
+of quantum information, including its coherence. This criterion is given in
+[ADH, section 3.2, equation 19](https://arxiv.org/html/1411.7041#S3.SS2).
+
+Also correct the builder's return contract: its docstring promises recovery
+Kraus operators, but its second return value is a one-by-one array containing
+a Boolean diagnostic. Expose that diagnostic as such unless a recovery channel
+is actually returned. Separate known-erasure and unknown-location-error checks.
+
+Closure evidence: checked decoupling residuals for all three single-site
+erasures, rejection of the unrecoverable encoder, and an accurate return
+contract. Merely asserting the existing reduced-state equality does not close
+this drawer.
+
+## D11 — The one-site diagnostic misses local interaction-energy changes
+
+Status: open
+
+Relevant code: `run_testbed_4`, approximately lines 773–831. It computes
+`max_i ||rho_i - I/2||` and labels the result a firewall diagnostic, with
+comments inferring zero local energy disturbance from that quantity.
+
+On the actual initial state and first production step
+`U_intra_4 @ U_cut_4`, the local two-body observable
+
+```text
+H = -Z0 Z1 - Z2 Z3
+```
+
+has the following expectations:
+
+```text
+step 0: <H> = -2,  max single-site deviation = 3.14e-16
+step 1: <H> =  0,  max single-site deviation = 7.85e-16
+```
+
+The existing diagnostic correctly establishes unchanged single-qubit
+marginals, and therefore unchanged expectations of one-body observables. It
+does not establish unchanged expectations of local interaction terms. The
+counterexample establishes that limitation; it does not itself establish a
+firewall.
+
+Required end state: preserve the one-site result and add this two-body energy
+change as a maintained negative control. Report marginal invariance and
+specified interaction energies separately. Any energy conclusion must name
+the Hamiltonian whose expectation was checked. Remove the inference from
+one-site invariance to unrestricted absence of local energy disturbance in
+comments, output labels, and README coverage. Keep further physical
+interpretations distinguishable from what these diagnostics establish.
+
+Closure evidence: the test reports both the unchanged one-site marginals and
+the energy change of 2 on the first step, and rejects a blanket no-energy-change
+conclusion. No new spacetime theory or general physics correspondence proof
+is required to close this finding.
+
+# Verification and evidence
+
+- `uv run experiments/quantum_testbed.py` completed successfully after allowing
+  access to the existing uv environment. Initial sandbox attempts could not
+  write the uv cache or fetch NumPy; those were environment restrictions.
+- The complete source was inspected and all four experiment outputs read.
+  The printed baseline includes one-rogue fidelity 1, the reported mixed
+  intermediate Clifford cases, deadlock and perturbed clock traces, the two
+  ignition traces, and maximal first-step cut entropy with unchanged one-site
+  marginals. Successful execution is not acceptance of unchecked conclusions.
+- The D9 channel mutation completed successfully despite fidelity zero.
+  The identity-channel mutation also completed successfully despite one-rogue
+  fidelity `0.0000466895`.
+- The D10 negative control used the exact production transversal factors and
+  passed the current matches while losing all logical information upon erasure.
+- The D11 probe used the production initial state and operators, not a modified
+  evolution. Both energy expectations and single-site deviations were measured.
+- Probes ran in memory and left no experimental files or product changes.
+- No Lean files changed; prior Lean build and axiom evidence remains applicable.
+  Unchanged Python scans were not rerun.
+- `nix flake check` passed all seven checks during review and is required on
+  the finalized review and worker submission before their commits.
+
+The next review should rerun the advertised quantum task and the discriminating
+negative controls above. Existing numerical values alone do not close these
+findings. Do not broaden the round into a general assessment of the physics
+program or substitute broad terminology objections for the stated tests.
 
 # Handoff
 
-This round is COMPLETE. D1–D8 are closed. No worker action remains.
+Work from `REVIEW.md` and resolve D9–D11. Preserve the accepted foundation and
+perform this round's bounded verification work. Rewrite `REVIEW.md` as
+`READY FOR REVIEW`, with the exact finalized candidate (`change / commit`)
+and evidence for every drawer. Run the required checks and commit the candidate
+and submission under the repository's conventions before handing back.
+Merely replying in chat is not a submission.
