@@ -88,3 +88,17 @@ import Parallaxis
 #print axioms Parallaxis.Heyting.seed_bit_conservation
 #print axioms Parallaxis.Heyting.flat_goedel_bias_dominates
 #print axioms Parallaxis.Heyting.sawtooth_currency_transduction
+#print axioms Parallaxis.unknownGapWidth_eq
+#print axioms Parallaxis.erasureGapWidth_eq
+#print axioms Parallaxis.unknownSkew_three_phase_hamming
+#print axioms Parallaxis.unknownGapWidth_eq_zero_iff
+#print axioms Parallaxis.classical_majority_two_phase
+#print axioms Parallaxis.erasureGapWidth_eq_zero_iff_mds
+#print axioms Parallaxis.quantum_singleton_forces_gap
+#print axioms Parallaxis.quantum_singleton_odd_saturation
+#print axioms Parallaxis.quantum_singleton_forbids_zero_gap
+#print axioms Parallaxis.adh_312_gap_profile
+#print axioms Parallaxis.happy_513_gap_profile
+#print axioms Parallaxis.qudit_mds_915_gap_profile
+#print axioms Parallaxis.concatLayer_strictly_subMDS
+#print axioms Parallaxis.radial_three_zone_coexistence

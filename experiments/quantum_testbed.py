@@ -858,23 +858,61 @@ def run_testbed_2() -> dict[str, object]:
         f"Tunneling deadlock probability did not decrease monotonically: {tunnel_pdead}",
     )
 
-    # 2D: Wheeler-DeWitt history-state reduced entropy
-    psi_hist_00 = [np.linalg.matrix_power(U_mut, n) @ psi_00 for n in range(5)]
-    psi_hist_11 = [np.linalg.matrix_power(U_mut, n) @ psi_11 for n in range(5)]
-    rho_sys_00 = sum(np.outer(p, p.conj()) for p in psi_hist_00) / 5.0
-    rho_sys_11 = sum(np.outer(p, p.conj()) for p in psi_hist_11) / 5.0
+    # 2D: Explicit Feynman-Kitaev / Wheeler-DeWitt history Hamiltonian H_FK |Psi> = 0
+    T_hist = 5
+    dim_ab = (2 * D) ** 2
+    I_ab = np.eye(dim_ab, dtype=complex)
+    H_fk = np.zeros((T_hist * dim_ab, T_hist * dim_ab), dtype=complex)
+    for n in range(T_hist - 1):
+        s0, e0 = n * dim_ab, (n + 1) * dim_ab
+        s1, e1 = (n + 1) * dim_ab, (n + 2) * dim_ab
+        H_fk[s0:e0, s0:e0] += I_ab
+        H_fk[s1:e1, s1:e1] += I_ab
+        H_fk[s1:e1, s0:e0] -= U_mut
+        H_fk[s0:e0, s1:e1] -= U_mut.conj().T
+    require(
+        float(np.linalg.norm(H_fk - H_fk.conj().T)) <= TOL,
+        "Feynman-Kitaev H_FK is not Hermitian",
+    )
+
+    psi_hist_00 = [np.linalg.matrix_power(U_mut, n) @ psi_00 for n in range(T_hist)]
+    psi_hist_11 = [np.linalg.matrix_power(U_mut, n) @ psi_11 for n in range(T_hist)]
+    Psi_00 = np.concatenate(psi_hist_00) / math.sqrt(T_hist)
+    Psi_11 = np.concatenate(psi_hist_11) / math.sqrt(T_hist)
+    # Negative control: static non-history state |n> (x) |11> (fails to evolve under U_mut)
+    Psi_bad = np.concatenate([psi_11 for _ in range(T_hist)]) / math.sqrt(T_hist)
+
+    res_00 = float(np.linalg.norm(H_fk @ Psi_00))
+    res_11 = float(np.linalg.norm(H_fk @ Psi_11))
+    res_bad = float(np.linalg.norm(H_fk @ Psi_bad))
+    require(res_00 <= TOL, f"H_FK |Psi_00> residual too large: {res_00:.3e}")
+    require(res_11 <= TOL, f"H_FK |Psi_11> residual too large: {res_11:.3e}")
+    require(
+        res_bad > 0.5,
+        f"H_FK failed to reject static non-history state |Psi_bad>: {res_bad:.3e}",
+    )
+
+    rho_sys_00 = sum(np.outer(p, p.conj()) for p in psi_hist_00) / T_hist
+    rho_sys_11 = sum(np.outer(p, p.conj()) for p in psi_hist_11) / T_hist
     assert_valid_density_matrix(rho_sys_00, "WDW rho_sys_00")
     assert_valid_density_matrix(rho_sys_11, "WDW rho_sys_11")
     s_00 = von_neumann_entropy(rho_sys_00)
     s_11 = von_neumann_entropy(rho_sys_11)
     require(s_00 <= TOL, f"WDW |00> history entropy expected 0, got {s_00:.6f}")
     require(
-        abs(s_11 - math.log(5)) <= TOL,
-        f"WDW |11> history entropy expected ln 5, got {s_11:.6f}",
+        abs(s_11 - math.log(T_hist)) <= TOL,
+        f"WDW |11> history entropy expected ln {T_hist}, got {s_11:.6f}",
     )
     print(
-        f"\n[2D] Wheeler-DeWitt history-state entropy S(rho_AB): "
-        f"|00> -> {s_00:.6f} (asserted 0), |11> -> {s_11:.6f} (asserted ln 5 = {math.log(5):.6f}) [PASS]"
+        f"\n[2D] Explicit Feynman-Kitaev constraint H_FK |Psi> = 0 (dim={T_hist * dim_ab}):"
+    )
+    print(
+        f"     ||H_FK |Psi_00>|| = {res_00:.2e}, ||H_FK |Psi_11>|| = {res_11:.2e} "
+        f"(asserted <= {TOL:.0e}); static non-history control ||H_FK |Psi_bad>|| = {res_bad:.4f} (REJECTED)"
+    )
+    print(
+        f"     Reduced entropy S(rho_AB): |00> -> {s_00:.6f} (asserted 0), "
+        f"|11> -> {s_11:.6f} (asserted ln {T_hist} = {math.log(T_hist):.6f}) [PASS]"
     )
 
     return {
@@ -882,6 +920,7 @@ def run_testbed_2() -> dict[str, object]:
         "mutual_rows": mutual_rows,
         "tunnel_pdead": tunnel_pdead,
         "wdw_entropies": (s_00, s_11),
+        "h_fk_residuals": (res_00, res_11, res_bad),
     }
 
 

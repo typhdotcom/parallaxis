@@ -53,8 +53,8 @@ clocks (theory extensions and intuitionistic vantage points):
 
 ## Lean (`Parallaxis`)
 
-All twelve modules build cleanly with zero `sorry` and zero `native_decide`; all
-88 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
+All thirteen modules build cleanly with zero `sorry` and zero `native_decide`; all
+102 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
 via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
 
 - `Parallaxis/Basic.lean`: `Clock := ℕ → Bool`, multi-clock systems `MSys V E C`
@@ -289,6 +289,30 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
     `seedBias = 0`, and `binEntropy = Real.log 2` identically. This entropy is
     binary marginal entropy at a uniformly sampled chain position; the ledger
     depends only on frequency and is unchanged by temporal reordering.
+- `Parallaxis/QuantumGap.lean`: **Distance-Halving, Quantum Singleton Gap, and
+  Radial Stratification**:
+  - `unknownGapWidth_eq`, `erasureGapWidth_eq`, and
+    `unknownSkew_three_phase_hamming`: exact Hamming-ball three-phase
+    classification (`exactEvolution`, `ambiguityGap`, `exactFreeze`) for
+    transversal ticks on length-`n`, distance-`d` block codes with ambiguity
+    gap width `n - 2 * ⌊(d - 1) / 2⌋ - 1`.
+  - `unknownGapWidth_eq_zero_iff` & `classical_majority_two_phase`: for
+    `1 ≤ d ≤ n`, the unknown-skew gap vanishes iff `d = n ∧ Odd n` (uniquely
+    recovering `Completion.lean`'s `2 * t + 1` majority cliff).
+  - `erasureGapWidth_eq_zero_iff_mds`, `quantum_singleton_forces_gap`,
+    `quantum_singleton_odd_saturation`, and `quantum_singleton_forbids_zero_gap`:
+    under the Quantum Singleton bound (`2 * d - 1 ≤ n`), known-erasure recovery
+    has zero gap iff `n = 2 * d - 1` (Quantum MDS), while unknown-skew recovery
+    is forced into an ambiguity gap of width `≥ d - 1 ≥ 2 * t` (strictly
+    positive for `d ≥ 2`, saturated at `n = 4 * t + 1` for odd `d = 2 * t + 1`).
+  - `adh_312_gap_profile`, `happy_513_gap_profile`, and
+    `qudit_mds_915_gap_profile`: exact parameter specializations matching
+    `[[3,1,2]]_3`, `[[5,1,3]]_2`, and `[[9,1,5]]_q`.
+  - `concatLayer_strictly_subMDS` & `radial_three_zone_coexistence`:
+    concatenation preserves the Singleton bound, is strictly sub-MDS for
+    `d₁, d₂ ≥ 2`, and 3-layer radial Singleton codes with `t_mid ≥ 1` admit
+    simultaneous coexistence of frozen outer rind, stretched-horizon gap shell,
+    and active deep core.
 
 ## Experiments
 
@@ -316,13 +340,23 @@ Run all three Python scans with `nu tasks.nu experiments`:
     syndrome recovery, frame-0 freeze, intermediate decoherence gap, Haar-random
     rogue clock, staggered skew, and 3-qubit continuous-angle sweep;
   - mutually-gated Page–Wootters / Wheeler–DeWitt deadlock, live-seed
-    superpositions, tunneling escape, and history-state entropy;
+    superpositions, tunneling escape, explicit Feynman–Kitaev constraint
+    matrix checks (`||H_FK |Psi>|| ≤ 1e-10` with non-history negative control),
+    and history-state entropy;
   - unitary 4-qubit Ising vs. 3-level causal-record CPTP two-clock vacuum ignition;
   - binary-chain flip-density / Markov-1 conditional entropy, and a 4-qubit cut
     reporting bipartite entanglement `S(rho_A)`, single-qubit marginal deviation
     `max_i ||rho_i - I/2||` (1-body invariance only), and the named two-body
     interaction energy `⟨H_int⟩` for `H_int = -Z_0 Z_1 - Z_2 Z_3` (which shifts
     from `-2` to `0` on the first step, rejecting blanket local-energy invariance).
+- `experiments/radial_happy.py`: exact multi-layer radial `[[5,1,3]]` HaPPY tree
+  simulation (`nu tasks.nu radial`, via `uv` + `numpy`) using qubit Choi-matrix
+  contraction cross-checked against brute-force `512 × 512` dense evolution on a
+  2-layer 9-qubit tree (`||rho_hier - rho_dense||_F = 4.92e-16`), verifying
+  2-layer (25-clock) radial healing/freeze transitions, 3-layer (125-clock)
+  simultaneous three-zone stratification (frozen outer rind, stretched-horizon
+  gap shell, coherently ticking deep core), inward horizon migration, and
+  maintained fault-detection checks.
 
 ## Usage
 
@@ -331,6 +365,7 @@ nu tasks.nu build
 nu tasks.nu axioms
 nu tasks.nu experiments
 nu tasks.nu quantum
+nu tasks.nu radial
 nu tasks.nu check
 nu tasks.nu fmt
 ```

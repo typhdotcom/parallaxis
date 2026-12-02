@@ -7,6 +7,7 @@ def main [] {
     print "  cache        fetch prebuilt mathlib artifacts"
     print "  experiments  run the Python single-clock and two-clock scans"
     print "  quantum      run the quantum-physics falsification testbed (uv)"
+    print "  radial       run the multi-layer radial HaPPY QEC simulation (uv)"
     print "  check        evaluate the flake and run its checks"
     print "  fmt          rewrite the tree with the flake's formatters"
 }
@@ -36,6 +37,11 @@ def "main experiments" [] {
 # Run the quantum-physics falsification testbed
 def "main quantum" [] {
     uv run experiments/quantum_testbed.py
+}
+
+# Run the multi-layer radial HaPPY QEC simulation
+def "main radial" [] {
+    uv run experiments/radial_happy.py
 }
 
 # Evaluate the flake and run its checks
