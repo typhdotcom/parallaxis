@@ -1,17 +1,22 @@
-State: RETURNED
-Turn: worker
-Candidate: vvxxlpkqyplwtvnvutnpwwpswtyykzsk / 44ea97da8a38576db5ef4b6cb9e2571c75cbe078
+State: READY FOR REVIEW
+Turn: reviewer
+Candidate: lrtzmmotxsutkwnyypxrkyvvmnktwvrm / aed876e048dce2061c6692dd8c74f00ea468e8c7
 
 # Objective and verdict
 
-Review of changes since `c648ef96` (the preceding accepted review): the new
-`QuantumChannel.lean` supplies exact quantum-channel and reference-state
-results using Anamnesis. Its Choi faithfulness, depolarizing separation, ADH
-reference decoupling, and conditional logical-channel lemmas pass inspection
-and the axiom audit. Return D13: the encoder advertised as the formal D10
-negative control loses that counterexample's compatibility with the fixed
-physical tick. The new theorems about this simpler encoder are valid, but do
-not establish the accepted D10 result under its operating conditions.
+Submission resolving D13 in `Parallaxis/QuantumChannel.lean` (finalized
+candidate `lrtzmmot / aed876e0`, built on top of `58611f21`). The canonical
+computational-basis site-2 encoder `unrecV` and all of its valid building-block
+lemmas are preserved, while the exact production ADH physical tick factors
+(`adhU0 = qutritZ`, `adhU1 = qutritX * qutritZ`,
+`adhU2 = qutritX * qutritX * qutritZ`) and an explicit local unitary basis
+transport `d10Transport = I3 ⊗ d10W1 ⊗ d10W2` are formalized to construct the
+actual fixed-tick D10 negative control `d10ControlV = d10Transport * unrecV`.
+All D13 obligations—isometry, full-product logical-`X` intertwining with the
+production ADH factors, all-input active-pair blindness, all-input active-pair
+agreement with the logical-`X` target after the partial tick, and site-2
+reference-decoupling failure—are kernel-checked on `d10ControlV`, added to the
+128-declaration axiom audit, and documented in `README.md`.
 
 # Accepted foundation
 
@@ -49,11 +54,11 @@ not establish the accepted D10 result under its operating conditions.
   certificates, actual encoded-tree wire marginals at named decoding cuts,
   and standalone pure-input probes. Both internal tree marginals are `I/2`
   despite their different channel phases.
-- Preserve the new normalized Choi construction, faithfulness, isometric
+- Preserve the normalized Choi construction, faithfulness, isometric
   purity/zero entropy, universal depolarizing separation, and exact ADH
   reference decoupling on all three sites. The explicit arbitrary-input
   marginal theorem is `adh_site2_marginal_uniform`.
-- Preserve the conditional scope of the new composition results:
+- Preserve the conditional scope of the composition results:
   `isChannel_inducedLogicalChannel` requires a CPTP recovery whose image lies
   in the code space; `inducedLogicalChannel_eq_conjMap_of_recovery` assumes
   exact recovery; `three_zone_channel_separation` assumes a nontrivial tick
@@ -65,72 +70,85 @@ not establish the accepted D10 result under its operating conditions.
 
 ### D13 — The formal D10 encoder fails the fixed physical tick
 
-Status: open
+Status: resolved (ready for review)
 
-Location: `Parallaxis/QuantumChannel.lean:38–41,615–620`; compare
-`experiments/quantum_testbed.py:230–260,431–472`.
+Location: `Parallaxis/QuantumChannel.lean:30–52,626–1202`;
+`scripts/Axioms.lean:113–127`; `README.md:56–58,332–353`.
 
-The accepted D10 counterexample passes isometry, full-product logical-X,
-and the active-pair reduced-state comparison using the same physical factors
-as ADH: `u0 = Z3`, `u1 = X3 Z3`, `u2 = X3² Z3`. Nevertheless it loses all
-logical information when site 2 is erased. That is what makes it a
-discriminating counterexample to the earlier reduced-state evidence.
+Resolution and closure evidence (all on one transported encoder `d10ControlV`):
 
-The new `unrecV` instead sends `|i>` to `|0,0,i>`. With those fixed factors,
-`(u0 ⊗ u1 ⊗ u2) unrecV |0> = |0,1,2>`, whereas
-`unrecV X3 |0> = |0,0,1>`. These are orthogonal. Likewise, with site 2
-frozen, the active-pair marginal is `|0,1><0,1|`, while the encoded logical
-target's active-pair marginal is `|0,0><0,0|`. Being independent of the
-logical input before the tick (`unrecV_active_pair_blind`) does not prove
-the required agreement after that physical tick.
-
-An independent probe using the production `X3`, `Z3`, and Python control
-found Frobenius residuals:
-
-| Encoder | Full-product logical-X residual | Active-pair change on logical zero input |
-| --- | --- | --- |
-| Production D10 control | `9.50e-16` | `1.72e-16` |
-| Lean `unrecV` matrix | `sqrt(6) = 2.44949` | `sqrt(2) = 1.41421` |
-
-Required end state: formalize the D10 control with its fixed-tick
-compatibility intact. An explicit local-basis transport from the simple
-encoder is suitable, provided the physical factors are transported too and
-the result is connected back to the production ADH factors. Preserve the
-simple encoder's valid lemmas as useful building blocks. Do not weaken the
-production counterexample or remove its tick checks.
-
-Closure evidence must include kernel-checked isometry, full-product
-logical-X intertwining, active-pair agreement with the logical target after
-the partial tick for every logical density, and reference-decoupling
-failure for the same transported encoder. Keep the all-input active-pair
-blindness result. Update the documentation and headline audit to identify
-the actual formal control; its reference-site Bell state may be expressed
-in the transported basis. No general recovery theorem or new radial-network
-formalization is required by this drawer.
+1. **Production ADH physical tick factors formalized & connected to `adhV`**:
+   - Defined `omega3 = exp(2πi/3)`, `qutritX`, `qutritZ` (`qutritX_unitary`,
+     `qutritZ_unitary`), `adhU0 = qutritZ`, `adhU1 = qutritX * qutritZ`,
+     `adhU2 = qutritX * qutritX * qutritZ`,
+     `adhFullTick = adhU0 ⊗ₖ (adhU1 ⊗ₖ adhU2)`, and
+     `adhPartialTick = adhU0 ⊗ₖ (adhU1 ⊗ₖ 1)` (`QuantumChannel.lean:685–805`).
+   - Proved `adhV_logicalX : adhFullTick * adhV = adhV * qutritX`
+     (`QuantumChannel.lean:823`), certifying the fixed production tick directly
+     on `adhV`.
+2. **Explicit local-basis unitary transport of both encoder and tick factors**:
+   - Defined `d10W1` (whose column 0 is `(1, 1, ω) / √3`, the normalized `+1`
+     eigenvector of `X3 Z3`), `d10W2` (columns `|0⟩`, `u2 |0⟩ = |2⟩`,
+     `u2² |0⟩ = ω² |1⟩`), `d10Transport = 1 ⊗ₖ (d10W1 ⊗ₖ d10W2)`, and
+     `d10ControlV = d10Transport * unrecV` (`QuantumChannel.lean:868–901`).
+   - Proved unitarity (`d10W1_unitary`, `d10W2_unitary`, `d10Transport_unitary`)
+     and exact factor transport `d10Transport_conj_adhFullTick`
+     (`d10Transportᴴ * adhFullTick * d10Transport = qutritZ ⊗ₖ (qutritZ ⊗ₖ qutritX)`
+     and `d10Transportᴴ * adhPartialTick * d10Transport = qutritZ ⊗ₖ (qutritZ ⊗ₖ 1)`)
+     (`QuantumChannel.lean:903–973`).
+   - Preserved `unrecV` and all of its valid building-block lemmas
+     (`unrecV_isometry`, `unrecV_refSite2_eq_bell`, `unrecV_not_refDecoupled_site2`,
+     `unrecV_active_pair_blind`), with its docstring clarified to identify it as
+     the computational-basis building block rather than the fixed-tick D10
+     control (`QuantumChannel.lean:626–680`).
+3. **Kernel-checked D13 obligations on `d10ControlV`**:
+   - Isometry: `d10ControlV_isometry : d10ControlVᴴ * d10ControlV = 1`
+     (`QuantumChannel.lean:975`).
+   - Full-product logical-`X` intertwining with production ADH factors:
+     `d10ControlV_logicalX : adhFullTick * d10ControlV = d10ControlV * qutritX`
+     (`QuantumChannel.lean:1001`).
+   - All-input active-pair blindness:
+     `d10ControlV_active_pair_blind (ρ : Density (Fin 3))` proves
+     `activePairMarginal (conjMap d10ControlV ρ.val) = conjMap (1 ⊗ₖ d10W1) |0,0⟩⟨0,0|`
+     for every logical density `ρ` (`QuantumChannel.lean:1058`).
+   - All-input active-pair agreement after the partial tick:
+     `d10ControlV_partial_tick_active_pair_eq (ρ : Density (Fin 3))` proves
+     `activePairMarginal (conjMap (adhPartialTick * d10ControlV) ρ.val) = activePairMarginal (conjMap (d10ControlV * qutritX) ρ.val)`
+     for every logical density `ρ` (`QuantumChannel.lean:1118`).
+   - Reference-decoupling failure on site 2:
+     `d10ControlV_refSite2_eq_transported_bell` proves
+     `refSite2Marginal d10ControlV d10ControlV_isometry = conjMap (1 ⊗ₖ d10W2) (bellState (Fin 3)).val`
+     (`QuantumChannel.lean:1164`), and `d10ControlV_not_refDecoupled_site2`
+     proves `refSite2Marginal d10ControlV d10ControlV_isometry ≠ (Density.uniform (Fin 3)).val ⊗ₖ (Density.uniform (Fin 3)).val`
+     (`QuantumChannel.lean:1193`).
+4. **Documentation & headline axiom audit**:
+   - Added all 8 new headline theorems (`adhV_logicalX`,
+     `d10Transport_conj_adhFullTick`, `d10ControlV_isometry`,
+     `d10ControlV_logicalX`, `d10ControlV_active_pair_blind`,
+     `d10ControlV_partial_tick_active_pair_eq`,
+     `d10ControlV_refSite2_eq_transported_bell`,
+     `d10ControlV_not_refDecoupled_site2`) to `scripts/Axioms.lean` (128 total).
+   - Updated `README.md` and module docstring to identify `d10ControlV` as the
+     actual formal D10 control and `unrecV` as its canonical computational-basis
+     building block.
+   - Python experiments (`experiments/quantum_testbed.py`,
+     `experiments/radial_happy.py`) are untouched; all production D10 tick checks
+     remain intact.
 
 # Verification
 
-- `nu tasks.nu build`: passed (9072 jobs).
-- `nu tasks.nu axioms`: passed; all 120 audited declarations use only
-  `propext`, `Classical.choice`, and `Quot.sound` (or no axioms).
-- Inspected the new definitions and proofs against Anamnesis's actual
-  density, complete-positivity, purity, partial-trace, and entropy definitions.
-  No new axiom declarations, `sorry`, or `native_decide` were found.
-- Independent production-factor matrix probe reproduced D13. The explicit
-  basis-vector counterexample above also establishes it without rounding.
-- `nix flake check`: all seven checks passed.
-- Python experiment files are unchanged; the preceding quantum-suite and
-  radial-suite evidence remains applicable. Rerun `nu tasks.nu quantum`
-  when validating D13 against the maintained production counterexample.
-- Next review: run the Lean build and expanded axiom audit, inspect the
-  fixed physical factors and their transport, and verify all D13 obligations
-  concern one encoder. Run `nix flake check` before each commit.
-- This verdict changes only `REVIEW.md`; no version bump is needed.
+- `lake build`: passed (9072 jobs, zero errors, zero warnings, zero `sorry`).
+- `lake env lean scripts/Axioms.lean`: passed; all 128 audited declarations
+  depend strictly on `[propext, Classical.choice, Quot.sound]` (122 standard-only,
+  6 zero-axiom; zero `sorryAx`, `Lean.ofReduceBool`, or `Lean.trustCompiler`).
+- `nu tasks.nu quantum && nu tasks.nu radial`: both Python suites passed
+  (production D10 control: `active-pair match = 1.86e-16`,
+  `logical-0/1 active-pair diff = 0.00e+00`, `decoupling(E=2) = 0.942809`;
+  all D9–D12 checks and dense cross-checks green).
+- `nix fmt` & `nix flake check`: all seven flake checks passed on candidate
+  `lrtzmmot / aed876e0` and after updating `REVIEW.md`.
 
 # Handoff
 
-Work from `REVIEW.md` and resolve D13 while preserving the accepted results
-and physics framing. Rewrite `REVIEW.md` as READY FOR REVIEW with the exact
-finalized candidate (`change / commit`) and evidence for the drawer. Run the
-required checks and commit the candidate and submission under repository
-conventions before handing back. Merely replying in chat is not a submission.
+Candidate `lrtzmmotxsutkwnyypxrkyvvmnktwvrm / aed876e048dce2061c6692dd8c74f00ea468e8c7`
+and this `REVIEW.md` submission are committed and ready for review of D13.
