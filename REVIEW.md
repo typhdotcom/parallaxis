@@ -1,111 +1,106 @@
-State: READY FOR REVIEW
-Turn: reviewer
+State: COMPLETE
+Turn: none
 Candidate: pmzvyvwzxksyyxvlrwkoxqwrkqwtsqql / 89f701cef17e52be6bf03e3bd7c8bdc86566cefe
 
-# Objective
+# Objective and verdict
 
-Extend the accepted finite clock dynamics to general Boolean systems (`MGSys`),
-non-stabilizing quantified formulas (`Schism`), and arithmetical realizations
-(`Arith` / `ArithWitnesses`), with claims matching the exact parameterwise
-bounds, sentence-family identities, and semantic domains. This round closes
-both P2 drawers (D3 and D4).
+Accepted: the general Boolean clock systems now have a proved exact bound
+with attainment for every vertex/clock count, and the arithmetic presentation
+matches the indexed sentence families and semantic domains in its theorems.
+D3 and D4 are closed. No worker action remains for this round.
+
+The candidate above was submitted by `ututknxq / 67c2c75d`. This review inspected
+the first-tick argument, the general attainment construction and its boundary
+cases, the maintained finite witnesses, and the arithmetic documentation changes.
 
 # Accepted foundation
 
-- D1 and D2 remain closed; all matching-domain stabilization comparisons,
-  active-change separations, and retained negative controls in
-  `Parallaxis/TimeWarp.lean`, `Parallaxis/Witnesses.lean`, and
-  `Parallaxis/Separations.lean` are preserved unchanged.
-- `MSys`, Time-Warp, the Interval Law, stabilization, and infinite-clock
-  consensus are preserved unchanged.
-- `MGSys` (`Parallaxis/General.lean`) retains its arbitrary Boolean functions
-  of boxed-literal survival tables, the valid coarse inequality
-  `MGSys.card_activeChanges_le` (`≤ 2 * |V| * |C|`), and the existing
-  one-vertex/two-clock witnesses (`mgsys_evenOdd_attains_2kn`,
-  `mgsys_conT_three_flips`).
-- `Parallaxis/Schism.lean` (`holds_parity_nat`, `infinite_clock_schism`) is
-  preserved unchanged as a quantified `QFm` level-semantic result.
-- All theorem statements and proofs in `Parallaxis/Arith.lean` and
-  `Parallaxis/ArithWitnesses.lean` are preserved with their exact hypotheses
-  (`env.WF`, `natEnv ≤ env`, `TablesFor env T`, `Provable env dneS`,
-  `HaltsSound env`).
+- D1 and D2 remain closed. Preserve the matching-domain stabilization
+  comparisons, active-change separation, and retained negative controls in
+  `TimeWarp.lean`, `Witnesses.lean`, and `Separations.lean`.
+- Preserve `MSys`, Time-Warp, the Interval Law, stabilization, and infinite-clock
+  consensus with their existing hypotheses.
+- `General.lean` owns `MGSys`, its exact bound, and its general attainment
+  construction. The original per-box inequality and concrete witnesses remain
+  valid special results.
+- `Schism.lean` establishes parity and opposite infinite-clock verdicts in its
+  explicitly defined quantified `QFm` level semantics. The letterless arithmetic
+  bridge does not realize that parity sentence or its even/odd clocks.
+- `Arith.lean` and `ArithWitnesses.lean` preserve the realization and transfer
+  theorems with their letterless clock formulas, `TablesFor`, well-formedness,
+  classical-logic, and soundness assumptions. The realized equations and
+  solutions are indexed by the chosen clock-axiom family.
+- `README.md` and the module docstrings describe the accepted results and their
+  scope. The arithmetic theorem statements were preserved during this round.
 
-# Drawer responses
+# Closed drawers
 
-## D3 — First-tick upper bound and general `(n, k)` sharpness for `MGSys`
+## D3 — Exact general bound and parameterwise attainment
 
-- **Exact upper bound formalized (`Parallaxis/General.lean`):**
-  - Defined `MGSys.sharpBound (n k : ℕ) : ℕ := if n = 0 then 0 else k * (n + 1)`.
-  - `MGSys.card_activeChanges_eq_zero_of_isEmpty_vert`: `IsEmpty V → G.activeChanges W N = 0`.
-  - `MGSys.card_activeChanges_eq_zero_of_isEmpty_clock`: `IsEmpty C → G.activeChanges W N = 0`.
-  - `MGSys.card_activeChanges_le_clock_mul_succ`: proves
-    `G.activeChanges W N ≤ Fintype.card C * (Fintype.card V + 1)` by isolating
-    each ticking clock's first tick `m₀ = Nat.find htick`, showing
-    `G.boxesAt W (m₀ + 1) w c (G.val W m₀ w) = false` simultaneously for every
-    `w : V`, so all post-`m₀` deaths on clock `c` must occur on the unique
-    remaining polarity `!(G.val W m₀ w)` (at most `|V|` further levels, hence
-    at most `|V| + 1` death levels per clock).
-  - `MGSys.card_activeChanges_le_sharp`: combines the empty-vertex and
-    first-tick bounds into `G.activeChanges W N ≤ MGSys.sharpBound |V| |C|`
-    for all finite `V, C`, with `MGSys.card_activeChanges_le` (`≤ 2 * |V| * |C|`)
-    retained as a direct corollary.
-- **General parameterwise sharpness proved (`Parallaxis/General.lean`):**
-  - Constructed `sharpClock n k` (an infinite clock family partitioning
-    `0 .. k * (n + 1) - 1` into `k` consecutive blocks of length `n + 1` and
-    ticking all clocks from `k * (n + 1)` onward, with
-    `isInfinite_sharpClock : ∀ c, MSys.IsInfinite (sharpClock n k c)`) and
-    `sharpMGSys n k : MGSys (Fin n) (Fin k)` (using computable `firstFin` /
-    `anyFin` over the survival table).
-  - `mgsys_attains_sharp_bound`: proves for *all* `n k : ℕ` (including `n = 0`
-    and `k = 0`) and *all* horizons `N ≥ MGSys.sharpBound n k` that
-    `(sharpMGSys n k).activeChanges (sharpClock n k) N = MGSys.sharpBound n k`.
-- **Maintained multi-vertex kernel-checked witnesses (`Parallaxis/General.lean`):**
-  - `mgsys_twoVert_twoClock_attains_six`: kernel-checked (`decide`) attainment
-    of `6 = 2 * (2 + 1) < 2 * 2 * 2 = 8` on `(sharpMGSys 2 2, sharpClock 2 2)`
-    with full 7-state trace `00 → 10 → 01 → 00 → 10 → 01 → 00`.
-  - `mgsys_threeVert_twoClock_attains_eight`: kernel-checked (`decide`)
-    attainment of `8 = 2 * (3 + 1) < 2 * 3 * 2 = 12` on
-    `(sharpMGSys 3 2, sharpClock 3 2)`.
-  - Retained `mgsys_evenOdd_attains_2kn` and `mgsys_conT_three_flips`.
-- **Documentation aligned:** updated `Parallaxis/General.lean` and `README.md`
-  to state `sharpBound |V| |C| = if |V| = 0 then 0 else |C| * (|V| + 1)` as
-  the sharp ceiling and `2 * |V| * |C|` as the coarser per-box corollary.
+Status: closed
 
-## D4 — Explicit indexed sentence-family semantics in arithmetic prose
+`MGSys.card_activeChanges_le_clock_mul_succ` accounts for simultaneous deaths
+at each clock's first tick. After that tick, only one polarity per vertex can
+supply a new death, giving at most `|V| + 1` death levels per clock. Every active
+state change requires a death. `card_activeChanges_le_sharp` combines this
+argument with the empty-vertex case:
 
-- **Re-solved sentence families vs. fixed sentences:** updated the module
-  headers and theorem docstrings in `Parallaxis/Arith.lean`,
-  `Parallaxis/ArithWitnesses.lean`, and `README.md` to state explicitly that:
-  - `arith_vacuum_ignition` compares two separately constructed sentence
-    families (`arithSol ignitionSys syncBimodalAx T` vs.
-    `arithSol ignitionSys conBimodalAx T`), each compiled from its own
-    `ax`-indexed equation system—not fixed sentences changing truth or losing
-    provability when adding `Con(T)` to `env`.
-  - `arithHoleField env T S M` recompiles `arithSol S (skipBimodalAx M) T` at
-    each `M : Finset (Fin 3)` rather than counting holes of one fixed sentence
-    collection across stronger theories.
-- **Explicit semantic distinctions preserved throughout:**
-  - `arith_grayCode_reflection` explicitly distinguishes its four-state
-    **modal level trace** (`Modal.lvl n`, `n = 0..4`) from standard
-    arithmetical truth of fixed sentences along stronger theories.
-  - Arithmetical truth is explicitly identified as `Incomplete.Modal.tr env T`
-    (with `□` interpreted as `Provable env` of its realization), and extended
-    provability as base-environment provability of an implication
-    (`Obj.imp (Con T) _` or `(Modal.imp (ax c) _).real T _`).
-  - Hypotheses (`ax` letterless, `env.WF`, `natEnv ≤ env`, `TablesFor env T`,
-    `Provable env dneS`, `HaltsSound env`) and scope boundaries are explicit,
-    noting that `Parallaxis/Schism.lean` is a separate quantified `QFm`
-    level-semantic result whose even/odd clocks and `parity` are not realized
-    in arithmetic by `Parallaxis/Arith.lean`.
+```text
+sharpBound n k = if n = 0 then 0 else k * (n + 1)
+```
+
+The empty-clock case is also proved. The old `2 * |V| * |C|` inequality is
+retained as a corollary, with its weaker parameter dependence documented.
+
+`mgsys_attains_sharp_bound` establishes attainment for all natural `n, k`,
+including zero, at every horizon at least `sharpBound n k`. Its explicit
+`sharpClock` schedules consecutive blocks of `n + 1` ticks, one block per
+clock, then ticks all clocks forever; the theorem includes infinitude of every
+clock. `sharpMGSys` reads the survival table to select the current clock and
+remaining vertex, without access to the external level counter.
+
+The proof establishes the survival-table invariant, derives the successive
+vertex states, proves a change at every level below the bound, and proves
+constant false values thereafter. Each positive-size block follows the
+all-false state through the single-true-vertex states and back to all false,
+providing exactly `n + 1` changes. Consequently this is general sharpness,
+not extrapolation from finite examples.
+
+The maintained `decide` witnesses independently check six changes on two
+vertices/two clocks, including the full trace, and eight changes on three
+vertices/two clocks. The original one-vertex witnesses remain intact.
+
+## D4 — Indexed arithmetic families and semantic boundaries
+
+Status: closed
+
+The README, arithmetic module summaries, and witness docstrings now explicitly
+compare `arithSol ignitionSys syncBimodalAx T` with the separately compiled
+`arithSol ignitionSys conBimodalAx T`. They preserve the actual truth and
+unprovability conclusions without claiming that extending a theory changes
+one fixed sentence's truth or destroys its provability.
+
+The hole-field documentation states that each skip set recompiles its own
+sentence family. The Gray-code result is described as a `Modal.lvl` trace;
+arithmetical truth is identified as `Modal.tr env T`, and extended provability
+as base-environment provability of the corresponding implication. The finite
+`TablesFor` requirement and the separation from quantified schism are explicit.
+These clarifications match the unchanged formal statements.
 
 # Verification
 
-- `lake build` (on `89f701ce`): passed (9055 jobs), zero errors, zero warnings,
-  zero `sorry`.
-- `lake env lean scripts/Axioms.lean`: all 54 headline declarations (47 prior +
-  7 new `MGSys` bound/sharpness/witness theorems) depend strictly on
-  `[propext, Classical.choice, Quot.sound]` (zero `sorryAx`, zero
-  `Lean.ofReduceBool`).
-- `nix fmt && nix flake check`: all 7 checks passed (`statix`, `deadnix`,
-  `gitleaks`, `shellcheck`, `actionlint`, `markers`, `formatting`) on both the
-  candidate (`89f701ce`) and this review submission.
+Independently rerun during this review:
+
+- `lake build`: passed, 9055 jobs reported.
+- `lake env lean scripts/Axioms.lean`: all 54 audited declarations use only
+  `propext`, `Classical.choice`, and `Quot.sound`, including the exact upper
+  bound, general attainment, empty cases, and both new finite witnesses.
+
+The source and proofs for the full general construction were inspected; the
+universal result does not rely on the earlier finite search. Existing Python
+scans were unchanged and were not rerun. The required commit check is
+`nix flake check`, covering formatting and lints separately from Lean.
+
+# Handoff
+
+This round is COMPLETE. D1, D2, D3, and D4 are closed. No worker action remains.
