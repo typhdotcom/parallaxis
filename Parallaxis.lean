@@ -3,3 +3,7 @@ import Parallaxis.Interval
 import Parallaxis.TimeWarp
 import Parallaxis.Witnesses
 import Parallaxis.Separations
+import Parallaxis.General
+import Parallaxis.Schism
+import Parallaxis.Arith
+import Parallaxis.ArithWitnesses

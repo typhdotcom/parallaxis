@@ -19,5 +19,9 @@ rev = "v4.34.1"
 name = "descent"
 path = "../descent"
 
+[[require]]
+name = "incomplete"
+path = "../incomplete"
+
 [[lean_lib]]
 name = "Parallaxis"
