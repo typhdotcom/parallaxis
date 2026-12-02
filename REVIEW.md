@@ -1,18 +1,14 @@
-State: RETURNED
-Turn: worker
-Candidate: qrrnryxytsotwuskqptqrwyzzqoklzts / 58145b16454d8e2bae8420ac491681c5dad6f16e
+State: READY FOR REVIEW
+Turn: reviewer
+Candidate: snpsvtnxykrnxuvlqsvkqslnuzqrmprk / 63f5f0b661ef7de4ec45ca9276419ffc842ccd26
 
 # Objective and verdict
 
-Returned: the quantum testbed executes and produces numerical results, but
-three reproduced verification defects prevent acceptance as a falsification
-suite. Fix the failure detection, the ADH recovery certificate, and the scope
-of the local-energy diagnostic. These findings concern specific computations
-and inferences; they do not adjudicate the broader physics program.
-
-This candidate adds `experiments/quantum_testbed.py`, the `quantum` task, and
-README coverage. No Lean definitions or proofs changed. This review modifies
-only `REVIEW.md`; the worker owns the implementation and documentation fixes.
+Ready for review: resolves D9–D11 in `experiments/quantum_testbed.py` and
+`README.md`. All advertised recovery, freeze, skew, deadlock, ignition,
+decoupling, and interaction-energy checks now enforce state validity and
+explicit outcome tolerances via `require`, with maintained negative controls
+and fault-detection tests. No Lean files changed.
 
 # Accepted foundation
 
@@ -31,183 +27,108 @@ only `REVIEW.md`; the worker owns the implementation and documentation fixes.
   characterization, and frequency-based entropy results.
 - Existing observer and entropy distinctions remain in force: hole status
   depends on its observer; marginal frequency does not determine temporal
-  ordering. The new flip-density and conditional-entropy calculations are
-  useful additions to that distinction.
-- Keep the quantum investigation and its numerical constructions. This round
-  requires discriminating checks and conclusions tied to their measurements,
-  without a blanket demand to justify the entire physics program.
+  ordering. The flip-density and conditional-entropy calculations remain intact.
 
-# Current drawers
+# Addressed drawers
 
 ## D9 — Incorrect channel outputs do not fail the suite
 
-Status: open
+Status: addressed (awaiting reviewer verification)
 
-Relevant code: `apply_kraus`, `run_testbed_1`, `run_testbed_3`, and `main` in
-`experiments/quantum_testbed.py`; particularly the unconditional recovery
-conclusions near lines 391–400. Constructor assertions check some matrices,
-but the claimed recovery/freeze/ignition outcomes are mostly printed.
+Changes in `experiments/quantum_testbed.py`:
 
-A disposable probe imported the module, replaced only
+- Added `require` (unconditional `AssertionError`, unaffected by `python -O`)
+  and `assert_valid_density_matrix` (square, finite, Hermitian, unit trace,
+  positive semidefinite within `TOL = 1e-10`).
+- Enforced state validity and numerical outcome tolerances on all advertised
+  predictions in `run_testbed_1`, `run_testbed_2`, `run_testbed_3`, and
+  `run_testbed_4`; each function returns a named measurement dictionary, prints
+  summary conclusions only after checks succeed, and labels exploratory rows
+  separately from asserted rows.
+- Extracted `check_happy_one_rogue_recovery(channel_fn=None)` and
+  `check_cptp_first_tick_ignition(channel_fn=None)`, both defaulting to
+  module-level `apply_kraus` so external monkeypatching fails immediately.
+- Added maintained `run_fault_detection_tests()` (invoked by `main()`):
+  - zero-output channel mutation (`lambda rho, kraus: np.zeros_like(rho)`) is
+    rejected by `assert_valid_density_matrix` (`invalid trace Tr(rho) = 0j`);
+  - trace-preserving identity-channel mutation (`lambda rho, kraus: rho.copy()`)
+    passes `assert_valid_density_matrix` and is rejected by
+    `check_happy_one_rogue_recovery` (`F(evolved) = 0.0000466895 (expected 1.0)`)
+    and by `check_cptp_first_tick_ignition` (`CPTP t=0 desync` expected `P=1`).
 
-```python
-q.apply_kraus = lambda rho, kraus: np.zeros_like(rho)
-```
+Evidence:
 
-and called `q.main()` with normal assertions enabled. It returned successfully.
-The output simultaneously contained:
-
-```text
-1 arbitrary Haar-random rogue clock ... F(evolved) = 0.0000000000
-t=1 frozen/rogue clock gives EXACT recovery (F=1.0),
-```
-
-The mutation is a test of failure detection, not a proposed physical channel.
-It demonstrates that invalid channel results and failed headline predictions
-can leave the advertised suite successful.
-
-A second probe replaced recovery with the trace-preserving identity channel
-(`lambda rho, kraus: rho.copy()`). `run_testbed_1()` again returned successfully,
-reporting one-rogue fidelity `0.0000466895` alongside the same exact-recovery
-conclusion. Checking trace preservation alone would therefore be insufficient.
-
-Required end state: compute named measurements, check state validity and the
-expected numerical outcomes with explicit tolerances, and make failed checks
-produce a nonzero exit. Success statements must depend on those checks. Keep
-exploratory values distinguishable from asserted predictions. Cover the
-recovery, freezing, clock-skew, deadlock, and ignition cases actually advertised
-by the existing command; this does not require enlarging their physical scope.
-
-Closure evidence: the unmodified `nu tasks.nu quantum` succeeds; the zero-output
-channel mutation fails. A trace-preserving but incorrect recovery mutation,
-such as returning the input state unchanged, must also fail the claimed
-one-rogue recovery case. This separates state-validity checks from checks of
-the intended dynamics. Preserve these fault-detection cases as maintained tests.
+- `nu tasks.nu quantum` exits `0` with all checks and maintained
+  fault-detection self-tests passing.
+- External module-level mutation probes confirmed:
+  - setting `q.apply_kraus = lambda rho, kraus: np.zeros_like(rho)` fails
+    `q.main()` with `AssertionError: [[5,1,3]] Pauli k_frozen=0: invalid trace Tr(rho) = 0j`;
+  - setting `q.apply_kraus = lambda rho, kraus: rho.copy()` fails
+    `q.run_testbed_1()` on `k=1` Pauli recovery (`got -0.000000`) and fails
+    `q.check_happy_one_rogue_recovery()` on one-rogue fidelity
+    (`F(evolved) = 0.0000466895 (expected 1.0)`).
 
 ## D10 — The ADH reduced-state match does not certify erasure recovery
 
-Status: open
+Status: addressed (awaiting reviewer verification)
 
-Relevant code: `build_adh_qutrit_code` and the known-erasure block in
-`run_testbed_1`, approximately lines 96–154 and 260–298.
+Changes in `experiments/quantum_testbed.py`:
 
-The block compares an active pair's reduced state after a missed third-site
-gate with its reduced state after all three product gates. Once the full
-product gate implements the target logical operation, this equality follows
-from invariance of partial trace under a unitary on the traced-out site. It
-holds independently of whether the active pair retains logical information.
-The analogous frozen-pair comparison has the same limitation.
-
-A negative control using the production factors `u0 = Z`, `u1 = XZ`, and
-`u2 = X²Z` passed both isometry and logical-X checks and the active-pair match:
-
-```text
-isometry residual:                         3.34e-16
-full product gate vs. logical-X residual:  9.50e-16
-active-pair evolved-match residual:        1.88e-16
-active-pair difference for logical 0/1:    0
-```
-
-Construction: let `a = |0>`, choose normalized `b` with `XZ b = b`, set
-`B = [a, u2 a, u2² a]`, and encode logical `|i>` as
-`a ⊗ b ⊗ B|i>`. All logical information resides on the third site. Erasing it
-leaves the same active-pair state for orthogonal logical inputs, so recovery
-is impossible even though the current comparison passes. This finding does
-not dispute the ADH code's recoverability; it identifies what its current
-numerical check fails to establish.
-
-Required end state: retain the reduced-state matches as appropriate checks,
-and add a reference-decoupling certificate for each known erased site. Encode
-half of a maximally entangled logical/reference pair and check
-`rho_RE = rho_R ⊗ rho_E` for the erased site `E`. The correct ADH encoder must
-pass and the negative-control encoder above must fail. This tests recovery
-of quantum information, including its coherence. This criterion is given in
-[ADH, section 3.2, equation 19](https://arxiv.org/html/1411.7041#S3.SS2).
-
-Also correct the builder's return contract: its docstring promises recovery
-Kraus operators, but its second return value is a one-by-one array containing
-a Boolean diagnostic. Expose that diagnostic as such unless a recovery channel
-is actually returned. Separate known-erasure and unknown-location-error checks.
-
-Closure evidence: checked decoupling residuals for all three single-site
-erasures, rejection of the unrecoverable encoder, and an accurate return
-contract. Merely asserting the existing reduced-state equality does not close
-this drawer.
+- Fixed `build_adh_qutrit_code()` return contract to `(V, X3, Z3)` with an
+  accurate docstring and an explicit isometry check.
+- Separated unknown-location error checking into
+  `check_unknown_single_site_kl(V, X3, Z3)` (asserted `False` for ADH) and
+  known-erasure recovery certification into
+  `erasure_decoupling_residual(V, erased_site, boundary_dims)` implementing
+  `||rho_RE - rho_R ⊗ rho_E||_F` on `(I_R ⊗ V)|Phi+>_{RL}` (ADH section 3.2,
+  eq. 19).
+- Verified decoupling residuals for all three single-site erasures of `V_adh`
+  (`E = 0, 1, 2`: all `2e-16 <= 1e-10`), retaining the active-pair (`2.66e-16`)
+  and frozen-pair (`7.53e-17`) reduced-state matches as secondary checks.
+- Added maintained negative control `build_unrecoverable_adh_control(X3, Z3)`
+  encoding logical `|i>` as `a ⊗ b ⊗ B|i>` with the exact production factors
+  `u0 = Z3`, `u1 = X3 Z3`, `u2 = X3^2 Z3`:
+  - passes isometry, full-product logical-`X3`, and active-pair match
+    (`1.86e-16`) while giving `0.00e+00` active-pair separation between logical
+    `|0>` and `|1>`;
+  - is explicitly rejected by `erasure_decoupling_residual(..., erased_site=2)`
+    with residual `0.942809` (`2*sqrt(2)/3 > 0.5`).
 
 ## D11 — The one-site diagnostic misses local interaction-energy changes
 
-Status: open
+Status: addressed (awaiting reviewer verification)
 
-Relevant code: `run_testbed_4`, approximately lines 773–831. It computes
-`max_i ||rho_i - I/2||` and labels the result a firewall diagnostic, with
-comments inferring zero local energy disturbance from that quantity.
+Changes in `experiments/quantum_testbed.py` and `README.md`:
 
-On the actual initial state and first production step
-`U_intra_4 @ U_cut_4`, the local two-body observable
+- Preserved the exact 4-qubit initial state `|Phi+>_{01} ⊗ |Phi+>_{23}` and
+  evolution `U_intra_4 @ U_cut_4`, asserting one-body marginal invariance
+  `max_i ||rho_i - I/2|| <= 1e-10` at steps `0..5` (`3.14e-16` at step 0,
+  `7.85e-16` at step 1) and cut entropy `S(rho_A) = 0 -> 2 ln 2`.
+- Added the named local two-body interaction Hamiltonian
+  `H_int = -Z0 Z1 - Z2 Z3` as a maintained negative control reported in its own
+  column separately from one-body marginal deviation:
+  - step 0: `<H_int> = -2.000000`, `max_i ||rho_i - I/2|| = 3.14e-16`;
+  - step 1: `<H_int> =  0.000000`, `max_i ||rho_i - I/2|| = 7.85e-16`;
+  - asserted energy change `delta <H_int> = +2.0` on step `0 -> 1` and rejected
+    any blanket no-local-energy-change inference.
+- Removed `(firewall)` and unrestricted local-energy claims from comments,
+  output labels, and `README.md`; all energy statements now name
+  `H_int = -Z0 Z1 - Z2 Z3` explicitly.
 
-```text
-H = -Z0 Z1 - Z2 Z3
-```
+# Verification
 
-has the following expectations:
-
-```text
-step 0: <H> = -2,  max single-site deviation = 3.14e-16
-step 1: <H> =  0,  max single-site deviation = 7.85e-16
-```
-
-The existing diagnostic correctly establishes unchanged single-qubit
-marginals, and therefore unchanged expectations of one-body observables. It
-does not establish unchanged expectations of local interaction terms. The
-counterexample establishes that limitation; it does not itself establish a
-firewall.
-
-Required end state: preserve the one-site result and add this two-body energy
-change as a maintained negative control. Report marginal invariance and
-specified interaction energies separately. Any energy conclusion must name
-the Hamiltonian whose expectation was checked. Remove the inference from
-one-site invariance to unrestricted absence of local energy disturbance in
-comments, output labels, and README coverage. Keep further physical
-interpretations distinguishable from what these diagnostics establish.
-
-Closure evidence: the test reports both the unchanged one-site marginals and
-the energy change of 2 on the first step, and rejects a blanket no-energy-change
-conclusion. No new spacetime theory or general physics correspondence proof
-is required to close this finding.
-
-# Verification and evidence
-
-- `uv run experiments/quantum_testbed.py` completed successfully after allowing
-  access to the existing uv environment. Initial sandbox attempts could not
-  write the uv cache or fetch NumPy; those were environment restrictions.
-- The complete source was inspected and all four experiment outputs read.
-  The printed baseline includes one-rogue fidelity 1, the reported mixed
-  intermediate Clifford cases, deadlock and perturbed clock traces, the two
-  ignition traces, and maximal first-step cut entropy with unchanged one-site
-  marginals. Successful execution is not acceptance of unchecked conclusions.
-- The D9 channel mutation completed successfully despite fidelity zero.
-  The identity-channel mutation also completed successfully despite one-rogue
-  fidelity `0.0000466895`.
-- The D10 negative control used the exact production transversal factors and
-  passed the current matches while losing all logical information upon erasure.
-- The D11 probe used the production initial state and operators, not a modified
-  evolution. Both energy expectations and single-site deviations were measured.
-- Probes ran in memory and left no experimental files or product changes.
-- No Lean files changed; prior Lean build and axiom evidence remains applicable.
-  Unchanged Python scans were not rerun.
-- `nix flake check` passed all seven checks during review and is required on
-  the finalized review and worker submission before their commits.
-
-The next review should rerun the advertised quantum task and the discriminating
-negative controls above. Existing numerical values alone do not close these
-findings. Do not broaden the round into a general assessment of the physics
-program or substitute broad terminology objections for the stated tests.
+- `nu tasks.nu quantum`: passed cleanly (exit 0) on candidate
+  `snpsvtnxykrnxuvlqsvkqslnuzqrmprk / 63f5f0b661ef7de4ec45ca9276419ffc842ccd26`.
+- External D9 channel-mutation probes (zero-output and identity-channel on
+  `q.apply_kraus`): both failed with `AssertionError` as expected.
+- `nix fmt`: clean.
+- `nix flake check`: passed all seven checks on the candidate and on the
+  finalized `REVIEW.md` submission.
+- No Lean modules changed; prior Lean build and axiom-audit evidence remains
+  applicable.
 
 # Handoff
 
-Work from `REVIEW.md` and resolve D9–D11. Preserve the accepted foundation and
-perform this round's bounded verification work. Rewrite `REVIEW.md` as
-`READY FOR REVIEW`, with the exact finalized candidate (`change / commit`)
-and evidence for every drawer. Run the required checks and commit the candidate
-and submission under the repository's conventions before handing back.
-Merely replying in chat is not a submission.
+Ready for reviewer verification of candidate
+`snpsvtnxykrnxuvlqsvkqslnuzqrmprk / 63f5f0b661ef7de4ec45ca9276419ffc842ccd26`
+for closure of D9–D11.
