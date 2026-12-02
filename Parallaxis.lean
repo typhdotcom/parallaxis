@@ -8,3 +8,4 @@ import Parallaxis.Schism
 import Parallaxis.Arith
 import Parallaxis.ArithWitnesses
 import Parallaxis.Heyting
+import Parallaxis.Completion

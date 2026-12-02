@@ -71,3 +71,10 @@ import Parallaxis
 #print axioms Parallaxis.Heyting.flat_heyting_card_chainChanges_le_two
 #print axioms Parallaxis.Heyting.sawtoothFrame_rulerLock
 #print axioms Parallaxis.Heyting.sawtooth_shatters_interval_law
+#print axioms Parallaxis.MGSys.card_activeChanges_sync_le
+#print axioms Parallaxis.sync_limit_eq_of_isInfinite
+#print axioms Parallaxis.sync_isHole_iff_of_isInfinite
+#print axioms Parallaxis.parallaxis_tfae
+#print axioms Parallaxis.vacuumIgnition_iff_firstTick_ne
+#print axioms Parallaxis.majEncode_exact_recovery
+#print axioms Parallaxis.majEncode_freezes_at_threshold

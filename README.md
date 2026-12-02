@@ -53,8 +53,8 @@ clocks (theory extensions and intuitionistic vantage points):
 
 ## Lean (`Parallaxis`)
 
-All ten modules build cleanly with zero `sorry` and zero `native_decide`; all
-71 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
+All eleven modules build cleanly with zero `sorry` and zero `native_decide`; all
+78 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
 via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
 
 - `Parallaxis/Basic.lean`: `Clock := ℕ → Bool`, multi-clock systems `MSys V E C`
@@ -235,6 +235,24 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
       world and every `n : ℕ`—lets the single-vertex, single-edge **Gödel
       sentence** (`x₀ ↔ ¬□_i x₀`) flip `N` times along a single `acc`-chain in
       `sawtoothFrame N` for every `N : ℕ`.
+- `Parallaxis/Completion.lean`: **Capstone Dichotomy, Vacuum Ignition Criterion,
+  and Clock-Skew Error Correction**:
+  - `MGSys.card_activeChanges_sync_le`, `sync_limit_eq_of_isInfinite`, and
+    `sync_isHole_iff_of_isInfinite`: synchronized bimodal collapse baselines.
+  - `parallaxis_tfae`: **5-way Synchronization Dichotomy** (`List.TFAE`) for any
+    pair of infinite clocks `(W₀, W₁)`: `W₀ ≠ W₁` is equivalent to the existence
+    of an `MSys` limit flip, to a `W₀`-hole shift, to a `W₁`-hole shift, and to
+    an `MGSys` exceeding the synchronized active-change ceiling `|V| + 1`.
+  - `vacuumIgnition_iff_firstTick_ne`: **Exact Vacuum Ignition Criterion**—for
+    infinite `(W₀, W₁)`, some synchronized-dead (`stabM = 0`) bimodal `MSys`
+    ignites (`stabM > 0`) on `pairClock W₀ W₁` if and only if
+    `firstTick W₀ ≠ firstTick W₁`.
+  - `majEncode_exact_recovery` & `majEncode_freezes_at_threshold`: **Sharp
+    Clock-Skew Error-Correction Threshold**—majority-encoding any single-clock
+    `MGSys V Unit` across `2 * t + 1` clocks recovers the exact trace at every
+    level and vertex whenever `rogueCount W_ref W ≤ t` (even for arbitrarily
+    skewed, paused, or frozen rogue clocks), whereas `frozenCount W ≥ t + 1`
+    freezes the encoded system permanently at frame `0`.
 
 ## Experiments
 
