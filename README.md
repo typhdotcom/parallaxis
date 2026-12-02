@@ -352,11 +352,21 @@ Run all three Python scans with `nu tasks.nu experiments`:
 - `experiments/radial_happy.py`: exact multi-layer radial `[[5,1,3]]` HaPPY tree
   simulation (`nu tasks.nu radial`, via `uv` + `numpy`) using qubit Choi-matrix
   contraction cross-checked against brute-force `512 × 512` dense evolution on a
-  2-layer 9-qubit tree (`||rho_hier - rho_dense||_F = 4.92e-16`), verifying
-  2-layer (25-clock) radial healing/freeze transitions, 3-layer (125-clock)
-  simultaneous three-zone stratification (frozen outer rind, stretched-horizon
-  gap shell, coherently ticking deep core), inward horizon migration, and
-  maintained fault-detection checks.
+  2-layer 9-qubit tree (`||rho_hier - rho_dense||_F = 4.92e-16`), verifying:
+  - 2-layer (25-clock) radial healing, stretched-horizon gap, and freeze
+    transitions certified via full-channel Choi residuals;
+  - 3-layer (125-clock) simultaneous three-zone radial channel stratification
+    composed in one boundary pattern (exact identity freeze at `r = 2`,
+    non-unitary stretched-horizon channel with normalized Choi spectrum
+    `[3/16, 3/16, 3/16, 7/16]` at `r = 1`, exact coherent tick at `r = 0`),
+    plus inward horizon migration into the core;
+  - explicit separation of full-channel certificates, actual encoded-tree wire
+    marginals at named decoding cuts (where both internal shells carry `I/2`
+    with output entropy `ln 2` and overlap `0.5` despite distinct channel
+    phases), and standalone pure-input channel probes;
+  - maintained fault-detection and discriminating controls (including rejection
+    of an `I/2`-preserving depolarizing channel by coherent freeze and tick Choi
+    certificates).
 
 ## Usage
 

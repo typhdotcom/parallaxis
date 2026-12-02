@@ -15,14 +15,20 @@ on a 2-layer 9-qubit concatenated repetition code to < 1e-12).
 Demonstrates:
 1. Brute-force dense-matrix equivalence of hierarchical Choi contraction.
 2. 2-layer (25-clock) radial protection and stretched-horizon propagation across
-   boundary freeze patterns (k_0, ..., k_4).
-3. 3-layer (125-clock) simultaneous coexistence of all three radial zones in one
-   exact quantum state:
-   - outer rind (r = 2): frozen at frame 0 (F_0 = 1, S = 0);
-   - intermediate shell (r = 1): stretched-horizon Quantum Gap (S ~ 0.662);
-   - deep core (r = 0): coherently ticking (F_ev = 1, S = 0);
+   boundary freeze patterns (k_0, ..., k_4), certified at the full-channel level.
+3. 3-layer (125-clock) simultaneous three-zone radial channel stratification
+   composed in one boundary pattern:
+   - outer rind (r = 2): exact identity (frame-0 freeze) channel, ||J - J(I)||_F = 0;
+   - intermediate shell (r = 1): strictly non-unitary stretched-horizon channel
+     (normalized Choi spectrum [3/16, 3/16, 3/16, 7/16]);
+   - deep core (r = 0): exact coherent logical tick channel, ||J - J(K_L3)||_F = 0;
    plus inward horizon migration when two intermediate wedges enter the gap.
-4. Maintained fault-detection checks (zero-output and identity-recovery mutations).
+   Explicitly separates full-channel certificates, actual encoded-tree wire
+   marginals at named decoding cuts (where both internal shells carry I/2 with
+   entropy ln 2), and standalone pure-input channel probes.
+4. Maintained fault-detection and discriminating controls (zero-output,
+   unrecovered identity, valid-CPTP depolarizing 2-layer failure, and I/2-preserving
+   depolarizing rejection by coherent Choi certificates).
 """
 
 from __future__ import annotations
@@ -37,7 +43,7 @@ ChannelFn = Callable[[np.ndarray, list[np.ndarray]], np.ndarray]
 
 
 # ---------------------------------------------------------------------------
-# Linear algebra & verification helpers
+# Linear algebra, Choi-channel, and verification helpers
 # ---------------------------------------------------------------------------
 
 
@@ -93,6 +99,93 @@ def apply_kraus(rho: np.ndarray, kraus: list[np.ndarray]) -> np.ndarray:
     return out
 
 
+def partial_trace_single_qubit(
+    rho: np.ndarray, n_qubits: int, keep_site: int
+) -> np.ndarray:
+    """Trace out all qubits except `keep_site` from an `n_qubits` density matrix."""
+    require(
+        0 <= keep_site < n_qubits,
+        f"Invalid keep_site {keep_site} for {n_qubits} qubits",
+    )
+    reshaped = rho.reshape([2] * (2 * n_qubits))
+    cur_n = n_qubits
+    for idx in sorted((i for i in range(n_qubits) if i != keep_site), reverse=True):
+        reshaped = np.trace(reshaped, axis1=idx, axis2=idx + cur_n)
+        cur_n -= 1
+    return reshaped.reshape((2, 2))
+
+
+def qubit_channel_choi(kraus_2x2: list[np.ndarray]) -> np.ndarray:
+    """Return unnormalized Choi matrix J(N) = sum_{a,b} |a><b| (x) N(|a><b|)."""
+    choi = np.zeros((4, 4), dtype=complex)
+    for a in range(2):
+        for b in range(2):
+            e_ab = np.zeros((2, 2), dtype=complex)
+            e_ab[a, b] = 1.0
+            choi[2 * a : 2 * (a + 1), 2 * b : 2 * (b + 1)] = apply_kraus(
+                e_ab, kraus_2x2
+            )
+    return choi
+
+
+def choi_unitary_residual(kraus_2x2: list[np.ndarray], U: np.ndarray) -> float:
+    """Frobenius distance ||J(N) - J(U)||_F between a qubit channel and unitary U."""
+    return float(
+        np.linalg.norm(qubit_channel_choi(kraus_2x2) - qubit_channel_choi([U]))
+    )
+
+
+def normalized_choi_spectrum(
+    kraus_2x2: list[np.ndarray], label: str
+) -> tuple[np.ndarray, float]:
+    """Return (sorted eigenvalues, von Neumann entropy) of Phi(N) = J(N) / 2."""
+    phi = 0.5 * qubit_channel_choi(kraus_2x2)
+    assert_valid_density_matrix(phi, f"normalized Choi ({label})")
+    evals = np.linalg.eigvalsh(0.5 * (phi + phi.conj().T))
+    evals = np.clip(evals, 0.0, 1.0)
+    return evals, von_neumann_entropy(phi)
+
+
+def assert_channel_matches_unitary(
+    kraus_2x2: list[np.ndarray], U: np.ndarray, label: str, tol: float = TOL
+) -> tuple[float, float]:
+    """Certify at full-channel level that N equals unitary conjugation by U."""
+    res = choi_unitary_residual(kraus_2x2, U)
+    _, s_choi = normalized_choi_spectrum(kraus_2x2, label)
+    require(
+        res <= tol,
+        f"{label}: Choi unitary residual ||J(N)-J(U)||_F = {res:.3e} (expected <= {tol:.1e})",
+    )
+    require(
+        s_choi <= tol,
+        f"{label}: Choi entropy S(Phi(N)) = {s_choi:.3e} (expected 0 for unitary channel)",
+    )
+    return res, s_choi
+
+
+def assert_channel_nonunitary(
+    kraus_2x2: list[np.ndarray],
+    U_tick: np.ndarray,
+    label: str,
+    tol: float = TOL,
+) -> tuple[np.ndarray, float, float, float]:
+    """Certify that a qubit channel is strictly non-unitary (far from I and U_tick)."""
+    I2 = np.eye(2, dtype=complex)
+    evals, s_choi = normalized_choi_spectrum(kraus_2x2, label)
+    res_id = choi_unitary_residual(kraus_2x2, I2)
+    res_tick = choi_unitary_residual(kraus_2x2, U_tick)
+    rank = int(np.sum(evals > 1e-6))
+    require(
+        rank >= 2 and s_choi > 0.5,
+        f"{label}: expected non-unitary channel (rank>=2, S_Choi>0.5), got rank={rank}, S_Choi={s_choi:.6f}",
+    )
+    require(
+        res_id > 0.5 and res_tick > 0.5,
+        f"{label}: expected distance >0.5 from both I and tick unitary, got ({res_id:.4f}, {res_tick:.4f})",
+    )
+    return evals, s_choi, res_id, res_tick
+
+
 def apply_single_qubit_channel(
     rho: np.ndarray, n_qubits: int, site: int, kraus_2x2: list[np.ndarray]
 ) -> np.ndarray:
@@ -102,11 +195,10 @@ def apply_single_qubit_channel(
     reshaped = rho.reshape((dim_left, 2, dim_right, dim_left, 2, dim_right))
     out = np.zeros_like(reshaped)
     for A in kraus_2x2:
-        # Contract A on ket qubit axis (1) and A^* on bra qubit axis (4)
-        tmp = np.tensordot(A, reshaped, axes=([1], [1]))  # (2, L, R, L, 2, R)
-        tmp = np.moveaxis(tmp, 0, 1)  # (L, 2, R, L, 2, R)
-        tmp = np.tensordot(A.conj(), tmp, axes=([1], [4]))  # (2, L, 2, R, L, R)
-        tmp = np.moveaxis(tmp, 0, 4)  # (L, 2, R, L, 2, R)
+        tmp = np.tensordot(A, reshaped, axes=([1], [1]))
+        tmp = np.moveaxis(tmp, 0, 1)
+        tmp = np.tensordot(A.conj(), tmp, axes=([1], [4]))
+        tmp = np.moveaxis(tmp, 0, 4)
         out += tmp
     dim = 1 << n_qubits
     return out.reshape((dim, dim))
@@ -145,7 +237,6 @@ def contract_block_to_qubit_kraus(
             sigma_out = V.conj().T @ rho_rec @ V
             choi[2 * a : 2 * (a + 1), 2 * b : 2 * (b + 1)] = sigma_out
 
-    # Verify CPTP properties of the Choi matrix
     herm_err = float(np.linalg.norm(choi - choi.conj().T))
     require(herm_err <= TOL, f"{label}: Choi matrix non-Hermitian ({herm_err:.3e})")
     choi_sym = 0.5 * (choi + choi.conj().T)
@@ -154,7 +245,6 @@ def contract_block_to_qubit_kraus(
         float(evals[0]) >= -TOL,
         f"{label}: Choi matrix not PSD (min eig = {float(evals[0]):.3e})",
     )
-    # Trace preservation: Tr_out(J) = I_2
     tr_out = np.zeros((2, 2), dtype=complex)
     for a in range(2):
         for b in range(2):
@@ -168,8 +258,6 @@ def contract_block_to_qubit_kraus(
     kraus_out: list[np.ndarray] = []
     for ev, vec in zip(evals, evecs.T):
         if ev > 1e-14:
-            # Column-major reshape matches J = sum_{a,b} |a><b| (x) (A |a><b| A^dag):
-            # vec[2*a + c] = A[c, a]
             A = (math.sqrt(float(ev)) * vec).reshape((2, 2)).T
             kraus_out.append(A)
 
@@ -181,13 +269,13 @@ def contract_block_to_qubit_kraus(
     return kraus_out
 
 
-def evaluate_qubit_channel(
+def evaluate_pure_probe(
     kraus_2x2: list[np.ndarray],
     c_init: np.ndarray,
     U_target: np.ndarray,
     label: str,
 ) -> tuple[float, float, float]:
-    """Evaluate (F_evolved, F_frame0, S_vN) for a logical 1-qubit channel."""
+    """Evaluate (F_evolved, F_frame0, S_vN) on a standalone pure input |c_init><c_init|."""
     rho_in = np.outer(c_init, c_init.conj())
     rho_out = apply_kraus(rho_in, kraus_2x2)
     assert_valid_density_matrix(rho_out, label)
@@ -281,7 +369,6 @@ def verify_hierarchical_vs_dense() -> float:
     X = np.array([[0, 1], [1, 0]], dtype=complex)
     I2 = np.eye(2, dtype=complex)
 
-    # Non-trivial boundary gates: mix of fractional angles and frozen sites
     u_a = expm_hermitian(X, -0.5j * (0.37 * math.pi))
     u_b = expm_hermitian(X, -0.5j * (0.71 * math.pi))
     leaf_gates = [
@@ -290,7 +377,6 @@ def verify_hierarchical_vs_dense() -> float:
         [I2, I2, u_b],
     ]
 
-    # Hierarchical contraction (only 8x8 matrices!)
     outer_chs = [
         contract_block_to_qubit_kraus(
             V3, kraus3, [[g] for g in block], label=f"rep3-outer-{m}"
@@ -303,16 +389,13 @@ def verify_hierarchical_vs_dense() -> float:
     c_init /= np.linalg.norm(c_init)
     rho_hier = apply_kraus(np.outer(c_init, c_init.conj()), core_ch)
 
-    # Brute-force 512x512 dense evolution
-    V_outer3 = kron_all([V3, V3, V3])  # (512, 8)
-    V_full = V_outer3 @ V3  # (512, 2)
+    V_outer3 = kron_all([V3, V3, V3])
+    V_full = V_outer3 @ V3
     psi_dense = V_full @ c_init
     U_all9 = kron_all([g for block in leaf_gates for g in block])
     psi_acted = U_all9 @ psi_dense
     rho_dense = np.outer(psi_acted, psi_acted.conj())
 
-    # Apply outer syndrome recovery on each of the 3 disjoint 3-qubit blocks:
-    # reshape (8,8,8) and apply kraus3 sequentially per block
     def apply_block3(rho512: np.ndarray, block_idx: int) -> np.ndarray:
         reshaped = rho512.reshape((8, 8, 8, 8, 8, 8))
         out = np.zeros_like(reshaped)
@@ -326,7 +409,6 @@ def verify_hierarchical_vs_dense() -> float:
 
     for b_idx in range(3):
         rho_dense = apply_block3(rho_dense, b_idx)
-    # Project into 8-dim inner code space, apply inner recovery, decode to 2-dim bulk
     rho_inner = V_outer3.conj().T @ rho_dense @ V_outer3
     rho_inner_rec = apply_kraus(rho_inner, kraus3)
     rho_dense_bulk = V3.conj().T @ rho_inner_rec @ V3
@@ -359,12 +441,13 @@ def make_leaf_channel(k_frozen: int, K_gate: np.ndarray) -> list[list[np.ndarray
 
 def run_2layer_radial_happy(
     channel_fn: ChannelFn | None = None,
-) -> dict[tuple[int, ...], tuple[float, float, float]]:
+) -> dict[str, object]:
     V5, kraus5, K_gate = build_happy_513_code()
+    I2 = np.eye(2, dtype=complex)
     P5 = V5 @ V5.conj().T
     K_l1 = V5.conj().T @ kron_all([K_gate] * 5) @ V5
     require(
-        float(np.linalg.norm(K_l1 @ K_l1.conj().T - np.eye(2))) <= TOL,
+        float(np.linalg.norm(K_l1 @ K_l1.conj().T - I2)) <= TOL,
         "Layer-1 induced logical K is not unitary",
     )
     K_l1_all = kron_all([K_l1] * 5)
@@ -377,9 +460,8 @@ def run_2layer_radial_happy(
     c_init = np.array([1.0, 0.6 + 0.8j], dtype=complex)
     c_init /= np.linalg.norm(c_init)
 
-    # Cache single outer-block channels by k_frozen in {0..5}
     outer_cache: dict[int, list[np.ndarray]] = {}
-    outer_stats: dict[int, tuple[float, float, float]] = {}
+    outer_pure_probes: dict[int, tuple[float, float, float]] = {}
     for k in range(6):
         ch = contract_block_to_qubit_kraus(
             V5,
@@ -389,7 +471,14 @@ def run_2layer_radial_happy(
             label=f"L1-k{k}",
         )
         outer_cache[k] = ch
-        outer_stats[k] = evaluate_qubit_channel(ch, c_init, K_l1, f"L1-eval-k{k}")
+        outer_pure_probes[k] = evaluate_pure_probe(
+            ch, c_init, K_l1, f"L1-pure-probe-k{k}"
+        )
+
+    # Full-channel certificates on outer wedges (independent of encoded wire marginal I/2)
+    assert_channel_matches_unitary(outer_cache[1], K_l1, "L1-k1-tick")
+    assert_channel_nonunitary(outer_cache[2], K_l1, "L1-k2-gap")
+    assert_channel_matches_unitary(outer_cache[4], I2, "L1-k4-freeze")
 
     patterns: list[tuple[str, tuple[int, ...], str]] = [
         ("Uniform sparse (5/25)", (1, 1, 1, 1, 1), "exact_core"),
@@ -404,10 +493,11 @@ def run_2layer_radial_happy(
     print("CHECK 2: 2-LAYER RADIAL [[5,1,3]] TREE (25 BOUNDARY CLOCKS, d=3 -> d=9)")
     print("=" * 78)
     print(
-        f"  {'Pattern':37s} | {'(k0..k4)':>15} | {'F_core(ev)':>10} | {'F_core(0)':>10} | {'S_core':>8} | {'assert':>11}"
+        f"  {'Pattern':37s} | {'(k0..k4)':>15} | {'F_core(ev)':>10} | "
+        f"{'F_core(0)':>10} | {'S_core':>8} | {'S_Choi':>8} | {'assert':>11}"
     )
 
-    results: dict[tuple[int, ...], tuple[float, float, float]] = {}
+    core_results: dict[tuple[int, ...], tuple[float, float, float, float]] = {}
     for desc, pat, expected in patterns:
         core_ch = contract_block_to_qubit_kraus(
             V5,
@@ -416,54 +506,51 @@ def run_2layer_radial_happy(
             channel_fn=channel_fn,
             label=f"L2-{pat}",
         )
-        f_ev, f_0, s_core = evaluate_qubit_channel(
-            core_ch, c_init, K_l2, f"L2-eval-{pat}"
-        )
-        results[pat] = (f_ev, f_0, s_core)
+        # Core receives the pure bulk input |c_init><c_init| directly
+        f_ev, f_0, s_core = evaluate_pure_probe(core_ch, c_init, K_l2, f"L2-core-{pat}")
         if expected == "exact_core":
+            _, s_choi = assert_channel_matches_unitary(core_ch, K_l2, f"L2-{pat}")
             require(
                 abs(f_ev - 1.0) <= TOL and s_core <= TOL,
                 f"2-layer {pat}: expected exact core evolution, got F_ev={f_ev:.6f}, S={s_core:.6f}",
             )
-            # Also verify outer-block stratification on (2,1,1,1,1) and (4,1,1,1,1)
-            if pat == (2, 1, 1, 1, 1):
-                require(
-                    outer_stats[2][2] > 0.5,
-                    f"Expected outer k=2 wedge in Quantum Gap, got S={outer_stats[2][2]:.6f}",
-                )
-            if pat == (4, 1, 1, 1, 1):
-                require(
-                    abs(outer_stats[4][1] - 1.0) <= TOL,
-                    f"Expected outer k=4 wedge frozen, got F_0={outer_stats[4][1]:.6f}",
-                )
         elif expected == "gap_core":
+            _, s_choi, _, _ = assert_channel_nonunitary(core_ch, K_l2, f"L2-{pat}")
             require(
                 s_core > 0.5 and f_ev < 0.9 and f_0 < 0.9,
                 f"2-layer {pat}: expected stretched-horizon gap in core, got F_ev={f_ev:.6f}, F_0={f_0:.6f}, S={s_core:.6f}",
             )
         elif expected == "freeze_core":
+            _, s_choi = assert_channel_matches_unitary(core_ch, I2, f"L2-{pat}")
             require(
                 abs(f_0 - 1.0) <= TOL and s_core <= TOL,
                 f"2-layer {pat}: expected exact frame-0 core freeze, got F_0={f_0:.6f}, S={s_core:.6f}",
             )
+        core_results[pat] = (f_ev, f_0, s_core, s_choi)
         print(
-            f"  {desc:37s} | {str(pat):>15} | {f_ev:>10.6f} | {f_0:>10.6f} | {s_core:>8.6f} | {expected:>11}"
+            f"  {desc:37s} | {str(pat):>15} | {f_ev:>10.6f} | {f_0:>10.6f} | "
+            f"{s_core:>8.6f} | {s_choi:>8.6f} | {expected:>11}"
         )
 
-    return results
+    return {
+        "core_results": core_results,
+        "outer_pure_probes": outer_pure_probes,
+    }
 
 
 def run_3layer_radial_happy(channel_fn: ChannelFn | None = None) -> dict[str, object]:
-    """Exact 3-layer (125 boundary clocks) tree: simultaneous 3-zone radial stratification."""
+    """Exact 3-layer (125 boundary clocks) tree: channel certificates + tree marginals."""
     V5, kraus5, K_gate = build_happy_513_code()
+    I2 = np.eye(2, dtype=complex)
     K_l1 = V5.conj().T @ kron_all([K_gate] * 5) @ V5
     K_l2 = V5.conj().T @ kron_all([K_l1] * 5) @ V5
     K_l3 = V5.conj().T @ kron_all([K_l2] * 5) @ V5
 
     c_init = np.array([1.0, 0.6 + 0.8j], dtype=complex)
     c_init /= np.linalg.norm(c_init)
+    rho_core_in = np.outer(c_init, c_init.conj())
 
-    # Layer r=2 (outer rind) blocks
+    # Layer r=2 (outer rind) induced channels
     ch_outer_tick = contract_block_to_qubit_kraus(
         V5, kraus5, make_leaf_channel(1, K_gate), channel_fn=channel_fn, label="r2-tick"
     )
@@ -475,9 +562,7 @@ def run_3layer_radial_happy(channel_fn: ChannelFn | None = None) -> dict[str, ob
         label="r2-freeze",
     )
 
-    # Layer r=1 (intermediate shell) blocks:
-    # - mid_tick: (1,1,1,1,1) -> ticking cleanly
-    # - mid_horizon: (4,4,1,1,1) -> 2 frozen outer blocks + 3 ticking -> Quantum Gap shell!
+    # Layer r=1 (intermediate shell) induced channels
     ch_mid_tick = contract_block_to_qubit_kraus(
         V5, kraus5, [ch_outer_tick] * 5, channel_fn=channel_fn, label="r1-tick"
     )
@@ -489,8 +574,7 @@ def run_3layer_radial_happy(channel_fn: ChannelFn | None = None) -> dict[str, ob
         label="r1-horizon",
     )
 
-    # Scenario A (11+20 = 31 frozen clocks of 125, concentrated in wedge 0):
-    # Simultaneous 3-zone coexistence: r=2 frozen rind + r=1 stretched horizon + r=0 active core!
+    # Scenario A: 1 stretched-horizon mid-wedge + 4 ticking mid-wedges -> core heals
     ch_core_3zone = contract_block_to_qubit_kraus(
         V5,
         kraus5,
@@ -498,7 +582,7 @@ def run_3layer_radial_happy(channel_fn: ChannelFn | None = None) -> dict[str, ob
         channel_fn=channel_fn,
         label="r0-3zone",
     )
-    # Scenario B (2 mid-wedges in stretched horizon -> horizon migrates inward to r=0 core!):
+    # Scenario B: 2 stretched-horizon mid-wedges -> horizon migrates inward to core
     ch_core_migrated = contract_block_to_qubit_kraus(
         V5,
         kraus5,
@@ -507,32 +591,108 @@ def run_3layer_radial_happy(channel_fn: ChannelFn | None = None) -> dict[str, ob
         label="r0-migrated",
     )
 
-    r2_freeze_stats = evaluate_qubit_channel(ch_outer_freeze, c_init, K_l1, "r2-freeze")
-    r1_horizon_stats = evaluate_qubit_channel(
-        ch_mid_horizon, c_init, K_l2, "r1-horizon"
+    # --- (A) Full-channel (Choi) certificates on the composed radial channels ---
+    r2_freeze_res, r2_freeze_s_choi = assert_channel_matches_unitary(
+        ch_outer_freeze, I2, "r2-outer-freeze vs I"
     )
-    r0_core_stats = evaluate_qubit_channel(ch_core_3zone, c_init, K_l3, "r0-core")
-    r0_mig_stats = evaluate_qubit_channel(ch_core_migrated, c_init, K_l3, "r0-migrated")
+    r1_tick_res, r1_tick_s_choi = assert_channel_matches_unitary(
+        ch_mid_tick, K_l2, "r1-mid-tick vs K_l2"
+    )
+    r1_hor_evals, r1_hor_s_choi, r1_hor_res_id, r1_hor_res_tick = (
+        assert_channel_nonunitary(ch_mid_horizon, K_l2, "r1-mid-horizon")
+    )
+    expected_hor_spec = np.array([0.1875, 0.1875, 0.1875, 0.4375])
+    require(
+        float(np.linalg.norm(r1_hor_evals - expected_hor_spec)) <= TOL,
+        f"r1-mid-horizon Choi spectrum mismatch: got {r1_hor_evals}, expected {expected_hor_spec}",
+    )
+    r0_core_res, r0_core_s_choi = assert_channel_matches_unitary(
+        ch_core_3zone, K_l3, "r0-core-3zone vs K_l3"
+    )
+    r0_mig_evals, r0_mig_s_choi, _, _ = assert_channel_nonunitary(
+        ch_core_migrated, K_l3, "r0-core-migrated"
+    )
 
-    # Assert simultaneous 3-zone radial coexistence in Scenario A:
+    # --- (B) Actual encoded-tree internal wire marginals at named decoding cuts ---
+    # Cut r=1 (before r=0 parent recovery): single wire marginal of V5 |c_init><c_init| V5^dag
+    rho_mid_in = partial_trace_single_qubit(
+        V5 @ rho_core_in @ V5.conj().T, n_qubits=5, keep_site=0
+    )
+    # Cut r=2 (before r=1 parent recovery): single wire marginal of V5 rho_mid_in V5^dag
+    rho_outer_in = partial_trace_single_qubit(
+        V5 @ rho_mid_in @ V5.conj().T, n_qubits=5, keep_site=0
+    )
+    assert_valid_density_matrix(rho_mid_in, "tree-input r=1 wire marginal")
+    assert_valid_density_matrix(rho_outer_in, "tree-input r=2 wire marginal")
+
+    mid_in_dev = float(np.linalg.norm(rho_mid_in - 0.5 * I2))
+    outer_in_dev = float(np.linalg.norm(rho_outer_in - 0.5 * I2))
     require(
-        abs(r2_freeze_stats[1] - 1.0) <= TOL and r2_freeze_stats[2] <= TOL,
-        f"r=2 outer rind expected exact freeze, got {r2_freeze_stats}",
+        mid_in_dev <= TOL and outer_in_dev <= TOL,
+        f"Expected maximally mixed internal tree inputs I/2, got deviations ({outer_in_dev:.3e}, {mid_in_dev:.3e})",
+    )
+
+    rho_outer_tree_out = apply_kraus(rho_outer_in, ch_outer_freeze)
+    rho_mid_tree_out = apply_kraus(rho_mid_in, ch_mid_horizon)
+    rho_core_tree_out = apply_kraus(rho_core_in, ch_core_3zone)
+    assert_valid_density_matrix(rho_outer_tree_out, "tree-output r=2 freeze cut")
+    assert_valid_density_matrix(rho_mid_tree_out, "tree-output r=1 horizon cut")
+    assert_valid_density_matrix(rho_core_tree_out, "tree-output r=0 core cut")
+
+    s_outer_tree = von_neumann_entropy(rho_outer_tree_out)
+    s_mid_tree = von_neumann_entropy(rho_mid_tree_out)
+    s_core_tree = von_neumann_entropy(rho_core_tree_out)
+    ov_outer_tree = rho_fidelity_pure(rho_outer_tree_out, c_init)
+    ov_mid_tree = rho_fidelity_pure(rho_mid_tree_out, c_init)
+    f_core_tree_ev = rho_fidelity_pure(rho_core_tree_out, K_l3 @ c_init)
+
+    # Assert D12 counterexample: both internal shells stay I/2 (entropy ln 2, overlap 0.5)
+    # despite distinct channel phases (identity vs. non-unitary horizon)
+    require(
+        abs(s_outer_tree - math.log(2)) <= TOL and abs(s_mid_tree - math.log(2)) <= TOL,
+        f"Expected actual tree-input shell entropies = ln 2, got ({s_outer_tree:.6f}, {s_mid_tree:.6f})",
     )
     require(
-        r1_horizon_stats[2] > 0.5
-        and r1_horizon_stats[0] < 0.9
-        and r1_horizon_stats[1] < 0.9,
-        f"r=1 mid shell expected stretched-horizon Quantum Gap, got {r1_horizon_stats}",
+        abs(ov_outer_tree - 0.5) <= TOL and abs(ov_mid_tree - 0.5) <= TOL,
+        f"Expected actual tree-input overlaps with c_init = 0.5, got ({ov_outer_tree:.6f}, {ov_mid_tree:.6f})",
     )
     require(
-        abs(r0_core_stats[0] - 1.0) <= TOL and r0_core_stats[2] <= TOL,
-        f"r=0 deep core expected exact evolution, got {r0_core_stats}",
+        abs(f_core_tree_ev - 1.0) <= TOL and s_core_tree <= TOL,
+        f"Expected actual core output F_ev=1, S=0, got ({f_core_tree_ev:.6f}, {s_core_tree:.6f})",
     )
-    # Assert inward horizon migration in Scenario B:
+
+    # --- (C) Standalone pure-input channel probes (explicitly separated from tree states) ---
+    probe_r2_freeze = evaluate_pure_probe(
+        ch_outer_freeze, c_init, K_l1, "standalone-probe-r2-freeze"
+    )
+    probe_r1_horizon = evaluate_pure_probe(
+        ch_mid_horizon, c_init, K_l2, "standalone-probe-r1-horizon"
+    )
+    probe_r0_core = evaluate_pure_probe(
+        ch_core_3zone, c_init, K_l3, "standalone-probe-r0-core"
+    )
+    probe_r0_migrated = evaluate_pure_probe(
+        ch_core_migrated, c_init, K_l3, "standalone-probe-r0-migrated"
+    )
     require(
-        r0_mig_stats[2] > 0.5 and r0_mig_stats[0] < 0.9 and r0_mig_stats[1] < 0.9,
-        f"Scenario B expected horizon migration into r=0 core, got {r0_mig_stats}",
+        abs(probe_r2_freeze[1] - 1.0) <= TOL and probe_r2_freeze[2] <= TOL,
+        f"Standalone r=2 freeze probe failed: {probe_r2_freeze}",
+    )
+    require(
+        probe_r1_horizon[2] > 0.5
+        and probe_r1_horizon[0] < 0.9
+        and probe_r1_horizon[1] < 0.9,
+        f"Standalone r=1 horizon probe failed: {probe_r1_horizon}",
+    )
+    require(
+        abs(probe_r0_core[0] - 1.0) <= TOL and probe_r0_core[2] <= TOL,
+        f"Standalone r=0 core probe failed: {probe_r0_core}",
+    )
+    require(
+        probe_r0_migrated[2] > 0.5
+        and probe_r0_migrated[0] < 0.9
+        and probe_r0_migrated[1] < 0.9,
+        f"Scenario B core migration probe failed: {probe_r0_migrated}",
     )
 
     print("\n" + "=" * 78)
@@ -540,30 +700,89 @@ def run_3layer_radial_happy(channel_fn: ChannelFn | None = None) -> dict[str, ob
         "CHECK 3: 3-LAYER RADIAL [[5,1,3]] TREE (125 BOUNDARY CLOCKS, d=3 -> 9 -> 27)"
     )
     print("=" * 78)
-    print("  Scenario A (1 stretched-horizon mid-wedge, 4 active mid-wedges):")
     print(
-        f"    {'Radial Zone':34s} | {'F(evolved)':>10} | {'F(frame 0)':>10} | {'S_vN':>8} | {'phase':>18}"
-    )
-    for label, stats, phase in [
-        ("r=2 Outer Rind (wedge 0,0..1)", r2_freeze_stats, "EXACT FREEZE"),
-        ("r=1 Mid Shell  (wedge 0)", r1_horizon_stats, "STRETCHED HORIZON"),
-        ("r=0 Deep Core  (center)", r0_core_stats, "EXACT EVOLUTION"),
-    ]:
-        print(
-            f"    {label:34s} | {stats[0]:>10.6f} | {stats[1]:>10.6f} | {stats[2]:>8.6f} | {phase:>18}"
-        )
-    print(
-        "\n  Scenario B (2 stretched-horizon mid-wedges -> horizon migrates inward to r=0):"
+        "  [3A] Full-Channel Choi Certificates (composed in Scenario A's boundary pattern):"
     )
     print(
-        f"    {'r=0 Deep Core (2 gap wedges)':34s} | {r0_mig_stats[0]:>10.6f} | "
-        f"{r0_mig_stats[1]:>10.6f} | {r0_mig_stats[2]:>8.6f} | {'HORIZON IN CORE':>18}"
+        f"    {'Radial Channel':34s} | {'||J-J(U)||_F':>12} | {'S(Phi(N))':>10} | {'phase':>20}"
     )
+    print(
+        f"    {'r=2 Outer Rind vs I':34s} | {r2_freeze_res:>12.2e} | {r2_freeze_s_choi:>10.6f} | {'EXACT FREEZE (I)':>20}"
+    )
+    print(
+        f"    {'r=1 Mid Active vs K_l2':34s} | {r1_tick_res:>12.2e} | {r1_tick_s_choi:>10.6f} | {'EXACT TICK (K_l2)':>20}"
+    )
+    print(
+        f"    {'r=1 Mid Horizon (min vs I,K_l2)':34s} | {min(r1_hor_res_id, r1_hor_res_tick):>12.4f} | "
+        f"{r1_hor_s_choi:>10.6f} | {'NONUNITARY HORIZON':>20}"
+    )
+    print(
+        f"    {'r=0 Deep Core (Scen. A) vs K_l3':34s} | {r0_core_res:>12.2e} | {r0_core_s_choi:>10.6f} | {'EXACT TICK (K_l3)':>20}"
+    )
+    print(
+        f"    {'r=0 Deep Core (Scen. B, 2 gaps)':34s} | {'non-unitary':>12} | {r0_mig_s_choi:>10.6f} | {'HORIZON IN CORE':>20}"
+    )
+    print(
+        f"    r=1 Mid Horizon normalized Choi eigenvalues: {[round(float(x), 4) for x in r1_hor_evals]}"
+    )
+
+    print(
+        "\n  [3B] Actual Encoded-Tree Wire Marginals vs. Standalone Pure-Input Probes:"
+    )
+    print(
+        f"    {'Decoding Cut':38s} | {'||in-I/2||':>10} | {'S(tree_out)':>11} | "
+        f"{'<c0|out|c0>':>11} | {'S(pure_probe)':>13}"
+    )
+    print(
+        f"    {'r=2 Outer Freeze (pre r=1 recovery)':38s} | {outer_in_dev:>10.2e} | "
+        f"{s_outer_tree:>11.6f} | {ov_outer_tree:>11.6f} | {probe_r2_freeze[2]:>13.6f}"
+    )
+    print(
+        f"    {'r=1 Mid Horizon  (pre r=0 recovery)':38s} | {mid_in_dev:>10.2e} | "
+        f"{s_mid_tree:>11.6f} | {ov_mid_tree:>11.6f} | {probe_r1_horizon[2]:>13.6f}"
+    )
+    print(
+        f"    {'r=0 Deep Core    (full recovery)':38s} | {'pure |c0>':>10} | "
+        f"{s_core_tree:>11.6f} | {probe_r0_core[1]:>11.6f} | {probe_r0_core[2]:>13.6f}"
+    )
+    print(
+        "    -> D12 counterexample verified: actual encoded-tree wire marginals are I/2 "
+        "(S = ln 2 = 0.693147, overlap = 0.5) at both r=2 and r=1; channel Choi certificates "
+        "(Table 3A) separate exact freeze from the non-unitary stretched horizon."
+    )
+
     return {
-        "r2_freeze": r2_freeze_stats,
-        "r1_horizon": r1_horizon_stats,
-        "r0_core": r0_core_stats,
-        "r0_migrated": r0_mig_stats,
+        "channel_certs": {
+            "r2_freeze_vs_I": (r2_freeze_res, r2_freeze_s_choi),
+            "r1_tick_vs_Kl2": (r1_tick_res, r1_tick_s_choi),
+            "r1_horizon_choi_evals": r1_hor_evals.tolist(),
+            "r1_horizon_s_choi": r1_hor_s_choi,
+            "r0_core_vs_Kl3": (r0_core_res, r0_core_s_choi),
+            "r0_migrated_choi_evals": r0_mig_evals.tolist(),
+            "r0_migrated_s_choi": r0_mig_s_choi,
+        },
+        "tree_marginal_cuts": {
+            "r2_outer_freeze_pre_r1_recovery": {
+                "input_dev_from_half_I": outer_in_dev,
+                "output_entropy": s_outer_tree,
+                "output_overlap_c_init": ov_outer_tree,
+            },
+            "r1_mid_horizon_pre_r0_recovery": {
+                "input_dev_from_half_I": mid_in_dev,
+                "output_entropy": s_mid_tree,
+                "output_overlap_c_init": ov_mid_tree,
+            },
+            "r0_core_full_recovery": {
+                "output_entropy": s_core_tree,
+                "output_fidelity_evolved": f_core_tree_ev,
+            },
+        },
+        "pure_input_probes": {
+            "r2_freeze": probe_r2_freeze,
+            "r1_horizon": probe_r1_horizon,
+            "r0_core": probe_r0_core,
+            "r0_migrated": probe_r0_migrated,
+        },
     }
 
 
@@ -574,6 +793,7 @@ def verify_2layer_pattern(
 ) -> tuple[float, float, float]:
     """Contract and assert a single 2-layer 25-clock [[5,1,3]] freeze pattern."""
     V5, kraus5, K_gate = build_happy_513_code()
+    I2 = np.eye(2, dtype=complex)
     K_l1 = V5.conj().T @ kron_all([K_gate] * 5) @ V5
     K_l2 = V5.conj().T @ kron_all([K_l1] * 5) @ V5
     c_init = np.array([1.0, 0.6 + 0.8j], dtype=complex)
@@ -592,18 +812,21 @@ def verify_2layer_pattern(
     core_ch = contract_block_to_qubit_kraus(
         V5, kraus5, outer_chs, channel_fn=channel_fn, label=f"L2-{pat}"
     )
-    f_ev, f_0, s_core = evaluate_qubit_channel(core_ch, c_init, K_l2, f"L2-eval-{pat}")
+    f_ev, f_0, s_core = evaluate_pure_probe(core_ch, c_init, K_l2, f"L2-eval-{pat}")
     if expected == "exact_core":
+        assert_channel_matches_unitary(core_ch, K_l2, f"L2-{pat}")
         require(
             abs(f_ev - 1.0) <= TOL and s_core <= TOL,
             f"2-layer {pat}: expected exact core evolution, got F_ev={f_ev:.6f}, S={s_core:.6f}",
         )
     elif expected == "gap_core":
+        assert_channel_nonunitary(core_ch, K_l2, f"L2-{pat}")
         require(
             s_core > 0.5 and f_ev < 0.9 and f_0 < 0.9,
             f"2-layer {pat}: expected stretched-horizon gap in core, got F_ev={f_ev:.6f}, F_0={f_0:.6f}, S={s_core:.6f}",
         )
     elif expected == "freeze_core":
+        assert_channel_matches_unitary(core_ch, I2, f"L2-{pat}")
         require(
             abs(f_0 - 1.0) <= TOL and s_core <= TOL,
             f"2-layer {pat}: expected exact frame-0 core freeze, got F_0={f_0:.6f}, S={s_core:.6f}",
@@ -615,11 +838,16 @@ def verify_2layer_pattern(
 
 def run_fault_detection_tests() -> None:
     print("\n" + "=" * 78)
-    print("CHECK 4: MAINTAINED FAULT-DETECTION SELF-TESTS")
+    print("CHECK 4: MAINTAINED FAULT-DETECTION & DISCRIMINATING CONTROLS")
     print("=" * 78)
 
     V5, kraus5, K_gate = build_happy_513_code()
+    I2 = np.eye(2, dtype=complex)
+    X = np.array([[0, 1], [1, 0]], dtype=complex)
+    Y = np.array([[0, -1j], [1j, 0]], dtype=complex)
+    Z = np.array([[1, 0], [0, -1]], dtype=complex)
     P5 = V5 @ V5.conj().T
+    K_l1 = V5.conj().T @ kron_all([K_gate] * 5) @ V5
 
     # 1. Zero-output channel fails Choi trace preservation
     zero_ch: ChannelFn = lambda rho, kraus: np.zeros_like(rho)
@@ -652,9 +880,8 @@ def run_fault_detection_tests() -> None:
     print(f"  [PASS] Unrecovered identity channel rejected by Choi TP check: {id_msg}")
 
     # 3. Valid CPTP code-space depolarizing channel passes Choi TP/PSD checks,
-    #    yet MUST fail the production 2-layer exact-core fidelity check!
+    #    yet MUST fail the production 2-layer exact-core channel/fidelity check!
     depol_ch: ChannelFn = lambda rho, kraus: (np.trace(rho) / 2.0) * P5
-    # First confirm it passes Choi CPTP validation at Layer 1:
     contract_block_to_qubit_kraus(
         V5, kraus5, make_leaf_channel(1, K_gate), channel_fn=depol_ch, label="depol-L1"
     )
@@ -664,11 +891,45 @@ def run_fault_detection_tests() -> None:
     except AssertionError as exc:
         depol_msg = str(exc)
     require(
-        "expected exact core evolution" in depol_msg,
-        f"Depolarizing CPTP control was not caught by production 2-layer check: {depol_msg!r}",
+        bool(depol_msg),
+        "Depolarizing CPTP control was not caught by production 2-layer check",
     )
     print(
         f"  [PASS] Valid-CPTP wrong-dynamics channel rejected by 2-layer check: {depol_msg}"
+    )
+
+    # 4. D12 discriminating control: qubit depolarizing channel D(sigma) = Tr(sigma) I/2
+    #    preserves the tree marginal I/2 identically, yet MUST fail coherent-freeze (I)
+    #    and coherent-tick (K_l1) full-channel certificates!
+    depol_qubit_kraus = [0.5 * P for P in (I2, X, Y, Z)]
+    rho_depol_half = apply_kraus(0.5 * I2, depol_qubit_kraus)
+    depol_marg_dev = float(np.linalg.norm(rho_depol_half - 0.5 * I2))
+    require(
+        depol_marg_dev <= TOL
+        and abs(von_neumann_entropy(rho_depol_half) - math.log(2)) <= TOL,
+        "Depolarizing qubit control failed to preserve I/2 marginal",
+    )
+    freeze_reject_msg = ""
+    try:
+        assert_channel_matches_unitary(depol_qubit_kraus, I2, "depol-vs-freeze")
+    except AssertionError as exc:
+        freeze_reject_msg = str(exc)
+    require(
+        "Choi unitary residual" in freeze_reject_msg,
+        f"Coherent-freeze certificate failed to reject I/2-preserving depolarizer: {freeze_reject_msg!r}",
+    )
+    tick_reject_msg = ""
+    try:
+        assert_channel_matches_unitary(depol_qubit_kraus, K_l1, "depol-vs-tick")
+    except AssertionError as exc:
+        tick_reject_msg = str(exc)
+    require(
+        "Choi unitary residual" in tick_reject_msg,
+        f"Coherent-tick certificate failed to reject I/2-preserving depolarizer: {tick_reject_msg!r}",
+    )
+    print(
+        f"  [PASS] D12 control: depolarizing channel preserves I/2 (dev={depol_marg_dev:.2e}, S=ln 2) "
+        f"yet fails both coherent freeze ({freeze_reject_msg}) and tick ({tick_reject_msg})"
     )
 
 
