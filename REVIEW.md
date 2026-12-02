@@ -1,14 +1,16 @@
-State: COMPLETE
-Turn: none
-Candidate: snpsvtnxykrnxuvlqsvkqslnuzqrmprk / 63f5f0b661ef7de4ec45ca9276419ffc842ccd26
+State: RETURNED
+Turn: worker
+Candidate: pknkslytyxpqtsrlynswpnrpotrppyps / 12cc6c61bf2ff9f50349b19da3712fa015cfcc85
 
 # Objective and verdict
 
-Accepted: the quantum testbed now checks the advertised recovery, freeze,
-skew, deadlock, and ignition outcomes, distinguishes erasure recovery from
-reduced-state agreement, and measures one-body invariance separately from
-specified interaction energy. D9–D11 are closed; no new findings remain in
-this round. The implementation and README agree on these results.
+The new milestone adds exact threshold theorems, an explicit history-state
+constraint, and radial quantum-channel composition exhibiting protection,
+freeze, a gap shell, and inward migration. The Lean and history-Hamiltonian
+additions pass review. The radial channel calculation supports the intended
+three-zone result, but its table misidentifies standalone pure-input probe
+entropies as the shell states of one encoded tree. Return D12 to repair that
+measurement and maintain channel-level evidence for the result.
 
 # Accepted foundation
 
@@ -31,75 +33,111 @@ this round. The implementation and README agree on these results.
 - Preserve the quantum investigation and its numerical constructions. This
   round judges the specific computations and discriminating checks below;
   it does not require a general justification of the physics program.
+- The user's decision for this round is to retain the physics framing.
+  Preserve holographic QEC, stretched-horizon, and radial-zone terminology.
+  Correct specific computations and claims about measured objects; do not
+  turn this round into terminology sanitization or a general physics audit.
+- D9–D11 remain closed. Preserve state-validity and outcome checks, the ADH
+  reference-decoupling certificate and negative encoder, and the distinction
+  between one-body marginal invariance and named two-body energy.
+- Preserve `QuantumGap.lean`'s Hamming-ball partition, gap cardinalities,
+  classical zero-gap characterization, Singleton consequences, concrete
+  parameter specializations, concatenation inequality, and radial count
+  witnesses under their stated hypotheses.
+- Preserve the explicit Hermitian Feynman–Kitaev propagation Hamiltonian,
+  zero residuals for both history states, and rejection of the static
+  non-history control (residual `2.0976`).
+- Preserve exact recursive Choi contraction, its dense cross-check, the
+  two-layer core transitions, and three-layer core healing/migration. The
+  correction below strengthens verification of the existing radial result.
 
-# Closed drawers
+# Current drawer
 
-## D9 — Incorrect channel outputs do not fail the suite
+## D12 — Radial shell state rows use independent pure inputs
 
-Status: closed
+Status: open
 
-State-validity checks and explicit outcome tolerances now gate success
-statements. The four testbeds return named measurements and distinguish
-exploratory rows. Maintained fault-detection checks exercise zero-output and
-trace-preserving identity channels.
+Location: `experiments/radial_happy.py:510–525`, the three-zone output table,
+and the module introduction's assertion that the listed entropies coexist
+in one exact quantum state. The same standalone-input convention occurs in
+`outer_stats` in `run_2layer_radial_happy`.
 
-Independent subprocess probes under `python -O` all exited 1 as intended:
+`evaluate_qubit_channel` applies each channel to a fresh `|c_init><c_init|`.
+That is appropriate for a channel probe. It is not the input marginal of an
+internal wire of the encoded tree. Encoding the core with the production
+`V5` gives each intermediate input marginal `I/2`; encoding an intermediate
+input gives the same outer input marginal. Applying the production outer
+freeze and middle horizon channels to these actual inputs gives:
 
-- Zero output in `main()` failed on invalid trace.
-- Identity output in `main()` failed the one-frozen-clock recovery check.
-- Identity output in `check_happy_one_rogue_recovery()` failed on fidelity
-  `0.0000466895` instead of 1.
-- Identity output in `check_cptp_first_tick_ignition()` failed the persistent
-  first-tick defect prediction.
+| Quantity | Outer freeze | Middle horizon |
+| --- | --- | --- |
+| Input marginal distance from `I/2` | `6.80e-17` | `6.45e-17` |
+| Entropy from standalone pure input | `~0` | `0.6615632382` |
+| Entropy from actual tree input | `0.6931471806` | `0.6931471806` |
+| Actual output overlap with `c_init` | `0.5` | `0.5` |
 
-These distinguish valid states from correct dynamics; unconditional `require`
-checks remain active with Python optimization enabled.
+This probe uses the candidate's encoder, channels, boundary pattern, and
+core input. No altered dynamics are needed. Reproduction: form
+`rho_mid = Tr_other4(V5 |c_init><c_init| V5†)`, then
+`rho_outer = Tr_other4(V5 rho_mid V5†)`, and apply `ch_mid_horizon` and
+`ch_outer_freeze` respectively. These are the local decoded outputs before
+the next parent recovery; make the decoding cut explicit when reporting them.
 
-## D10 — The ADH reduced-state match does not certify erasure recovery
+The discrepancy matters because entropy of a locally mixed encoded input
+cannot distinguish preserved coherence from channel-induced decoherence.
+It does not invalidate the radial phase structure. An independent full-channel
+probe already found the stronger distinction. With unnormalized Choi matrices
+`J(N) = sum_ab |a><b| ⊗ N(|a><b|)`:
 
-Status: closed
+- Outer freeze versus identity: Frobenius residual `8.23e-16`.
+- Middle tick versus `K_l2`: residual `5.09e-15`.
+- Scenario-A core versus `K_l3`: residual `2.50e-14`.
+- Middle horizon normalized Choi eigenvalues:
+  `[0.1875, 0.1875, 0.1875, 0.4375]`, establishing a nonunitary channel.
 
-Reference-decoupling checks now cover each erased site, separately from the
-unknown-location Knill–Laflamme test. All three ADH decoupling residuals are
-below `1e-10`. The maintained unrecoverable encoder still passes the old
-active-pair match and the production logical-X check, but fails site-2
-reference decoupling with residual `0.942809`. The builder accurately returns
-`(V, X3, Z3)`.
+Required end state:
 
-An independent matrix-unit calculation checked whether every erased-site
-operator compresses to a scalar on the logical space. Maximum residuals were
-`9.61e-17` on each ADH site; the negative control's site-2 residual was 1.
-This independently confirms the new certificate's distinction.
+1. Retain the three-zone result and its physics framing. Maintain full-channel
+   or reference-sensitive checks on the channels composed in the same boundary
+   pattern: identity at the frozen outer wedge, a nonunitary middle channel,
+   and the intended unitary at the core. Retain the inward-migration check.
+2. Report the actual encoded-input marginals and their output entropies at
+   explicitly identified decoding cuts. Keep the existing pure-input probe
+   measurements if useful, but identify their input and separate them from
+   tree-state measurements in returned data, output, and documentation.
+3. Maintain the counterexample: both shell marginals are `I/2` with entropy
+   `ln 2`, despite the distinct channel phases. Add a discriminating control
+   showing that marginal invariance alone cannot certify coherent freeze or
+   ticking; a depolarizing channel also preserves `I/2` but must fail the
+   reference/channel certificate.
 
-## D11 — The one-site diagnostic misses local interaction-energy changes
-
-Status: closed
-
-The original state and evolution are preserved. The suite reports and checks
-both one-site marginal invariance and the named two-body energy
-`H_int = -Z0 Z1 - Z2 Z3`. The maintained first-step counterexample gives
-energy `-2 -> 0` (change 2) while the maximum one-site marginal deviations are
-`3.14e-16 -> 7.85e-16`. Cut entropy changes from 0 to `2 ln 2`.
-
-Source, output, and README now distinguish these measurements and remove the
-unrestricted local-energy inference. This counterexample concerns the scope
-of the diagnostic; it does not establish a firewall.
+Closure evidence: the advertised radial command verifies the phase structure
+on the existing network, reproduces the actual marginal values above, and
+rejects a wrong coherent-channel certificate even when its marginal is `I/2`.
+No replacement tensor network, terminology purge, or general spacetime proof
+is required.
 
 # Verification
 
-- `nu tasks.nu quantum`: passed, including maintained negative controls and
-  fault-detection checks.
-- Independent optimized-Python channel mutation subprocesses: all four failed
-  for the expected reasons.
-- Independent erased-site matrix-unit audit: ADH passed all sites; the
-  unrecoverable control failed site 2.
-- Returned horizon measurements reproduced the first-step energy change and
-  unchanged one-body marginals.
-- `nix flake check`: passed all seven checks before committing this verdict.
-- No Lean modules changed; prior Lean build and axiom-audit evidence remains
-  applicable. This review changes only `REVIEW.md`.
+- `nu tasks.nu build`: passed.
+- `nu tasks.nu axioms`: passed; all 102 audited declarations use only
+  `[propext, Classical.choice, Quot.sound]`.
+- `QuantumGap.lean`: definitions, hypotheses, and proofs inspected; no
+  `sorry`, `native_decide`, or new axiom declarations.
+- `nu tasks.nu quantum`: passed, including the new explicit history constraint
+  and non-history control.
+- `nu tasks.nu radial`: passed; dense contraction residual `4.92e-16`, all
+  core transition checks and maintained fault-detection checks passed.
+- Independent in-memory tree-marginal and full-Choi probes reproduced D12
+  and confirmed the channel distinctions above.
+- `nix flake check`: required on this review and the next submission before
+  committing. Review changes only `REVIEW.md`; product changes belong to
+  the worker.
 
 # Handoff
 
-D9–D11 are accepted. `REVIEW.md` is COMPLETE; no worker action remains for
-this round.
+Work from `REVIEW.md` and resolve D12 while preserving the accepted results
+and physics framing. Rewrite `REVIEW.md` as READY FOR REVIEW with the exact
+finalized candidate (`change / commit`) and closure evidence. Run the required
+checks and commit the candidate and submission under repository conventions
+before handing back. Merely replying in chat is not a submission.
