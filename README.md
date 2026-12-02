@@ -46,8 +46,8 @@ clocks (theory extensions and intuitionistic vantage points):
    produces **spatial parallax with zero 1D ruler lag**: $\\square_c^n \\bot \\leftrightarrow \\square_i^n \\bot$
    at every world and every $n$, yet coupling $\\square_i$ and $\\square_c$ still
    creates purely constructive holes and ruler-locked bimodal ignition. Along
-   $\\mathrm{acc}$-chains, flatness (`acc`-preservation along $\\le$) is the exact
-   geometric wall separating the classical 2-flip Interval Law from unbounded
+   $\\mathrm{acc}$-chains, flatness (`acc`-preservation along $\\le$) guarantees
+   the classical 2-flip Interval Law. Allowing nonflat frames permits unbounded
    oscillation (the single-vertex Gödel sentence $x_0 \\leftrightarrow \\neg\\square_i x_0$
    flips $N$ times on the ruler-locked `sawtoothFrame N`).
 
@@ -212,7 +212,7 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
     family at each `M : Finset (Fin 3)` and matches `soundHoleField S`
     identically.
 - `Parallaxis/Heyting.lean`: **2D Heyting–GL Parallax (`□_i` vs `□_c`)**:
-  - `HFrame`, `HFm`, and full bimodal `iGL` soundness (`holds_mono`,
+  - `HFrame`, `HFm`, and persistence and bimodal `iGL` principles (`holds_mono`,
     `holds_boxI_imp_boxC`, `holds_boxC_dne`, `holds_boxC_lem`, `holds_loebI`,
     `holds_loebC`).
   - `HFrame.hasRulerLock_iff_rankC_eq_rankI` &
