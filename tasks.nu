@@ -6,6 +6,7 @@ def main [] {
     print "  axioms       audit axioms of all headline theorems"
     print "  cache        fetch prebuilt mathlib artifacts"
     print "  experiments  run the Python single-clock and two-clock scans"
+    print "  quantum      run the quantum-physics falsification testbed (uv)"
     print "  check        evaluate the flake and run its checks"
     print "  fmt          rewrite the tree with the flake's formatters"
 }
@@ -30,6 +31,11 @@ def "main experiments" [] {
     python3 experiments/single_clock.py
     python3 experiments/two_clock.py
     python3 experiments/heyting_parallax.py
+}
+
+# Run the quantum-physics falsification testbed
+def "main quantum" [] {
+    uv run experiments/quantum_testbed.py
 }
 
 # Evaluate the flake and run its checks

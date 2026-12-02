@@ -306,6 +306,13 @@ Run all three Python scans with `nu tasks.nu experiments`:
 - `experiments/heyting_parallax.py`: verifies `parallaxFrame5` ruler lock,
   purely constructive hole, ruler-locked bimodal `HSys` ignition, and
   `sawtoothFrame N` Gödel-sentence oscillation.
+- `experiments/quantum_testbed.py`: quantum-physics falsification suite (`nu tasks.nu quantum`,
+  via `uv` + `numpy`) testing how the four multi-clock regimes behave in finite-dimensional
+  Hilbert spaces: 3-qutrit ADH and `[[5,1,3]]` HaPPY holographic QEC under boundary clock
+  freezing/skew (revealing the $n \\ge 4t+1$ quantum decoherence gap between exact recovery
+  and frame-0 freeze), mutually-gated Page–Wootters / Wheeler–DeWitt deadlock vs. tunneling,
+  unitary Ising vs. causal-record CPTP two-clock vacuum ignition, and horizon entanglement
+  vs. local firewall checks and dynamical flip-density metrics.
 
 ## Usage
 
@@ -313,6 +320,7 @@ Run all three Python scans with `nu tasks.nu experiments`:
 nu tasks.nu build
 nu tasks.nu axioms
 nu tasks.nu experiments
+nu tasks.nu quantum
 nu tasks.nu check
 nu tasks.nu fmt
 ```
