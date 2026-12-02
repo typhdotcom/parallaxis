@@ -1,17 +1,24 @@
 r"""
-Two-clock / bimodal GL scan (`MSys` with Box0 and Box1).
+Two-clock / bimodal GL scan (`MSys` with Box0 and Box1) and common-domain separations.
 
-Experiment A: Box0 ticks on omega, Box1 ticks on sound extensions omega \ M
-for M subseteq {0, 1, 2}. Demonstrates that desynchronization breaks Time-Warp
-rigidity even on 100% sound extensions:
-  - vacuum ignition out of a dead base (stab 0 -> 4, holes 0 -> 2 on M = [0]);
-  - limit-truth flips, sound hole catalysis (D_holes1 > 0) and rebound (D_holes1 < 0);
-  - negative stab defects (D_stab < 0) and stabilization depth exceeding n + 1;
-  - surviving Interval Law (max changes per vertex <= 2).
+Experiment A: Box0 ticks on omega, Box1 ticks on sound skip clocks omega \ M
+for M subseteq {0, 1, 2}. Demonstrates sound vacuum ignition, limit flips,
+signed hole defects (D_holes1 > 0 and < 0), and the surviving Interval Law
+(max changes per vertex <= 2). Note: elapsed stab and arbitrary-skip D_stab
+are reported separately from the common-domain separations in Experiment C.
 
 Experiment B: disjoint infinite clocks (W0 = evens, W1 = odds, W0 cap W1 = empty).
-Demonstrates shared unprovable holes and stab > n + 1 alongside the Disjoint
-Infinite-Clock Consensus invariant (0/5000 opposite provability verdicts).
+Demonstrates shared unprovable holes alongside Disjoint Infinite-Clock Consensus
+(0/5000 opposite provability verdicts).
+
+Experiment C: verified common-domain and common-coordinate two-clock separations
+(matching Parallaxis.Separations):
+  - D1A: negative stabilization defect D = -4 on Finset(SoundVertSync S), where
+    1-clock is proved >= 0 (MSys.defect_stabField_nonneg).
+  - D1B: negative stabilization defect D = -9 on below-base skip sets Finset(Fin s_sync),
+    where 1-clock is an exact valuation (MSys.defect_belowBaseStabField_eq_zero).
+  - D2: schedule-independent activeChanges = 4 > 2 + 1 = 3 on 2 vertices under Con(T),
+    beating the universal 1-clock ceiling MSys.card_activeChanges_oneClock_le.
 """
 
 import random
@@ -65,6 +72,7 @@ def eval_bimodal(n_verts, edges, nu, vis0, vis1, max_levels=25):
     stab = next(
         m for m in range(len(vals)) if all(vals[k] == lim for k in range(m, len(vals)))
     )
+    active = sum(1 for m in range(1, stab + 1) if vals[m] != vals[m - 1])
     changes_per_v = [
         sum(1 for m in range(1, stab + 1) if vals[m][v] != vals[m - 1][v])
         for v in range(n_verts)
@@ -75,6 +83,7 @@ def eval_bimodal(n_verts, edges, nu, vis0, vis1, max_levels=25):
         "vals": vals[: stab + 2],
         "lim": lim,
         "stab": stab,
+        "active": active,
         "max_changes": max(changes_per_v) if changes_per_v else 0,
         "changes_per_v": changes_per_v,
         "holes0": holes0,
@@ -122,6 +131,112 @@ def fmt_bimodal(n_verts, edges, nu):
     return "\n".join(lines)
 
 
+def check_common_domain_separations():
+    max_levels = 20
+    vis_all = [True] * max_levels
+
+    # D1A: Sound base-vertex axiom lattice Finset(SoundVertSync S)
+    sv_edges = [
+        (3, 3, True, False, 1),
+        (0, 0, True, True, 0),
+        (0, 1, False, True, 0),
+        (0, 3, False, True, 1),
+        (1, 3, True, True, 0),
+        (2, 3, True, False, 0),
+        (3, 2, True, True, 1),
+        (2, 0, True, True, 1),
+        (1, 2, False, True, 1),
+    ]
+    sv_nu = (True, False, False, False)
+    r_sync = eval_bimodal(4, sv_edges, sv_nu, vis_all, vis_all, max_levels)
+    assert r_sync["stab"] == 3 and r_sync["lim"] == (True, False, True, True)
+    full_sync = list(r_sync["vals"]) + [r_sync["lim"]] * (
+        max_levels - len(r_sync["vals"])
+    )
+    stabs_sv = {}
+    for label, ax in [
+        ("{0}", [0]),
+        ("{0,2}", [0, 2]),
+        ("{0,3}", [0, 3]),
+        ("{0,2,3}", [0, 2, 3]),
+    ]:
+        vis1 = [all(full_sync[m][u] for u in ax) for m in range(max_levels)]
+        stabs_sv[label] = eval_bimodal(4, sv_edges, sv_nu, vis_all, vis1, max_levels)[
+            "stab"
+        ]
+    d_sv = stabs_sv["{0,2}"] + stabs_sv["{0,3}"] - stabs_sv["{0}"] - stabs_sv["{0,2,3}"]
+    assert (
+        stabs_sv["{0}"],
+        stabs_sv["{0,2}"],
+        stabs_sv["{0,3}"],
+        stabs_sv["{0,2,3}"],
+    ) == (5, 1, 1, 1)
+    assert d_sv == -4
+
+    # D1B: Below-base skip sets Finset(Fin s_sync), s_sync = 4
+    bb_edges = [
+        (2, 1, True, True, 1),
+        (2, 1, True, True, 0),
+        (1, 1, False, True, 1),
+        (0, 0, False, False, 0),
+        (0, 1, True, False, 1),
+        (2, 0, True, False, 0),
+        (1, 0, True, False, 1),
+        (2, 2, False, False, 1),
+    ]
+    bb_nu = (True, False, True)
+    r_bb_sync = eval_bimodal(3, bb_edges, bb_nu, vis_all, vis_all, max_levels)
+    assert r_bb_sync["stab"] == 4
+    stabs_bb = {}
+    for label, skip in [
+        ("{2,3}", {2, 3}),
+        ("{0,2,3}", {0, 2, 3}),
+        ("{1,2,3}", {1, 2, 3}),
+        ("{0,1,2,3}", {0, 1, 2, 3}),
+    ]:
+        vis1 = [m not in skip for m in range(max_levels)]
+        stabs_bb[label] = eval_bimodal(3, bb_edges, bb_nu, vis_all, vis1, max_levels)[
+            "stab"
+        ]
+    d_bb = (
+        stabs_bb["{0,2,3}"]
+        + stabs_bb["{1,2,3}"]
+        - stabs_bb["{2,3}"]
+        - stabs_bb["{0,1,2,3}"]
+    )
+    assert (
+        stabs_bb["{2,3}"],
+        stabs_bb["{0,2,3}"],
+        stabs_bb["{1,2,3}"],
+        stabs_bb["{0,1,2,3}"],
+    ) == (6, 3, 2, 8)
+    assert d_bb == -9
+
+    # D2: Schedule-independent activeChanges separation on 2 vertices under Con(T)
+    gc_edges = [
+        (0, 1, False, False, 1),
+        (0, 0, True, True, 1),
+        (1, 0, False, False, 0),
+        (1, 0, True, True, 0),
+    ]
+    gc_nu = (True, False)
+    vis_m0 = [m != 0 for m in range(max_levels)]
+    r_gc = eval_bimodal(2, gc_edges, gc_nu, vis_all, vis_m0, max_levels)
+    assert r_gc["stab"] == 4 and r_gc["active"] == 4
+
+    print("\n=== VERIFIED COMMON-DOMAIN & ACTIVE-CHANGE TWO-CLOCK SEPARATIONS ===")
+    print(
+        f"  D1A (soundVertNegSys on Finset(SoundVertSync)): stabs=(5, 1, 1, 1), D_stab={d_sv} < 0 (1-clock >= 0)"
+    )
+    print(
+        f"  D1B (belowBaseNegSys on Finset(Fin 4)):         stabs=(6, 3, 2, 8), D_stab={d_bb} < 0 (1-clock == 0)"
+    )
+    print(
+        f"  D2  (grayCodeSys on Fin 2 under Con(T)):        activeChanges={r_gc['active']} > 2+1 "
+        f"(1-clock <= 3 for every clock W)"
+    )
+
+
 def main():
     rng = random.Random(77)
     max_levels = 24
@@ -139,6 +254,7 @@ def main():
     best_neg_d_holes1 = (0, None)
     best_neg_d_stab = (0, None)
     max_changes = 0
+    max_active = 0
     max_stab = 0
 
     n_trials = 15000
@@ -155,6 +271,7 @@ def main():
             r = res[m]
             pop = m.bit_count()
             max_changes = max(max_changes, r["max_changes"])
+            max_active = max(max_active, r["active"])
             max_stab = max(max_stab, r["stab"])
             if r["lim"] != base["lim"]:
                 counts["sound_flips_limit"] += 1
@@ -187,11 +304,19 @@ def main():
                         best_neg_d_stab = (-ds, (edges, nu, res, (a, b)))
 
     assert max_changes <= 2
-    print(f"=== TWO-CLOCK SOUND-ONLY SCAN ({n_trials} 3-vertex systems) ===")
+    assert max_active <= 2 * n_verts
+    print(
+        f"=== TWO-CLOCK SOUND-SKIP SCAN ({n_trials} 3-vertex systems, M subseteq {{0,1,2}}) ==="
+    )
     for k, c in sorted(counts.items()):
         print(f"  {k}: {c}")
     print(f"  max_changes per vertex (Interval Law <= 2): {max_changes}")
-    print(f"  max stab on 3 vertices (single-clock bound = 4): {max_stab}")
+    print(
+        f"  max activeChanges on 3 vertices (1-clock <= 4, universal <= 6): {max_active}"
+    )
+    print(
+        f"  max elapsed stab on 3 vertices with |M|<=3 (1-clock skip-budget <= 7): {max_stab}"
+    )
 
     if best_super_pacman[1]:
         edges, nu, res, m = best_super_pacman[1]
@@ -203,7 +328,7 @@ def main():
         for label, mk in [("M=[]", 0), (f"M={sk}", m)]:
             r = res[mk]
             print(
-                f"  {label}: stab={r['stab']} holes0={r['holes0']} holes1={r['holes1']} "
+                f"  {label}: stab={r['stab']} active={r['active']} holes0={r['holes0']} holes1={r['holes1']} "
                 f"lim={tuple(int(x) for x in r['lim'])} vals={[tuple(int(x) for x in row) for row in r['vals'][: r['stab'] + 1]]}"
             )
 
@@ -217,7 +342,7 @@ def main():
             best_neg_d_holes1[1],
         ),
         (
-            f"SOUND NEGATIVE STAB DEFECT (D_stab = -{best_neg_d_stab[0]})",
+            f"ARBITRARY-SKIP NEGATIVE STAB DEFECT (D_stab = -{best_neg_d_stab[0]})",
             best_neg_d_stab[1],
         ),
     ]:
@@ -234,13 +359,14 @@ def main():
                 r = res[mk]
                 sk = [i for i in range(3) if (mk >> i) & 1]
                 print(
-                    f"  {name:7s} M={str(sk):9s}: stab={r['stab']} holes0={r['holes0']} holes1={r['holes1']} "
+                    f"  {name:7s} M={str(sk):9s}: stab={r['stab']} active={r['active']} holes0={r['holes0']} holes1={r['holes1']} "
                     f"lim={tuple(int(x) for x in r['lim'])}"
                 )
 
     vis_even = [m % 2 == 0 for m in range(max_levels)]
     vis_odd = [m % 2 == 1 for m in range(max_levels)]
     comp_max_stab = 0
+    comp_max_active = 0
     comp_max_changes = 0
     shared_holes = 0
     split_truth = 0
@@ -248,6 +374,7 @@ def main():
         edges, nu = random_bimodal(n_verts, 7, rng)
         r = eval_bimodal(n_verts, edges, nu, vis_even, vis_odd, max_levels)
         comp_max_stab = max(comp_max_stab, r["stab"])
+        comp_max_active = max(comp_max_active, r["active"])
         comp_max_changes = max(comp_max_changes, r["max_changes"])
         if any(
             r["lim"][v] and (not r["prov0"][v]) and (not r["prov1"][v])
@@ -263,10 +390,12 @@ def main():
     assert split_truth == 0
     assert comp_max_changes <= 2
     print("\n=== DISJOINT INFINITE CLOCKS (W0=even, W1=odd, 5000 3-vertex systems) ===")
-    print(f"  max stab: {comp_max_stab}")
+    print(f"  max elapsed stab: {comp_max_stab}, max activeChanges: {comp_max_active}")
     print(f"  max changes per vertex: {comp_max_changes}")
     print(f"  systems with shared unprovable holes: {shared_holes}/5000")
     print(f"  opposite provability verdicts (Consensus Law): {split_truth}/5000")
+
+    check_common_domain_separations()
 
 
 if __name__ == "__main__":

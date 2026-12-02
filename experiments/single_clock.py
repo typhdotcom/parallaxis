@@ -1,5 +1,5 @@
 r"""
-Single-clock GL theory-extension scan and verification of the Time-Warp / Pacman law.
+Single-clock GL theory-extension scan, baseline checks, and negative controls.
 
 Evaluates random 4-vertex finite self-referential systems (`Sys V E`) across all
 16 subsets A subseteq V of base sentences promoted to axioms in provability logic GL:
@@ -8,10 +8,18 @@ Evaluates random 4-vertex finite self-referential systems (`Sys V E`) across all
 
 Checks:
 1. Exact Time-Warp law: x^A(n) = x^base(#{m < n : m in W_A}).
-2. Sound Pacman rigidity: for sound (cofinite W_A) extensions, holes(A) == holes(empty),
-   stab(A) == s + |missing below s|, and Descent defect D_stab(A, B) >= 0.
-3. Unsound-yet-consistent (finite nonempty W_A) defect witnesses: catalysis (D_holes > 0)
-   and rebound (D_holes < 0).
+2. Single-clock baselines:
+   - unskipped stab <= |V| + 1;
+   - schedule-independent activeChanges <= |V| + 1 for every clock W;
+   - sound base-vertex extensions satisfy holes(A) == holes(empty),
+     stab(A) == s + |M_A| <= 2 * s, and Descent defect D_stab(A, B) >= 0;
+   - below-base skip sets M subseteq range(s) have exact Descent defect D_stab == 0.
+3. Maintained negative controls (matching Parallaxis.Separations):
+   - D1 control (`singleSkipCtrl`): 1-clock on arbitrary skip sets Finset(Fin 3)
+     gives stab = (1, 2, 1, 4) and Descent defect = -2 < 0.
+   - D2 control (`chainCtrl`): 3-vertex 1-clock chain with sound base vertex x2
+     gives elapsed stab = 6 > 3 + 1 while activeChanges = 3 <= 4.
+4. Finite-clock (unsound-yet-consistent) hole catalysis (D_holes > 0) and rebound (< 0).
 """
 
 import random
@@ -80,12 +88,14 @@ def eval_under_visible(n_verts, edges, nu, visible, max_levels=20):
     stab = next(
         m for m in range(len(vals)) if all(vals[k] == lim for k in range(m, len(vals)))
     )
+    active = sum(1 for m in range(1, stab + 1) if vals[m] != vals[m - 1])
     holes = sum(1 for v in range(n_verts) if lim[v] and not prov_v[v])
     antiholes = sum(1 for v in range(n_verts) if (not lim[v]) and not refut_v[v])
     return {
         "vals": vals[: stab + 2],
         "lim": lim,
         "stab": stab,
+        "active": active,
         "holes": holes,
         "antiholes": antiholes,
         "consistent": any(visible),
@@ -127,7 +137,61 @@ def fmt_sys(n_verts, edges, nu):
     return "\n".join(lines)
 
 
+def check_negative_controls():
+    max_levels = 16
+
+    # D1 Negative Control: 1-clock negative defect on arbitrary skip sets Finset(Fin 3)
+    single_edges = [(0, 0, False, False)]
+    single_nu = (True, False, False)
+    stabs = {}
+    for label, skip in [
+        ("{2}", {2}),
+        ("{0,2}", {0, 2}),
+        ("{1,2}", {1, 2}),
+        ("{0,1,2}", {0, 1, 2}),
+    ]:
+        vis = [m not in skip for m in range(max_levels)]
+        stabs[label] = eval_under_visible(3, single_edges, single_nu, vis, max_levels)[
+            "stab"
+        ]
+    d_single = stabs["{0,2}"] + stabs["{1,2}"] - stabs["{2}"] - stabs["{0,1,2}"]
+    assert (stabs["{2}"], stabs["{0,2}"], stabs["{1,2}"], stabs["{0,1,2}"]) == (
+        1,
+        2,
+        1,
+        4,
+    )
+    assert d_single == -2
+
+    # D2 Negative Control: 3-vertex 1-clock chain reaches elapsed stab = 6 > 3 + 1
+    chain_edges = [(0, 0, False, False), (1, 0, False, True), (2, 1, False, True)]
+    chain_nu = (True, True, True)
+    base_vals = eval_base(3, chain_edges, chain_nu, max_levels)
+    r_base = eval_under_visible(
+        3, chain_edges, chain_nu, [True] * max_levels, max_levels
+    )
+    vis_x2 = [base_vals[m][2] for m in range(max_levels)]
+    assert vis_x2 == [m not in {0, 1, 2} for m in range(max_levels)]
+    r_ext = eval_under_visible(3, chain_edges, chain_nu, vis_x2, max_levels)
+    assert r_base["stab"] == 3
+    assert r_ext["stab"] == 6
+    assert r_ext["active"] == 3
+
+    print("=== MAINTAINED SINGLE-CLOCK NEGATIVE CONTROLS ===")
+    print(
+        f"  D1 control (singleSkipCtrl on arbitrary skip sets): "
+        f"stabs=(1, 2, 1, 4), D_stab={d_single} (1-clock already < 0!)"
+    )
+    print(
+        f"  D2 control (chainCtrl with sound axiom x2): "
+        f"base stab={r_base['stab']}, ext elapsed stab={r_ext['stab']} > 3+1, "
+        f"activeChanges={r_ext['active']} <= 3+1"
+    )
+
+
 def main():
+    check_negative_controls()
+
     rng = random.Random(123)
     counts = Counter()
     checked = 0
@@ -145,6 +209,7 @@ def main():
             for m in range(len(base_vals))
             if all(base_vals[k] == base_lim for k in range(m, len(base_vals)))
         )
+        assert s <= 4 + 1
 
         res = {}
         for mask in range(16):
@@ -153,6 +218,7 @@ def main():
             r = eval_under_visible(4, edges, nu, visible, max_levels)
             res[mask] = (r, visible)
 
+            assert r["active"] <= 4 + 1
             for n in range(len(r["vals"])):
                 c = sum(1 for m in range(n) if visible[m])
                 assert r["vals"][n] == base_vals[c]
@@ -162,6 +228,7 @@ def main():
                 if s > 0:
                     missing = sum(1 for m in range(s) if not visible[m])
                     assert r["stab"] == s + missing
+                    assert r["stab"] <= 2 * s
                 else:
                     assert r["stab"] == 0
             elif r["consistent"]:
@@ -176,6 +243,8 @@ def main():
                 if (a & b) == a or (a & b) == b:
                     continue
                 ra, rb, rm, rj = res[a][0], res[b][0], res[a & b][0], res[a | b][0]
+                if ra["sound"] and rb["sound"] and rm["sound"] and rj["sound"]:
+                    assert ra["stab"] + rb["stab"] - rm["stab"] - rj["stab"] >= 0
                 if not (
                     ra["consistent"]
                     and rb["consistent"]
@@ -194,7 +263,7 @@ def main():
                         rebound_ex = (edges, nu, base_vals, s, a, b, res, dh)
 
     print(
-        f"=== SINGLE-CLOCK SCAN: verified Time-Warp + Sound Pacman on {checked} pairs (0 exceptions) ==="
+        f"\n=== SINGLE-CLOCK SCAN: verified Time-Warp, Sound Pacman, and baselines on {checked} pairs (0 exceptions) ==="
     )
     for k, c in sorted(counts.items()):
         print(f"  {k}: {c}")
@@ -216,7 +285,7 @@ def main():
                 vis_all = [i for i, ok in enumerate(vis[:12]) if ok]
                 print(
                     f"    {name:3s} A={ax}: sound={r['sound']} vis={vis_all}{('...' if r['sound'] else '')} "
-                    f"stab={r['stab']} holes={r['holes']} lim={tuple(int(x) for x in r['lim'])}"
+                    f"stab={r['stab']} active={r['active']} holes={r['holes']} lim={tuple(int(x) for x in r['lim'])}"
                 )
 
 

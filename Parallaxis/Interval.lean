@@ -206,6 +206,11 @@ theorem card_changes_le_two (S : MSys V E C) (W : C → Clock) (v : V) (N : ℕ)
     exact le_trans (Finset.card_union_le _ _) (by omega)
   exact le_trans (Finset.card_le_card hsub) hcard
 
+/-- Count of active state-change levels below `N`: levels `m < N` at which at
+least one vertex changes value between `m` and `m + 1`. -/
+def activeChanges [Fintype V] (S : MSys V E C) (W : C → Clock) (N : ℕ) : ℕ :=
+  ((Finset.range N).filter fun m => ∃ v : V, S.val W (m + 1) v ≠ S.val W m v).card
+
 /-- **Global active-change cap.** Across all `|V|` vertices, the total number
 of levels at which *any* vertex changes value is at most `2 * |V|`, independent
 of the number of clocks `C` and independent of clock-stall gaps. -/

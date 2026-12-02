@@ -20,9 +20,12 @@ Every witness below is machine-checked directly against `MSys.val`, `MSys.limit`
 4. **100% Sound Hole Rebound (`reboundSys`, 3 vertices)**: `Descent.defect = -4`
    (`3, 1, 1, 3`), showing sound two-clock hole counts are neither valuations nor
    signed in one direction.
-5. **100% Sound Negative Stabilization Defect (`negStabSys`, 3 vertices)**:
-   `Descent.defect = -5 < 0` (`4, 3, 2, 6`), directly separating two-clock sound
-   dynamics from 1-clock `defect_stabField_nonneg`, while achieving `stab = 6 > 3 + 1`.
+5. **Arbitrary-Skip Negative Stabilization Defect (`negStabSys`, 3 vertices)**:
+   `Descent.defect = -5 < 0` (`4, 3, 2, 6`) on `Finset (Fin 3)` with elapsed
+   `stab = 6`. Note that arbitrary skip sets can also produce negative defects
+   and elapsed `stab > n + 1` with a single clock; see `Parallaxis.Separations`
+   for both single-clock negative controls and the true common-domain /
+   active-change two-clock separations.
 6. **1-Clock Finite-Clock Catalysis (`finiteCatSys`, 4 vertices)**: mixing a
    true-in-limit hole (`x0`) and a false-in-limit anti-hole (`x3`) remains
    GL-consistent (`W = {0, 1}`), freezes below `s = 3`, and gives `D_holes = +1`.
@@ -337,10 +340,14 @@ def negStabSys : MSys (Fin 3) (Fin 7) Bool :=
       (2, 0, true,  false, true) ]
     (fun | 0 => true | 1 => false | 2 => false)
 
-/-- **Sound Negative Stabilization Defect (`D_stab = -5`) & Shattered `n + 1` Bound.**
+/-- **Arbitrary-Skip Negative Stabilization Defect (`D_stab = -5`).**
 On `negStabSys` (3 vertices), `soundStabField` takes `(4, 3, 2, 6)` on the square
-`({2}, {0, 2}, {1, 2}, {0, 1, 2})`, yielding `Descent.defect = -5 < 0` (impossible
-for 1-clock systems by `defect_stabField_nonneg`) and `stab = 6 > 3 + 1`. -/
+`({2}, {0, 2}, {1, 2}, {0, 1, 2})`, giving `Descent.defect = -5` and elapsed
+stabilization `6`. Because `Finset (Fin 3)` allows skips at or above base
+stabilization, this witness alone does not separate two clocks from one; see
+`Parallaxis.Separations` for the single-clock negative controls and the valid
+same-domain (`Finset (SoundVertSync S)`, `Finset (Fin s)`) and `activeChanges`
+separations. -/
 theorem sound_negative_stab_defect :
     soundStabField negStabSys {2} = 4 ∧
     soundStabField negStabSys {0, 2} = 3 ∧
