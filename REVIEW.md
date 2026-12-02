@@ -1,15 +1,15 @@
 State: COMPLETE
 Turn: none
-Candidate: lrtzmmotxsutkwnyypxrkyvvmnktwvrm / aed876e048dce2061c6692dd8c74f00ea468e8c7
+Candidate: xrvvnyosovxznwkwrsnqrxuttoyotovm / 7156b451987124568570263fcce935bc01f302aa
 
 # Objective and verdict
 
-Accepted: D13 is closed. The transported D10 negative control now satisfies
-all obligations with the fixed production ADH physical tick. The canonical
-encoder remains a building block, and the same transported encoder supplies
-isometry, logical-X intertwining, all-input active-pair blindness and
-partial-tick agreement, and reference-decoupling failure. No new findings
-remain in this round.
+Accepted: the `QuantumNoCloning.lean` milestone derives the nontrivial-logical
+Singleton inequality from exact reference decoupling, establishes the
+repetition-code sharp cliff and its failed erasure-decoupling condition, and
+proves exact HaPPY logical channels for all 32 boundary freeze patterns under
+`K = S H`. The concrete HaPPY channels discharge the earlier conditional
+channel-separation hypotheses. No new findings remain; D1–D13 remain closed.
 
 # Accepted foundation
 
@@ -63,56 +63,84 @@ remain in this round.
   `d10ControlV`. Preserve all-input partial-tick agreement and reference
   decoupling failure for that same control; the counterexample must retain
   compatibility with the original physical tick.
+- Preserve `QuantumNoCloning.lean`'s bipartite purity identity and complementary
+  no-decoupling theorem. `quantum_singleton_from_no_cloning` requires an
+  isometric encoder with at least two logical basis states and reference
+  decoupling on every site subset of size at most `d - 1`; it derives
+  `2 * d - 1 ≤ n` without assuming a coding bound.
+- Preserve the distinction between that general theorem's combinatorial
+  `unknownGapWidth` and channel nonunitarity. The positive radius-gap bound
+  does not establish nonunitarity for arbitrary codes, recovery maps, or
+  transversal gates. The HaPPY channel formulas establish it for the concrete
+  `happyV`, `happyRecovery`, and `cliffordK` in this module.
+- Preserve the all-input repetition-code sharp cliff under transversal X and
+  its site-0 reference-decoupling failure. Preserve the exact HaPPY encoder,
+  16-syndrome Knill–Laflamme identity, CPTP recovery, and transversal identity
+  `K^⊗5 happyV = happyV (-K)`; the global minus sign disappears in the channel.
+- The new concrete separation is for single-block freeze patterns. It does
+  not replace the independently accepted multi-layer numerical radial tree,
+  its common boundary pattern, actual wire marginals, or migration evidence.
 
-# Closed drawer
+# Accepted result and evidence
 
-### D13 — The formal D10 encoder fails the fixed physical tick
+`DecoupledOnSites` uses the encoded maximally entangled reference, an explicit
+site/complement partition, and the actual site marginal. In the Singleton
+proof, a violation of `2 * d - 1 ≤ n` would partition all sites into two sets
+of size at most `d - 1`. Applying the two decoupling hypotheses contradicts
+the proved complementary purity identities. Isometry normalizes the encoded
+reference; no recovery conclusion or Singleton inequality is hidden in the
+definition.
 
-Status: closed
+`rep3_sharp_cliff_all_quantum_states` is equality of linear maps, covering
+coherent and mixed inputs across all eight freeze patterns. Its companion
+result establishes both physical single-site Z acting as logical Z and the
+failure of `DecoupledOnSites rep3V {0}`.
 
-The correction explicitly transports both the encoder and the physical
-factors. `d10W1` has first column `(1, 1, ω) / sqrt(3)`, the +1 eigenvector
-of `X3 Z3`. `d10W2` has columns `|0>`, `|2>`, and `ω² |1>`, matching the
-production construction from successive applications of `X3² Z3`.
-The arbitrary global phase of the numerical eigenvector has no effect on
-the encoded density operators.
+`happy513_three_phase_channels` evaluates the actual encoded, recovered,
+decoded channel for every freeze subset. Writing `D` for `depolChannel Bool`:
 
-The inspected kernel-checked results establish:
+| Frozen sites | Exact logical channel |
+| --- | --- |
+| 0 or 1 | `conjMap K` |
+| 2 | `(1/4) conjMap K + (3/4) D` |
+| 3 | `(1/4) conjMap 1 + (3/4) D` |
+| 4 or 5 | `conjMap 1` |
 
-- `adhV_logicalX`: the fixed full tick implements logical X on ADH itself.
-- `d10Transport_conj_adhFullTick`: both full and partial physical ticks
-  transform to the stated computational-basis factors.
-- `d10ControlV_isometry` and `d10ControlV_logicalX`: the transported control
-  is isometric and intertwines those same fixed factors with logical X.
-- `d10ControlV_active_pair_blind` and
-  `d10ControlV_partial_tick_active_pair_eq`: every logical density gives the
-  same active-pair state, and the partial physical tick agrees there with
-  the encoded logical-X target. `activePairMarginal` is the actual sum over
-  the erased third coordinate.
-- `d10ControlV_refSite2_eq_transported_bell` and
-  `d10ControlV_not_refDecoupled_site2`: the reference-erasure marginal is
-  the locally transported Bell state and differs from the uniform product.
+The Gaussian-integer evaluations are proved equal to the complex matrix
+expressions, and finite witness checks use kernel-checked `decide`.
+Recovery completeness follows from the 16 orthogonal two-dimensional syndrome
+spaces. The channel-separation corollary proves uniform-marginal invariance,
+non-pure Choi states for both horizon representatives, and separation of each
+horizon from exact freeze and tick at channel and Choi levels.
 
-The old `unrecV` results are preserved and correctly identified as building
-blocks. README and the headline audit identify `d10ControlV` as the formal
-D10 control. The production Python encoder and its tick checks are unchanged.
+An independent dense probe reconstructed `happyV` from its sign formula and
+compared it with the production Python encoder, recovery, and tick. Results:
+
+- Encoder residual up to global phase: `1.84e-16`.
+- Code-projector residual: `2.65e-16`.
+- Transversal `K^⊗5 V = -V K` residual: `4.44e-16`.
+- Maximum normalized-Choi residual against the formulas over all 32
+  production freeze subsets: `4.99e-16`.
+- Both horizon normalized-Choi spectra: `[3/16, 3/16, 3/16, 7/16]`.
+- Separate direct repetition-code calculation over all eight subsets:
+  normalized-Choi residual `0` against the sharp-cliff formulas.
 
 # Verification
 
-- Reviewer reran `nu tasks.nu build`: passed (9072 jobs).
-- Reviewer reran `nu tasks.nu axioms`: all 128 declarations passed, using
+- Reviewer ran `nu tasks.nu build`: passed (9073 jobs).
+- Reviewer ran `nu tasks.nu axioms` and checked all 144 reported declarations:
   only `propext`, `Classical.choice`, and `Quot.sound` (or no axioms).
-- Inspected the changed definitions, theorem statements, proofs, README,
-  and audit entries. No `sorry`, `native_decide`, new axioms, or unsafe
-  proof substitutions were found in the changed Lean module.
-- The submission records passing quantum and radial suites, including
-  production D10 active-pair residual `1.86e-16`, logical-input separation
-  `0`, and reference-decoupling residual `0.942809`. These Python files are
-  unchanged; existing numerical evidence remains applicable.
+- Inspected the new definitions, hypotheses, finite-evaluation bridges,
+  recovery construction, channel formulas, README, and audit entries.
+  No `sorry`, `native_decide`, new axioms, or unsafe proof substitutions
+  were found in the new module.
+- Independent dense encoder and all-pattern channel probes passed as above.
+  Python source is unchanged; preceding full quantum and radial evidence
+  remains applicable. Temporary review probes were removed after use.
 - Pre-commit gate: `nix flake check`. This verdict changes only `REVIEW.md`;
-  README is current and no version bump is needed.
+  README describes the current results and no version bump is needed.
 
 # Handoff
 
-D13 is accepted. `REVIEW.md` is COMPLETE; no worker action remains for this
-round.
+The QuantumNoCloning milestone is accepted. `REVIEW.md` is COMPLETE; no worker
+action remains for this round.
