@@ -1,126 +1,138 @@
 State: COMPLETE
 Turn: none
-Candidate: lnkxlvwzmkrvnskurrytytnpkvvxsusz / acd1694cc9b8b0ad08059fd80040544a5e7c054b
+Candidate: nonkwktzwttrquxurqywxuupxtwwmzuv / 31730615e82be5f9ec7fcecc9e20ec50abdf3f62
 
 # Objective and verdict
 
-Accepted with the module-summary clarification recorded below. The capstone
-establishes that every unequal pair of infinite clocks admits finite systems
-separating it from synchronization, characterizes ignition from a constant
-initial state by unequal first ticks, and proves majority recovery against a
-bounded number of faulty clock functions. No worker action remains.
+Accepted with the presentation corrections below. `Endogenous.lean` defines
+mutually generated clocks, proves their reduction to the existing semantics,
+establishes rigidity or starvation for single-clock coupling, constructs a
+bimodal coupling witness, characterizes universal vacuum immunity by finite
+probes, and derives frequency-based bias and entropy results on Heyting frames.
+No worker action remains.
 
-The candidate adds `Completion.lean`, its public import, seven axiom audits,
-and the corresponding README claims. The review changes only the module's
-summary and this coordination artifact; definitions and proofs are unchanged.
+The candidate adds the module, its import, ten axiom audits, and README
+coverage. The reviewer corrected terminology and scope in the README and
+module comments. Definitions and proofs are unchanged.
 
 # Accepted foundation
 
-- D1–D5 remain closed. Preserve the matching-domain stabilization comparisons,
+- D1–D6 remain closed. Preserve the matching-domain stabilization comparisons,
   negative controls, and single-clock active-change bound in `TimeWarp.lean`,
   `Witnesses.lean`, and `Separations.lean`.
 - Preserve the original `MSys` Interval Law, Time-Warp, stabilization, and
-  infinite-clock consensus with their existing hypotheses.
+  infinite-clock consensus under their stated hypotheses.
 - `General.lean` owns the exact bound
-  `if n = 0 then 0 else k * (n + 1)` and its parameterwise attainment,
-  including empty cases and infinite clocks.
-- `Schism.lean` concerns quantified `QFm` level semantics. `Arith.lean` and
-  `ArithWitnesses.lean` concern separately compiled, clock-indexed sentence
-  families under their letterless-formula, `TablesFor`, well-formedness,
-  classical-logic, and soundness assumptions. Preserve the distinction between
-  `Modal.lvl`, `Modal.tr`, and implication-provability; the bridge does not
-  realize quantified schism.
-- `Heyting.lean` establishes ruler-locked spatial parallax, the Interval Law
-  on flat frames, and unbounded finite oscillation across the sawtooth family.
-  Flatness is sufficient, not a necessary-and-sufficient classification;
-  these results do not assert arithmetic realization.
+  `if n = 0 then 0 else k * (n + 1)` with parameterwise attainment, including
+  empty cases and infinite clocks.
+- `Schism.lean` concerns quantified level semantics. The arithmetic modules
+  concern clock-indexed, separately compiled sentence families under their
+  letterless-formula, `TablesFor`, well-formedness, classical-logic, and
+  soundness assumptions. They do not realize quantified schism or the Heyting
+  constructions. Preserve the distinction between modal levels, truth, and
+  implication-provability.
+- `Heyting.lean` establishes ruler-locked spatial parallax, the sufficient
+  flatness condition for the Interval Law, and unbounded finite oscillation
+  across a family of frames. Flatness is not an iff classification.
+- `Completion.lean` establishes the arbitrary-infinite-pair synchronization
+  dichotomy, the unequal-first-tick ignition criterion, and majority recovery
+  with its freezing threshold. Majority recovery requires a fixed majority
+  of matching clock functions; hole comparisons also fix the observer.
 
-# Accepted capstone results and scope
+# Accepted results and scope
 
-`parallaxis_tfae` quantifies over arbitrary infinite `W₀, W₁`. Their inequality
-is equivalent to existence of a finite `MSys` with a changed limit, existence
-of a hole-status shift for either observing clock, and existence of a finite
-`MGSys` exceeding `|V| + 1` active changes. The witnesses may depend on the
-clock pair. The synchronized baseline uses `W₀` for both internal clocks
-and, for hole comparisons, the observer. Synchronized invariance justifies
-switching that baseline when the construction swaps the clock labels.
+`mutualBoxes` updates both subsystems from their previous survival tables.
+Its correspondence with `boxesAt` for the generated clocks is proved by
+induction, so the existing single-clock Time-Warp and Interval Law apply
+without treating the generated clocks as independent inputs. If the partner's
+output limit is true, its clock eventually ticks at every level and the
+receiving subsystem retains its base limit and endogenous-clock hole status.
+If false, the receiving subsystem freezes at a finite tick-count snapshot.
+Two Gödel systems supply the starvation witness: each succeeds alone and in
+the stated one-way setup, but together neither ever supplies the initial tick.
 
-The construction counts common ticks before the first disagreement and uses
-a delay chain to expose that disagreement. Its detector permanently changes
-a limit and creates a vertex that is true eventually but was false at a tick
-of each clock. The general Boolean witness counts the common-tick changes
-and three distinct later changes, treating zero common ticks separately.
-The reverse implications follow from synchronization and the proved collapse
-bound. This is a universal result, not extrapolation from the earlier examples.
+`coupledBoxes` retains a full baseline clock and generates each second clock
+from the partner's output. The correspondence with ordinary `MSys` semantics
+is proved for arbitrary coupled systems. The concrete `recipSys` witness
+keeps output vertex zero autonomous, while vertices one and two respond to
+the received clock. The one-way source stays on its synchronized baseline;
+the recipient changes its limit and acquires holes. Connecting both directions
+produces those changes on both copies. This is an explicit witness, not a
+universal claim about coupled systems or a claim of feedback into the outputs.
 
-`vacuumIgnition_iff_firstTick_ne` uses `stabM = 0` to mean constant from frame
-zero, not necessarily identically false. A two-vertex witness becomes
-nonconstant when the first ticks differ. Conversely, a shared first tick
-kills all failing edges simultaneously; the surviving edges and unchanged
-vertex values certify that later clock disagreements cannot ignite such a
-system. The theorem assumes both clocks infinite.
+`vacuumImmune_tfae` holds for arbitrary finite bimodal `MSys`: universal
+constancy from frame zero, constancy for every infinite pair, constancy on
+three specified probe runs, and the finite frame-zero survival criterion are
+equivalent. The proof tracks whether each clock has ever ticked; preservation
+of the initial values restricts all reachable tables to four possibilities.
+The theorem includes finite and permanently frozen clocks. The maintained
+immune witness has dying edges on both clocks, despite constant vertex values.
 
-`majEncode_exact_recovery` preserves every vertex value at every level when
-at least `t + 1` of the `2 * t + 1` clock functions equal the reference clock
-for their entire histories. This is a fixed majority of matching clocks,
-not a possibly changing majority at each tick. The remaining clocks are
-unrestricted, and the reference need not be infinite. The proof maintains
-agreement of the good replicas' survival tables and their majority decode.
-
-`majEncode_freezes_at_threshold` shows that at least `t + 1` permanently
-frozen clocks hold every decoded box true and the whole system at its initial
-frame. Against a reference run with a nonconstant trace this breaks recovery,
-so the uniform fault tolerance of this majority encoding is sharp. It does
-not claim that every fault pattern above the threshold fails, or prove an
-optimality bound over all possible encodings.
+`seed_bit_conservation` is a lower bound for two functions of an empirical
+frequency: scaled absolute imbalance and binary Shannon entropy in nats.
+On flat frames, the Gödel predicate has at most one false position along an
+accessibility chain, giving the stated frequency and bias bounds. On each
+`sawtoothFrame (2 * m + 1)`, parity gives exactly half true positions, hence
+zero bias and binary entropy `log 2`. These are finite-chain marginal
+statistics, not a temporal entropy rate or a conserved dynamical quantity.
 
 # Closed drawers
 
-- D1, D2, D3, D4, and D5 remain closed.
+- D1, D2, D3, D4, D5, and D6 remain closed.
 
-## D6 — Trace recovery and observing-clock scope
+## D7 — Direction and scope of the coupling witness
 
 Status: closed
 
-The module summary said majority encoding preserves “stabilization, limits,
-and holes” without specifying the observer used for the last comparison.
-The theorem proves exact trace equality. Provability and hole status also
-depend on which levels the observing clock selects, as defined in
-`Interval.lean`; equal traces alone cannot equate different observers.
+The candidate called `A` the one-way observer and `B` the observed, while its
+actual construction supplies `A`'s output as a clock to `B`. Its own coupling
+definition describes the recipient as observing the partner. This reversal
+obscured which subsystem reads which output and which subsystem changes.
 
-A concrete negative control uses the one-vertex system `x ↔ ¬□x`, reference
-clock always true, and three encoded clocks: two equal the reference, while
-the third ticks exactly at positive levels. The encoded trace is exactly
-`false, true, true, ...`. All clocks are infinite and only one is rogue.
-The reference observer sees the initial false value, so the vertex is a
-hole; the delayed observer sees only true values and calls it provable.
+The reviewer replaced the labels with clock source and recipient, specifying
+`A → B`. The presentation also records the exact scope established by
+`recipSys_val0_any`: each output remains `skipClock {0}` under every partner
+clock. The witness's two directed effects use autonomous emitted clocks.
+The proved limit and hole changes are preserved without attributing an
+unproved change in the emitted clocks to mutual observation.
 
-The reviewer clarified the module summary: the formal guarantee is exact
-vertex-trace recovery; stabilization and limits are preserved where defined;
-provability/hole comparisons must additionally keep the observing clock
-fixed. The README already states the exact trace guarantee. No definition
-or proof repair was required.
+## D8 — Marginal entropy and a lower bound, not lossless temporal conversion
+
+Status: closed
+
+The candidate described the balanced sawtooth result as “100% oscillation
+entropy” and a ledger shifting “losslessly.” `chainFreq` counts true positions;
+`binEntropy` uses only that frequency. For example, `0101` and `0011` have
+the same ledger values despite different change patterns. The perfectly
+alternating sawtooth trace is deterministic and still has maximal binary
+marginal entropy when a chain position is sampled uniformly.
+
+The reviewer made that sampling interpretation explicit and described the
+sawtooth equality as attainment of the proved lower bound. There is no
+formal transformation transporting an invariant from a flat frame to a
+sawtooth frame, and the general ledger theorem is an inequality. The exact
+frequency, bias, entropy, and ruler-lock results remain accepted unchanged.
 
 # Verification
 
-- `lake build`: passed, 9057 jobs reported.
-- `lake env lean scripts/Axioms.lean`: all 78 audited declarations depend
-  only on `propext`, `Classical.choice`, and `Quot.sound` (or fewer).
-- Disposable Lean probes passed using the actual public constructions:
-  disagreement after two common ticks yields five changes on three vertices;
-  the synchronized run respects four; the delay detector's limit/hole
-  vertices have the predicted contrasting values at level eight.
-- Majority probes checked recovery with one frozen or one delayed clock,
-  freezing with two frozen clocks, and proved the different observer
-  verdicts in the all-infinite negative control above. Finite trace samples
-  supplement the inspected universal proofs; they do not establish limits.
-- `nix flake check`: passed all seven checks for the review changes.
+- `lake build`: passed, 9058 jobs reported.
+- `lake env lean scripts/Axioms.lean`: all 88 declarations audited with no
+  axioms beyond `propext`, `Classical.choice`, and `Quot.sound`.
+- Disposable Lean probes passed on the public constructions: isolated and
+  coupled `recipSys` traces, autonomous output samples, zero ticks for both
+  starving Gödel systems, genuine edge deaths under one-sided clocking,
+  and constant immune-witness values under finite clocks.
+- Probes also checked equal true-counts under temporal rearrangement and
+  zero bias at frequency one half.
+- `nix flake check`: passed all seven checks after the prose corrections;
+  required again for the final review artifact before committing.
 
-The full new module was inspected, including definitions, quantifiers, zero
-common-tick handling, clock swapping, first-tick necessity, and the majority
-inductive invariant. The existing Python experiments were unchanged and were
-not rerun. Disposable probes are not part of the submission.
+The full new module was inspected, including recursion, semantic
+correspondence, observer clocks in hole comparisons, both directions of the
+immunity criterion, the entropy inequality, and chain cardinality proofs.
+Finite probes supplement these universal proofs and do not replace them.
+Unchanged Python experiments were not rerun. Disposable probes were removed.
 
 # Handoff
 
-This round is COMPLETE. D1–D6 are closed. No worker action remains.
+This round is COMPLETE. D1–D8 are closed. No worker action remains.

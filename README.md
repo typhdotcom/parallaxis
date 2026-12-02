@@ -265,10 +265,11 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
     yet deadlock at frame `0` into permanent `false` with zero ticks under
     mutual clocking (**Mutual Starvation**).
   - `logical_reciprocity`: on the connected 3-vertex bimodal system `recipSys`
-    (`out = 0`, its own Gödel sentence), one-way coupling preserves the
-    observer's closure (`limit 1 = true`, `¬ IsHole 2`) while igniting the
-    observed (`limit 1 = false`, vertex `2` becomes a hole for both clocks);
-    mutual coupling breaks closure on **both** subsystems simultaneously.
+    (`out = 0`, its own Gödel sentence), one-way clocking `A → B` preserves
+    source `A`'s synchronized baseline (`limit 1 = true`, `¬ IsHole 2`) while
+    igniting recipient `B` (`limit 1 = false`, vertex `2` becomes a hole for
+    both clocks); mutual clocking produces these changes on **both** subsystems.
+    Each output clock equals `skipClock {0}` independently of the partner.
   - `vacuumImmune_tfae` & `immuneVacuumSys_nontrivial_immune`: **Universal-Catalyst
     Theorem for Vacuum Immunity**—4-way `List.TFAE` proving that a bimodal
     `MSys` has `stabM (pairClock W₀ W₁) = 0` for *every* clock pair `(W₀, W₁)`
@@ -285,7 +286,9 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
     Gödel sentence `goedelMSys` recovers classical negation (`g ↔ ¬□_i g`), is
     `False` at most once, and satisfies `seedBias ≥ ((N - 1) / (N + 1)) * log 2`,
     while on the ruler-locked `sawtoothFrame (2 * m + 1)` it hits `freq = 1 / 2`,
-    `seedBias = 0`, and `binEntropy = Real.log 2` identically.
+    `seedBias = 0`, and `binEntropy = Real.log 2` identically. This entropy is
+    binary marginal entropy at a uniformly sampled chain position; the ledger
+    depends only on frequency and is unchanged by temporal reordering.
 
 ## Experiments
 

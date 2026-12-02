@@ -30,14 +30,16 @@ free exogenous inputs handed down from outside the universe, and flips
    When each bimodal subsystem keeps its own baseline clock (`fullClock` on
    clock `false`) and observes the partner's clock vertex on clock `true`, the
    3-vertex connected system `recipSys` (`out = 0`, its own Gödel sentence)
-   exhibits exact reciprocity:
-   - **one-way observation** leaves the observer `A` completely closed
+   exhibits the following directed coupling effects:
+   - **one-way clocking `A → B`** leaves the source `A` on its synchronized baseline
      (unchanged trace, `limit 1 = true`, `¬ IsHole 2`) while igniting the
-     observed `B` (`limit 1 = false`, vertex `2` becomes a hole for both
+     recipient `B` (`limit 1 = false`, vertex `2` becomes a hole for both
      `fullClock` and `A`'s clock);
-   - **mutual observation** breaks closure on **both** `A` and `B`
+   - **mutual clocking** produces these changes on **both** `A` and `B`
      simultaneously (both flip `limit 1 : true → false` and ignite vertex `2`
      into a hole).
+   In this witness, each output clock is autonomous: it equals `skipClock {0}`
+   regardless of the partner's clock, so both directed effects use that same clock.
 
 3. **Universal-Catalyst Theorem for Vacuum Immunity (`vacuumImmune_tfae`,
    `immuneVacuumSys_nontrivial_immune`)**:
@@ -57,7 +59,7 @@ free exogenous inputs handed down from outside the universe, and flips
 
 4. **Sawtooth Currency Transduction (`seed_bit_conservation`,
    `flat_goedel_bias_dominates`, `sawtooth_currency_transduction`)**:
-   On the 1-bit Seed ledger `bias p + binEntropy p ≥ Real.log 2`:
+   For the empirical-frequency lower bound `seedBias p + binEntropy p ≥ Real.log 2`:
    - on **every** flat Heyting–GL frame and every `acc`-chain of length `N + 1`,
      the Gödel sentence `goedelMSys` (`x₀ ↔ ¬□_i x₀`) recovers classical
      negation (`g ↔ ¬□_i g`) at every world of the chain, is `False` at **at
@@ -66,7 +68,9 @@ free exogenous inputs handed down from outside the universe, and flips
      bias / 0% entropy);
    - on the ruler-locked `sawtoothFrame (2 * m + 1)` (zero 1D ruler lag),
      `freq g = 1 / 2` identically, driving **`bias = 0`** and
-     **`binEntropy = Real.log 2`** (100% oscillation entropy, exact floor).
+     **`binEntropy = Real.log 2`** (maximal binary marginal entropy, exact floor).
+   These quantities describe the truth value at a uniformly sampled chain
+   position and depend only on frequency, so temporal reordering preserves them.
 -/
 
 namespace Parallaxis
@@ -468,13 +472,13 @@ private theorem recipSys_val0_any (W : Clock) :
 
 /-- **Logical Reciprocity (One-Way vs. Mutual Coupled Observers).**
 On the 3-vertex connected system `recipSys` (`out = 0`):
-1. **Isolated / One-Way Observer (`A`):** `A` stays completely closed
+1. **Isolated / One-Way Clock Source (`A`):** `A` stays on its synchronized baseline
    (`limit 1 = true`, `¬ IsHole 2` for `fullClock`), while its output clock
    equals `skipClock {0}` (`Con(T)`).
-2. **One-Way Observed (`B` observing `A`'s output):** `B` breaks closure—
+2. **One-Way Clock Recipient (`B` using `A`'s output):** `B` changes—
    `limit 1` flips `true → false` and vertex `2` ignites into a hole for both
    `fullClock` and `A`'s clock.
-3. **Mutual Observation (`A` and `B` observing each other):** both endogenous
+3. **Mutual Clocking (`A` and `B` using each other's outputs):** both endogenous
    clocks equal `skipClock {0}`, and **both** `A` and `B` flip `limit 1` from
    `true` to `false` and ignite vertex `2` into a hole simultaneously. -/
 theorem logical_reciprocity :
@@ -483,13 +487,13 @@ theorem logical_reciprocity :
     let W_oneway_B : Bool → Clock := pairClock fullClock clk_A_iso
     let W_mut_A : Bool → Clock := pairClock fullClock (coupledClockFromB recipSys 0 recipSys 0)
     let W_mut_B : Bool → Clock := pairClock fullClock (coupledClockFromA recipSys 0 recipSys 0)
-    -- 1. Isolated observer A stays closed
+    -- 1. Clock source A stays on its synchronized baseline
     (recipSys.limit W_iso 1 = true ∧ ¬ recipSys.IsHole W_iso fullClock 2) ∧
-    -- 2. One-way observed B ignites
+    -- 2. Clock recipient B ignites
     (recipSys.limit W_oneway_B 1 = false ∧
       recipSys.IsHole W_oneway_B fullClock 2 ∧
       recipSys.IsHole W_oneway_B clk_A_iso 2) ∧
-    -- 3. Mutual observation breaks closure on BOTH A and B
+    -- 3. Mutual clocking changes both A and B
     (recipSys.limit W_mut_A 1 = false ∧
       recipSys.IsHole W_mut_A fullClock 2 ∧
       recipSys.IsHole W_mut_A (coupledClockFromB recipSys 0 recipSys 0) 2 ∧
@@ -770,7 +774,7 @@ theorem immuneVacuumSys_nontrivial_immune :
 
 namespace Heyting
 
-/-- Bias (deterministic/gap share) of an empirical frequency `p ∈ [0, 1]`,
+/-- Scaled absolute imbalance of an empirical frequency `p ∈ [0, 1]`,
 measured in nats (`|1 - 2p| · log 2`). -/
 noncomputable def seedBias (p : ℝ) : ℝ :=
   |1 - 2 * p| * Real.log 2
@@ -785,7 +789,7 @@ noncomputable def chainFreq {W V : Type*} {N : ℕ} (F : HFrame W) (S : HSys V)
   classical
   exact ((Finset.univ.filter fun k : Fin (N + 1) => S.val F (c k) v).card : ℝ) / (N + 1 : ℝ)
 
-/-- **1-Bit Seed Ledger Conservation.** For every `p ∈ [0, 1]`,
+/-- **1-Bit Seed Ledger Lower Bound.** For every `p ∈ [0, 1]`,
 `seedBias p + binEntropy p ≥ Real.log 2`, with equality at `p = 0`, `p = 1/2`,
 and `p = 1`. -/
 theorem seed_bit_conservation {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
@@ -948,8 +952,8 @@ For every `m : ℕ`, on the ruler-locked frame `sawtoothFrame (2 * m + 1)`:
 1. Exact Ruler Lock (`□_c^n ⊥ ↔ □_i^n ⊥`) holds at every world and every `n : ℕ`;
 2. along `sawtoothR (2 * m + 1)`, the Gödel sentence `goedelMSys` achieves
    exact empirical frequency `1 / 2`;
-3. its 1-bit Seed ledger shifts **losslessly** to `seedBias = 0` and
-   `binEntropy = Real.log 2` (100% oscillation entropy, exact conservation floor). -/
+3. its empirical-frequency ledger attains the lower bound with `seedBias = 0`
+   and `binEntropy = Real.log 2` (maximal binary marginal entropy). -/
 theorem sawtooth_currency_transduction (m : ℕ) :
     (sawtoothFrame (2 * m + 1)).HasRulerLock ∧
     chainFreq (sawtoothFrame (2 * m + 1)) (toHSys goedelMSys) (sawtoothR (2 * m + 1)) () = 1 / 2 ∧
