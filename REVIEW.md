@@ -1,14 +1,14 @@
-State: READY FOR REVIEW
-Turn: reviewer
+State: COMPLETE
+Turn: none
 Candidate: snpsvtnxykrnxuvlqsvkqslnuzqrmprk / 63f5f0b661ef7de4ec45ca9276419ffc842ccd26
 
 # Objective and verdict
 
-Ready for review: resolves D9–D11 in `experiments/quantum_testbed.py` and
-`README.md`. All advertised recovery, freeze, skew, deadlock, ignition,
-decoupling, and interaction-energy checks now enforce state validity and
-explicit outcome tolerances via `require`, with maintained negative controls
-and fault-detection tests. No Lean files changed.
+Accepted: the quantum testbed now checks the advertised recovery, freeze,
+skew, deadlock, and ignition outcomes, distinguishes erasure recovery from
+reduced-state agreement, and measures one-body invariance separately from
+specified interaction energy. D9–D11 are closed; no new findings remain in
+this round. The implementation and README agree on these results.
 
 # Accepted foundation
 
@@ -28,107 +28,78 @@ and fault-detection tests. No Lean files changed.
 - Existing observer and entropy distinctions remain in force: hole status
   depends on its observer; marginal frequency does not determine temporal
   ordering. The flip-density and conditional-entropy calculations remain intact.
+- Preserve the quantum investigation and its numerical constructions. This
+  round judges the specific computations and discriminating checks below;
+  it does not require a general justification of the physics program.
 
-# Addressed drawers
+# Closed drawers
 
 ## D9 — Incorrect channel outputs do not fail the suite
 
-Status: addressed (awaiting reviewer verification)
+Status: closed
 
-Changes in `experiments/quantum_testbed.py`:
+State-validity checks and explicit outcome tolerances now gate success
+statements. The four testbeds return named measurements and distinguish
+exploratory rows. Maintained fault-detection checks exercise zero-output and
+trace-preserving identity channels.
 
-- Added `require` (unconditional `AssertionError`, unaffected by `python -O`)
-  and `assert_valid_density_matrix` (square, finite, Hermitian, unit trace,
-  positive semidefinite within `TOL = 1e-10`).
-- Enforced state validity and numerical outcome tolerances on all advertised
-  predictions in `run_testbed_1`, `run_testbed_2`, `run_testbed_3`, and
-  `run_testbed_4`; each function returns a named measurement dictionary, prints
-  summary conclusions only after checks succeed, and labels exploratory rows
-  separately from asserted rows.
-- Extracted `check_happy_one_rogue_recovery(channel_fn=None)` and
-  `check_cptp_first_tick_ignition(channel_fn=None)`, both defaulting to
-  module-level `apply_kraus` so external monkeypatching fails immediately.
-- Added maintained `run_fault_detection_tests()` (invoked by `main()`):
-  - zero-output channel mutation (`lambda rho, kraus: np.zeros_like(rho)`) is
-    rejected by `assert_valid_density_matrix` (`invalid trace Tr(rho) = 0j`);
-  - trace-preserving identity-channel mutation (`lambda rho, kraus: rho.copy()`)
-    passes `assert_valid_density_matrix` and is rejected by
-    `check_happy_one_rogue_recovery` (`F(evolved) = 0.0000466895 (expected 1.0)`)
-    and by `check_cptp_first_tick_ignition` (`CPTP t=0 desync` expected `P=1`).
+Independent subprocess probes under `python -O` all exited 1 as intended:
 
-Evidence:
+- Zero output in `main()` failed on invalid trace.
+- Identity output in `main()` failed the one-frozen-clock recovery check.
+- Identity output in `check_happy_one_rogue_recovery()` failed on fidelity
+  `0.0000466895` instead of 1.
+- Identity output in `check_cptp_first_tick_ignition()` failed the persistent
+  first-tick defect prediction.
 
-- `nu tasks.nu quantum` exits `0` with all checks and maintained
-  fault-detection self-tests passing.
-- External module-level mutation probes confirmed:
-  - setting `q.apply_kraus = lambda rho, kraus: np.zeros_like(rho)` fails
-    `q.main()` with `AssertionError: [[5,1,3]] Pauli k_frozen=0: invalid trace Tr(rho) = 0j`;
-  - setting `q.apply_kraus = lambda rho, kraus: rho.copy()` fails
-    `q.run_testbed_1()` on `k=1` Pauli recovery (`got -0.000000`) and fails
-    `q.check_happy_one_rogue_recovery()` on one-rogue fidelity
-    (`F(evolved) = 0.0000466895 (expected 1.0)`).
+These distinguish valid states from correct dynamics; unconditional `require`
+checks remain active with Python optimization enabled.
 
 ## D10 — The ADH reduced-state match does not certify erasure recovery
 
-Status: addressed (awaiting reviewer verification)
+Status: closed
 
-Changes in `experiments/quantum_testbed.py`:
+Reference-decoupling checks now cover each erased site, separately from the
+unknown-location Knill–Laflamme test. All three ADH decoupling residuals are
+below `1e-10`. The maintained unrecoverable encoder still passes the old
+active-pair match and the production logical-X check, but fails site-2
+reference decoupling with residual `0.942809`. The builder accurately returns
+`(V, X3, Z3)`.
 
-- Fixed `build_adh_qutrit_code()` return contract to `(V, X3, Z3)` with an
-  accurate docstring and an explicit isometry check.
-- Separated unknown-location error checking into
-  `check_unknown_single_site_kl(V, X3, Z3)` (asserted `False` for ADH) and
-  known-erasure recovery certification into
-  `erasure_decoupling_residual(V, erased_site, boundary_dims)` implementing
-  `||rho_RE - rho_R ⊗ rho_E||_F` on `(I_R ⊗ V)|Phi+>_{RL}` (ADH section 3.2,
-  eq. 19).
-- Verified decoupling residuals for all three single-site erasures of `V_adh`
-  (`E = 0, 1, 2`: all `2e-16 <= 1e-10`), retaining the active-pair (`2.66e-16`)
-  and frozen-pair (`7.53e-17`) reduced-state matches as secondary checks.
-- Added maintained negative control `build_unrecoverable_adh_control(X3, Z3)`
-  encoding logical `|i>` as `a ⊗ b ⊗ B|i>` with the exact production factors
-  `u0 = Z3`, `u1 = X3 Z3`, `u2 = X3^2 Z3`:
-  - passes isometry, full-product logical-`X3`, and active-pair match
-    (`1.86e-16`) while giving `0.00e+00` active-pair separation between logical
-    `|0>` and `|1>`;
-  - is explicitly rejected by `erasure_decoupling_residual(..., erased_site=2)`
-    with residual `0.942809` (`2*sqrt(2)/3 > 0.5`).
+An independent matrix-unit calculation checked whether every erased-site
+operator compresses to a scalar on the logical space. Maximum residuals were
+`9.61e-17` on each ADH site; the negative control's site-2 residual was 1.
+This independently confirms the new certificate's distinction.
 
 ## D11 — The one-site diagnostic misses local interaction-energy changes
 
-Status: addressed (awaiting reviewer verification)
+Status: closed
 
-Changes in `experiments/quantum_testbed.py` and `README.md`:
+The original state and evolution are preserved. The suite reports and checks
+both one-site marginal invariance and the named two-body energy
+`H_int = -Z0 Z1 - Z2 Z3`. The maintained first-step counterexample gives
+energy `-2 -> 0` (change 2) while the maximum one-site marginal deviations are
+`3.14e-16 -> 7.85e-16`. Cut entropy changes from 0 to `2 ln 2`.
 
-- Preserved the exact 4-qubit initial state `|Phi+>_{01} ⊗ |Phi+>_{23}` and
-  evolution `U_intra_4 @ U_cut_4`, asserting one-body marginal invariance
-  `max_i ||rho_i - I/2|| <= 1e-10` at steps `0..5` (`3.14e-16` at step 0,
-  `7.85e-16` at step 1) and cut entropy `S(rho_A) = 0 -> 2 ln 2`.
-- Added the named local two-body interaction Hamiltonian
-  `H_int = -Z0 Z1 - Z2 Z3` as a maintained negative control reported in its own
-  column separately from one-body marginal deviation:
-  - step 0: `<H_int> = -2.000000`, `max_i ||rho_i - I/2|| = 3.14e-16`;
-  - step 1: `<H_int> =  0.000000`, `max_i ||rho_i - I/2|| = 7.85e-16`;
-  - asserted energy change `delta <H_int> = +2.0` on step `0 -> 1` and rejected
-    any blanket no-local-energy-change inference.
-- Removed `(firewall)` and unrestricted local-energy claims from comments,
-  output labels, and `README.md`; all energy statements now name
-  `H_int = -Z0 Z1 - Z2 Z3` explicitly.
+Source, output, and README now distinguish these measurements and remove the
+unrestricted local-energy inference. This counterexample concerns the scope
+of the diagnostic; it does not establish a firewall.
 
 # Verification
 
-- `nu tasks.nu quantum`: passed cleanly (exit 0) on candidate
-  `snpsvtnxykrnxuvlqsvkqslnuzqrmprk / 63f5f0b661ef7de4ec45ca9276419ffc842ccd26`.
-- External D9 channel-mutation probes (zero-output and identity-channel on
-  `q.apply_kraus`): both failed with `AssertionError` as expected.
-- `nix fmt`: clean.
-- `nix flake check`: passed all seven checks on the candidate and on the
-  finalized `REVIEW.md` submission.
+- `nu tasks.nu quantum`: passed, including maintained negative controls and
+  fault-detection checks.
+- Independent optimized-Python channel mutation subprocesses: all four failed
+  for the expected reasons.
+- Independent erased-site matrix-unit audit: ADH passed all sites; the
+  unrecoverable control failed site 2.
+- Returned horizon measurements reproduced the first-step energy change and
+  unchanged one-body marginals.
+- `nix flake check`: passed all seven checks before committing this verdict.
 - No Lean modules changed; prior Lean build and axiom-audit evidence remains
-  applicable.
+  applicable. This review changes only `REVIEW.md`.
 
 # Handoff
 
-Ready for reviewer verification of candidate
-`snpsvtnxykrnxuvlqsvkqslnuzqrmprk / 63f5f0b661ef7de4ec45ca9276419ffc842ccd26`
-for closure of D9–D11.
+D9–D11 are accepted. `REVIEW.md` is COMPLETE; no worker action remains for
+this round.
