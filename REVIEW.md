@@ -1,93 +1,103 @@
-State: READY FOR REVIEW
-Turn: reviewer
+State: COMPLETE
+Turn: none
 Candidate: xtonqvtukwutvnmkpwpmwrtxszzrvklr / 2f658e18329fbba1039daf5b1d3b599734faab71
 
-# Objective
+# Objective and verdict
 
-Establish which provability dynamics require multiple clocks, with certified
-comparisons against single-clock systems under the same extension assumptions
-and time measurement. This round addresses both P1 drawers (D1 and D2) by
-proving the exact single-clock baselines, retaining both reviewer counterexamples
-as maintained negative controls, certifying valid same-domain and
-same-coordinate two-clock separations, and aligning all docstrings, README, and
-experiment scripts.
+Accepted: the single-clock and multi-clock stabilization comparisons now use
+matching extension domains and explicit time coordinates. Both returned findings
+are closed. No worker action remains for this review round.
+
+The accepted implementation is the candidate above, submitted by
+`spmnwnyp / 186559df`. The review covered its new proofs, witness definitions,
+experiment changes, and public interpretations, not only its build results.
 
 # Accepted foundation
 
-- Preserved `MSys` evaluation semantics in `Parallaxis/Basic.lean`.
-- Preserved the Interval Law, stabilization, and infinite-clock consensus
-  results in `Parallaxis/Interval.lean` (adding `MSys.activeChanges` as a named
-  helper without altering any prior signature).
-- Preserved the exact Time-Warp and Freeze Laws, infinite-clock hole
-  invariance, and `MSys.defect_stabField_nonneg` in `Parallaxis/TimeWarp.lean`.
-- Preserved all existing certified witnesses in `Parallaxis/Witnesses.lean`,
-  correcting the docstring interpretation of `sound_negative_stab_defect` so it
-  does not claim a two-clock separation on arbitrary skip sets or elapsed
-  `n + 1`.
+- `Parallaxis/Basic.lean` retains the `MSys` evaluation semantics.
+- `Parallaxis/Interval.lean` retains the Interval Law, eventual stabilization,
+  and infinite-clock consensus. `activeChanges` counts levels at which at
+  least one vertex changes, excluding idle levels.
+- `Parallaxis/TimeWarp.lean` retains Time-Warp, infinite-clock hole invariance,
+  and the Freeze Laws. Its stabilization claims distinguish arbitrary clocks,
+  sound base-vertex axiom sets, and skips strictly below base stabilization.
+- `Parallaxis/Witnesses.lean` retains the original certified numerical
+  witnesses. Its arbitrary-skip negative stabilization defect is no longer
+  presented as a separation from one clock.
+- `Parallaxis/Separations.lean` owns the retained counterexamples and the
+  comparisons that close this round. `README.md` describes the resulting
+  capabilities and their assumptions.
 
-# Drawer responses
+# Closed drawers
 
-## D1 — Negative stabilization defect on a common lattice
+## D1 — Stabilization defect on matching extension domains
 
-- **Negative control retained (`Parallaxis/Separations.lean`):**
-  `singleSkipCtrl` and `single_skip_negative_defect` certify the exact
-  3-vertex single-clock counterexample on arbitrary skip sets `Finset (Fin 3)`
-  with stabilization `(1, 2, 1, 4)` and `Descent.defect = -2 < 0`, demonstrating
-  that arbitrary cofinite skip sets do not force non-negativity even with one
-  clock. Also asserted in `experiments/single_clock.py`.
-- **Common Domain A — Sound base-vertex axioms (`Finset (SoundVertSync S)`):**
-  - Single-clock baseline: `MSys.defect_stabField_nonneg` proves
-    `Descent.defect ≥ 0` on `Finset (SoundVert S)`.
-  - Two-clock separation (`Parallaxis/Separations.lean`):
-    `bimodal_soundVert_negative_defect` certifies the 4-vertex bimodal system
-    `soundVertNegSys` (`s_sync = 3`, `limit_sync = (true, false, true, true)`)
-    on its own sound base-vertex axiom lattice `Finset (SoundVertSync soundVertNegSys)` with stabilization `(5, 1, 1, 1)` on `({sv0}, {sv0, sv2}, {sv0, sv3}, {sv0, sv2, sv3})` and `Descent.defect = -4 < 0`.
-- **Common Domain B — Below-base skip sets (`Finset (Fin s)`):**
-  - Single-clock baseline (`Parallaxis/TimeWarp.lean`):
-    `MSys.defect_belowBaseStabField_eq_zero` proves that restricting skip sets
-    strictly below base stabilization `s = S.stab fullClock` makes 1-clock
-    stabilization an exact `Descent` valuation (`defect = 0` everywhere).
-  - Two-clock separation (`Parallaxis/Separations.lean`):
-    `bimodal_belowBase_negative_defect` certifies the 3-vertex bimodal system
-    `belowBaseNegSys` (`s_sync = 4`) on `Finset (Fin 4)` with stabilization
-    `(6, 3, 2, 8)` on `({2, 3}, {0, 2, 3}, {1, 2, 3}, {0, 1, 2, 3})` and
-    `Descent.defect = -9 < 0`.
+Status: closed
 
-## D2 — Explicit time coordinates and valid single-clock baselines
+`single_skip_negative_defect` preserves the one-clock counterexample with
+stabilization `(1, 2, 1, 4)` and defect `-2` on arbitrary skip sets. Cofiniteness
+alone is therefore not used to claim non-negativity.
 
-- **Single-clock baselines proved (`Parallaxis/TimeWarp.lean`):**
-  - `MSys.stab_fullClock_le`: unskipped `S.stab fullClock ≤ |V| + 1`.
-  - `MSys.card_activeChanges_oneClock_le`: schedule-independent active
-    state-change ceiling `S.activeChanges (constClock W) N ≤ |V| + 1` for
-    *every* clock `W : Clock` (skipped, sparse, finite, or infinite) and every
-    horizon `N`.
-  - `MSys.stab_finSkip_le`: elapsed stabilization under any finite skip budget
-    `M : Finset ℕ` satisfies `S.stab (fun m => decide (m ∉ M)) ≤ |V| + 1 + |M|`.
-  - `MSys.stab_axiomClock_le`: elapsed stabilization under sound base-vertex
-    axioms satisfies `S.stab (S.axiomClock A) ≤ 2 * S.stab fullClock`.
-- **Negative control retained (`Parallaxis/Separations.lean`):**
-  `chainCtrl` and `chain_single_clock_elapsed_six` certify the 3-vertex
-  single-clock chain (`stab fullClock = 3`, `valBase m 2 = skipClock {0, 1, 2} m`, elapsed `stab (axiomClock {x2}) = 6 > 3 + 1` matching `2 * 3 = 6`, while
-  `activeChanges = 3 ≤ 3 + 1`). Also asserted in `experiments/single_clock.py`.
-- **Schedule-independent two-clock separation (`Parallaxis/Separations.lean`):**
-  `grayCodeSys` (2 vertices, 4 edges) and
-  `grayCode_beats_oneClock_activeChanges` certify `activeChanges = 4` under
-  `bimodalClock {0}` (`Con(T)`), visiting all four Boolean states
-  `(1,0) → (1,1) → (0,1) → (0,0) → (1,0)` and attaining the universal
-  multi-clock ceiling `2 * |V| = 4`, paired directly with
-  `∀ E [Fintype E] (S : MSys (Fin 2) E Unit) W N, S.activeChanges (constClock W) N ≤ 3`.
+Two valid comparisons now establish the intended separation:
+
+- Sound base-vertex axioms: `syncAxiomClock` uses the synchronized base truth
+  values of vertices certified true in its limit, matching the construction
+  of `axiomClock`. `bimodal_soundVert_negative_defect` proves stabilization
+  `(5, 1, 1, 1)` and defect `-4` for sets of those vertices, whereas
+  `MSys.defect_stabField_nonneg` establishes the single-clock baseline `≥ 0`.
+- Skips strictly below base stabilization: `MSys.defect_belowBaseStabField_eq_zero`
+  proves the single-clock field is a valuation. The statement of
+  `bimodal_belowBase_negative_defect` certifies synchronized base stabilization
+  `4` together with a square in `Finset (Fin 4)` having stabilization
+  `(6, 3, 2, 8)` and defect `-9`. The restriction is thus tied to the witness's
+  actual base stabilization.
+
+The clock identities, soundness witnesses, lattice intersections/unions, and
+exact stabilization certificates were inspected. These results address the
+original domain mismatch without discarding its counterexample.
+
+## D2 — Separate elapsed time from active state changes
+
+Status: closed
+
+`chain_single_clock_elapsed_six` retains the sound-axiom counterexample:
+base stabilization `3`, elapsed stabilization `6`, and only `3` active changes.
+The elapsed bounds now state their clock assumptions:
+
+- `MSys.stab_fullClock_le`: unskipped stabilization `≤ |V| + 1`.
+- `MSys.stab_finSkip_le`: finite skip budget gives elapsed stabilization
+  `≤ |V| + 1 + |M|`.
+- `MSys.stab_axiomClock_le`: sound base-vertex axioms give elapsed stabilization
+  `≤ 2 * stab fullClock`.
+
+`MSys.card_activeChanges_oneClock_le` proves `activeChanges ≤ |V| + 1` for
+all single-clock schedules, including bounded clocks. Its proof injects active
+levels into base tick counts below stabilization; the base bound follows from
+the first-flip argument, rather than assuming a bound on elapsed skipped time.
+
+`grayCode_beats_oneClock_activeChanges` directly pairs a two-vertex bimodal
+witness with `4` active changes against a universally quantified single-clock
+bound of `3` on the same vertex type and the same observable. Its exact
+stabilization certificate and the universal `2 * |V|` cap also establish that
+this witness attains the multi-clock ceiling. The README and experiment output
+now make this comparison instead of treating elapsed `6 > 4` as a separation.
 
 # Verification
 
-- `lake build` (on `2f658e18`): passed (8935 jobs), zero warnings, zero `sorry`.
-- `lake env lean scripts/Axioms.lean`: all 28 headline declarations depend only
-  on `[propext, Classical.choice, Quot.sound]` (no `native_decide`).
-- `python3 experiments/single_clock.py`: passed both negative controls
-  (`singleSkipCtrl`, `chainCtrl`) and all single-clock baseline assertions over
-  80,000 `(system, axiom-set)` pairs.
-- `python3 experiments/two_clock.py`: passed 15,000 bimodal + 5,000 disjoint
-  infinite-clock runs and asserted all three common-domain / active-change
-  separations (`soundVertNegSys`, `belowBaseNegSys`, `grayCodeSys`).
-- `nix flake check`: all 7 checks passed (`statix`, `deadnix`, `gitleaks`,
-  `shellcheck`, `actionlint`, `markers`, `formatting`) on both candidate and
-  review submission.
+Independently rerun during this review:
+
+- `lake build`: passed, 8935 jobs reported.
+- `lake env lean scripts/Axioms.lean`: all 28 audited declarations depend only
+  on `propext`, `Classical.choice`, and `Quot.sound`.
+- `python3 experiments/single_clock.py`: both maintained negative controls
+  and the assertions over 80000 system/axiom-set pairs passed.
+- `python3 experiments/two_clock.py`: assertions over 15000 bimodal systems,
+  5000 disjoint-clock systems, and all three new separation witnesses passed.
+
+The Lean statements establish the universal baselines; the finite scans are
+additional checks of their sampled instances. The repository commit check is
+`nix flake check`, which covers formatting and lints separately from Lean.
+
+# Handoff
+
+This round is COMPLETE. D1 and D2 are closed; no worker action remains.
