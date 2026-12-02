@@ -12,23 +12,38 @@ encodes directly into a modalized system of fixed-point equations in
 
   `x_v ↔ ν_v ^^ ⋀_{src e = v} (a_e ^^ □(ax (clk e) → (x_{tgt e} ^^ b_e)))`.
 
+Both the modal equations (`msent S ax`) and their de Jongh–Sambin solutions
+(`msol S ax`, realized as `arithSol S ax T`) are **indexed by the clock-axiom
+family `ax`**: changing `ax` re-solves a *different* sentence family (it does
+not hold a fixed collection of sentences constant across stronger theories).
+
 For example, taking `ax false = ⊤` and `ax true = ¬□⊥` (`Con(T)`) turns a
 bimodal system on `bimodalClock {0}` into an explicit system of fixed-point
-equations over `Pr_T` and `Pr_{T + Con(T)}`.
+equations whose two provability predicates are `□(⊤ → ·)` and `□(¬□⊥ → ·)`.
 
 Using `Incomplete.Modal.solve` (de Jongh–Sambin) and `Incomplete.Obj.Letterless`
-(Solovay for letterless formulas), we obtain:
-1. **`MSys.lvl_msol` & `MSys.lim_msol`**: the letterless modal solution
-   `S.msol ax` matches `S.val W` at every level `n` and `S.limit W` in the limit.
-2. **`MSys.arith_satisfies_eqs`**: in any well-formed extension `env` of `natEnv`
-   proving `dneS`, the realized arithmetical sentences `X v` provably satisfy
-   the exact multi-clock fixed-point equations.
-3. **`MSys.arith_tr_iff_limit`**, **`MSys.arith_provable_base_iff`**,
-   **`MSys.arith_provable_ext_iff`**, and **`MSys.arith_isHole_ext_iff`**: in
-   any `halts`-sound such `env`, `S.limit W v` is exact arithmetical truth,
-   `S.Provable W (W c) v` is exact provability of `ax c → X v` in `env` (i.e.,
-   provability in `env + ax c`), and `S.IsHole W (W c) v` is exact truth plus
-   unprovability in `env + ax c`.
+(Solovay for letterless formulas), under the explicit hypotheses `env.WF`,
+`natEnv ≤ env`, finite tables `TablesFor env T`, classical logic
+`Provable env dneS`, and `HaltsSound env`, we obtain:
+1. **`lvl_msol` & `lim_msol`**: the letterless modal solution `msol S ax`
+   matches `S.val (clockOfModal ∘ ax)` at every modal level `n` (`Modal.lvl n`)
+   and `S.limit (clockOfModal ∘ ax)` in the limit (`Modal.lim`).
+2. **`arith_satisfies_eqs`**: the realized arithmetical sentences
+   `arithSol S ax T v` provably satisfy the exact multi-clock fixed-point
+   equations of `(S, ax)` in `env`.
+3. **`arith_tr_iff_limit`**, **`arith_provable_base_iff`**,
+   **`arith_provable_ext_iff`**, and **`arith_isHole_ext_iff`**:
+   - Truth is `Incomplete.Modal.tr env T` (interpreting `□` as `Provable env`
+     of its realization), which agrees with `S.limit (clockOfModal ∘ ax) v = true`.
+   - Extended provability relative to `ax c` is represented by base-environment
+     provability of the implication `(Modal.imp (ax c) (msol S ax (ix v))).real T _`.
+   - `S.IsHole` agrees with `Modal.tr env T` plus non-provability of that
+     implication in `env`.
+
+Scope note: this bridge applies only to letterless clock formulas `ax : C → Modal`.
+The non-stabilizing quantified parity schism in `Parallaxis.Schism` is a
+separate level-semantic result on `QFm`; this bridge does not realize its
+even/odd clocks or `parity` in arithmetic.
 -/
 
 open Incomplete Lean4Lean Obj
@@ -499,9 +514,10 @@ theorem arith_satisfies_eqs (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env)
   have hiff := (Thm.iffI (env := env) tyX tyY r1 r2).provable
   rwa [hreal_bind] at hiff
 
-/-- **Arithmetical Truth = Limit.** In any `halts`-sound well-formed extension
-`env` of `natEnv` proving `dneS`, the arithmetical truth of `msol S ax (ix v)`
-equals `S.limit (clockOfModal ∘ ax) v = true`. -/
+/-- **Arithmetical Truth (`Modal.tr env T`) = Limit.** Under `env.WF`,
+`natEnv ≤ env`, `TablesFor env T`, `Provable env dneS`, and `HaltsSound env`,
+`Modal.tr env T` (interpreting `□` as `Provable env` of its realization) of
+`msol S ax (ix v)` equals `S.limit (clockOfModal ∘ ax) v = true`. -/
 theorem arith_tr_iff_limit (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env)
     {T : Tables} (hT : TablesFor env T) (hdne : Provable env dneS) (hS : HaltsSound env)
     (S : MSys V E C) {ax : C → Modal} (hax : ∀ c, (ax c).Letterless) (v : V) :
@@ -519,9 +535,9 @@ theorem arith_provable_base_iff (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ e
   rw [provable_iff_lvl env hwf hext hT hdne hS (msol_letterless S hax v)]
   simp only [lvl_msol S hax, fullClock, forall_true_left]
 
-/-- **Extended Arithmetical Provability (`env + ax c`).** `env` proves
-`ax c → arithSol S ax T v` (equivalently `env + ax c` proves `arithSol S ax T v`)
-iff `v` is provable on clock `clockOfModal (ax c)`. -/
+/-- **Implicational Extended Provability.** Base-environment provability of the
+implication `(Modal.imp (ax c) (msol S ax (ix v))).real T (fun _ => falseS)` in
+`env` matches `S.Provable (clockOfModal ∘ ax) (clockOfModal (ax c)) v`. -/
 theorem arith_provable_ext_iff (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env)
     {T : Tables} (hT : TablesFor env T) (hdne : Provable env dneS) (hS : HaltsSound env)
     (S : MSys V E C) {ax : C → Modal} (hax : ∀ c, (ax c).Letterless) (c : C) (v : V) :
@@ -537,8 +553,10 @@ theorem arith_provable_ext_iff (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ en
     (Modal.lvl n (ax c) = true → S.val (fun d => clockOfModal (ax d)) n v = true)
   cases Modal.lvl n (ax c) <;> simp
 
-/-- **Extended Arithmetical Holes.** Vertex `v` is a hole for clock `c` iff its
-arithmetical solution is true in `env` and unprovable in `env + ax c`. -/
+/-- **Extended Arithmetical Holes.** Vertex `v` is a hole for clock `c` in the
+sentence family compiled for `ax` iff `msol S ax (ix v)` holds under
+`Modal.tr env T` and the implication `ax c → msol S ax (ix v)` is not provable
+in `env`. -/
 theorem arith_isHole_ext_iff (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env)
     {T : Tables} (hT : TablesFor env T) (hdne : Provable env dneS) (hS : HaltsSound env)
     (S : MSys V E C) {ax : C → Modal} (hax : ∀ c, (ax c).Letterless) (c : C) (v : V) :

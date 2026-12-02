@@ -2,28 +2,50 @@ import Parallaxis.Arith
 import Parallaxis.Separations
 
 /-!
-# Certified Arithmetical Witnesses: Vacuum Ignition, Gray Code, Catalysis & Rebound
+# Certified Arithmetical Witnesses: Re-Solved Sentence Families
 
 Instantiating `Parallaxis.Arith` on the concrete bimodal witnesses from
-`Parallaxis.Witnesses` and `Parallaxis.Separations`, we lift the combinatorial
-two-clock phase-interference phenomena into real arithmetical sentences inside
-any `halts`-sound well-formed extension `env` of `natEnv` proving `dneS`:
+`Parallaxis.Witnesses` and `Parallaxis.Separations`, we realize each indexed
+sentence family `arithSol S ax T` inside any environment `env` satisfying
+`env.WF`, `natEnv ≤ env`, `TablesFor env T`, `Provable env dneS`, and
+`HaltsSound env`.
+
+Crucial distinction: every theorem below is about **re-solved sentence
+families** indexed by a letterless clock-axiom family `ax : Bool → Modal`,
+**not** about holding one fixed collection of arithmetical sentences constant
+while extending `env` (provability of any fixed sentence is preserved under
+theory extension). Throughout, truth is `Incomplete.Modal.tr env T` (boxes read
+as `Provable env` of their realizations) and extended provability is
+base-environment provability of an implication (`Obj.imp (Con T) _` or
+`(Modal.imp (skipFormula M) _).real T _`).
 
 1. **`provable_con_imp_arithSol_iff`**: using `Incomplete.con_iff_real_neg_box`,
-   provability of `Con T → arithSol S conBimodalAx T v` in `env` (i.e.,
-   provability in `env + Con(T)`) matches `S.Provable (bimodalClock {0}) (skipClock {0}) v`.
-2. **`arith_vacuum_ignition`**: on `ignitionSys`, synchronizing both clocks on
-   `Pr_T` produces three provable true arithmetical sentences (`0` holes).
-   Replacing clock 1 with `Pr_{T + Con(T)}` flips sentence `0` to **false** and
-   ignites sentences `1` and `2` into **true sentences unprovable even in `env + Con(T)`**.
-3. **`arith_grayCode_reflection`**: on `grayCodeSys` with `Pr_T` and `Pr_{T + Con(T)}`,
-   the two arithmetical fixed-point solutions cycle through all four Boolean
-   states across reflection levels `0..4`, strictly beating the single-clock
-   active-change cap `3`.
+   base-environment provability `Provable env (Obj.imp (Con T) (arithSol S conBimodalAx T v))`
+   matches `S.Provable (bimodalClock {0}) (skipClock {0}) v`.
+2. **`arith_vacuum_ignition`**: compares two separately constructed sentence
+   families for `ignitionSys`:
+   - `X_sync(v) = arithSol ignitionSys syncBimodalAx T v` (compiled with `⊤` on
+     both clocks): all three satisfy their fixed-point equations, hold under
+     `Modal.tr env T`, and are provable in `env`.
+   - `X_con(v) = arithSol ignitionSys conBimodalAx T v` (re-solved with `⊤` on
+     clock 0 and `conFormula` on clock 1): all three satisfy their bimodal
+     fixed-point equations, `X_con(0)` is false under `Modal.tr env T`, and
+     `X_con(1), X_con(2)` hold under `Modal.tr env T` while neither
+     `Con T → X_con(1)` nor `Con T → X_con(2)` is provable in `env`.
+3. **`arith_grayCode_reflection`**: for the single re-solved family
+   `arithSol grayCodeSys conBimodalAx T`, both sentences satisfy their bimodal
+   fixed-point equations in `env`, their letterless **modal level traces**
+   `Modal.lvl n` cycle through all four Boolean states across levels `0..4`
+   (certifying `Modal.lvl`, not changing standard truth of fixed arithmetic
+   sentences across stronger theories), `v = 0` holds under `Modal.tr env T`
+   without `Provable env (Con T → X_0)`, and `v = 1` is false under `Modal.tr env T`.
 4. **`arithHoleField_eq_soundHoleField`**, **`arith_sound_hole_catalysis`**
    (`Descent.defect = +3`), and **`arith_sound_hole_rebound`** (`Descent.defect = -4`):
-   actual arithmetical hole counts (true in `env`, unprovable in `env + skipFormula M`)
-   agree identically with `soundHoleField` and realize both signed `Descent` defects.
+   `arithHoleField env T S M` recompiles the sentence family
+   `arithSol S (skipBimodalAx M) T` at each `M : Finset (Fin 3)` and counts
+   vertices holding under `Modal.tr env T` whose implication from
+   `skipFormula M` is unprovable in `env`; this re-solved hole field agrees
+   identically with `soundHoleField S`.
 -/
 
 open Incomplete Lean4Lean Obj
@@ -123,16 +145,19 @@ private theorem ignition_conT_details :
   · rw [MSys.isHole_iff_of_cert _ _ _ h4]; decide
   · rw [MSys.isHole_iff_of_cert _ _ _ h4]; decide
 
-/-- **Arithmetical Vacuum Ignition.**
-In any `halts`-sound well-formed extension `env` of `natEnv` proving `dneS`:
-1. **Synchronized (`Pr_T` on both clocks)**: the three realized arithmetical
-   sentences `arithSol ignitionSys syncBimodalAx T v` satisfy the fixed-point
-   equations, and all three are **true** and **provable in `env`** (dead vacuum).
-2. **Desynchronized by `Con(T)` (`Pr_T` alongside `Pr_{T + Con(T)}`)**: the three
-   realized arithmetical sentences `arithSol ignitionSys conBimodalAx T v` satisfy
-   the bimodal fixed-point equations, yet adding `Con(T)` to clock 1 flips
-   sentence `0` to **false** and ignites sentences `1` and `2` into **true
-   sentences unprovable even in `env + Con(T)`**. -/
+/-- **Arithmetical Vacuum Ignition (Comparison of Re-Solved Families).**
+Under `env.WF`, `natEnv ≤ env`, `TablesFor env T`, `Provable env dneS`, and
+`HaltsSound env`, this theorem compares two separately compiled sentence
+families for `ignitionSys` (not fixed sentences held constant under extension):
+1. **Synchronized family `X_sync(v) := arithSol ignitionSys syncBimodalAx T v`**:
+   satisfies the `syncBimodalAx` equations, holds under `Modal.tr env T`, and is
+   provable in `env` for all `v : Fin 3`.
+2. **Desynchronized family `X_con(v) := arithSol ignitionSys conBimodalAx T v`**:
+   re-solved with `conFormula` on clock 1, satisfies the `conBimodalAx`
+   equations for all `v : Fin 3`, has `¬ (msol ... 0).tr env T`, and has both
+   `X_con(1)` and `X_con(2)` true under `Modal.tr env T` while neither
+   `Obj.imp (Con T) (X_con 1)` nor `Obj.imp (Con T) (X_con 2)` is provable in
+   `env`. -/
 theorem arith_vacuum_ignition (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env)
     {T : Tables} (hT : TablesFor env T) (hdne : Provable env dneS) (hS : HaltsSound env) :
     (∀ v : Fin 3,
@@ -198,12 +223,15 @@ private theorem grayCode_details :
   · rw [MSys.isHole_iff_of_cert _ _ _ h4]; decide
   · rw [MSys.limit_eq_of_cert _ _ h4]; decide
 
-/-- **Arithmetical 2-Bit Gray Code.**
-For `grayCodeSys` with `Pr_T` and `Pr_{T + Con(T)}`, the two realized
-arithmetical sentences satisfy their bimodal fixed-point equations in `env`,
-their letterless GL reflection traces cycle through all four Boolean states
-`(1,0) → (1,1) → (0,1) → (0,0) → (1,0)` across levels `0..4`, sentence `0` is
-true in `env` yet unprovable even in `env + Con(T)`, and sentence `1` is false. -/
+/-- **Arithmetical 2-Bit Gray Code (Modal Level Trace + `Modal.tr` / Implication Provability).**
+For the re-solved family `arithSol grayCodeSys conBimodalAx T`, both realized
+arithmetical sentences satisfy their bimodal fixed-point equations in `env`;
+their letterless **modal level traces** `Modal.lvl n` cycle through all four
+Boolean states `(1,0) → (1,1) → (0,1) → (0,0) → (1,0)` across levels `n = 0..4`
+(certifying `Modal.lvl`, not changing standard truth of fixed arithmetic
+sentences across stronger theories); vertex `0` holds under `Modal.tr env T`
+while `Obj.imp (Con T) (arithSol grayCodeSys conBimodalAx T 0)` is unprovable
+in `env`; and vertex `1` is false under `Modal.tr env T`. -/
 theorem arith_grayCode_reflection (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env)
     {T : Tables} (hT : TablesFor env T) (hdne : Provable env dneS) (hS : HaltsSound env) :
     (∀ v : Fin 2,
@@ -242,9 +270,10 @@ theorem arith_grayCode_reflection (env : VEnv) (hwf : env.WF) (hext : natEnv ≤
 
 /-! ### Crown Witnesses 3 & 4: Arithmetical Hole Catalysis (`+3`) & Rebound (`-4`) -/
 
-/-- Exact count of arithmetical holes of `(S, skipBimodalAx M)` in `env + skipFormula M`:
-vertices whose realized arithmetical sentence is true in `env` yet unprovable
-in `env + skipFormula M`. -/
+/-- Exact count of arithmetical holes for the sentence family re-solved at
+`skipBimodalAx M`: vertices whose letterless solution `msol S (skipBimodalAx M) (ix v)`
+holds under `Modal.tr env T` while the implication from `skipFormula M` is not
+provable in `env`. Each `M` compiles its own sentence family. -/
 noncomputable def arithHoleCount {nv : ℕ} {E : Type*} [Fintype E]
     (env : VEnv) (T : Tables) (S : MSys (Fin nv) E Bool) (M : Finset (Fin 3)) : ℕ := by
   classical
@@ -253,7 +282,8 @@ noncomputable def arithHoleCount {nv : ℕ} {E : Type*} [Fintype E]
     ¬ Provable env ((Modal.imp (skipFormula M) (msol S (skipBimodalAx M) (ix v))).real T
       (fun _ => falseS))).card
 
-/-- Arithmetical hole-count context field on `Finset (Fin 3)`. -/
+/-- Re-solved arithmetical hole-count context field on `Finset (Fin 3)`
+(recompiling `arithSol S (skipBimodalAx M) T` at each `M`). -/
 noncomputable def arithHoleField {nv : ℕ} {E : Type*} [Fintype E]
     (env : VEnv) (T : Tables) (S : MSys (Fin nv) E Bool) :
     Descent.ContextField (Finset (Fin 3)) ℤ :=

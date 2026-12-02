@@ -13,30 +13,38 @@ clocks (theory extensions):
    Rigidity), sound base-vertex axioms have non-negative stabilization `Descent`
    defect, below-base skip sets have zero stabilization defect, and intrinsic
    active state-change levels are capped at $|V| + 1$ for *every* clock $W$.
-2. **Phase 2 — Multi-Clock Phase Interference, Consensus, and Arithmetical Realization (`Interval.lean`, `Witnesses.lean`, `Separations.lean`, `General.lean`, `Arith.lean`, `ArithWitnesses.lean`)**:
+2. **Phase 2 — Multi-Clock Phase Interference, Consensus, Sharp `MGSys` Optimality, and Arithmetical Realization (`Interval.lean`, `Witnesses.lean`, `Separations.lean`, `General.lean`, `Arith.lean`, `ArithWitnesses.lean`)**:
    adding a second, desynchronized clock (even just $\\mathrm{Con}(T)$) breaks
    every single-clock law on the exact same domains and coordinates—igniting
    holes out of a dead vacuum, producing negative stabilization defects on both
    sound base-vertex and below-base skip lattices, and exceeding $|V| + 1$
    active changes—while preserving the per-vertex Interval Law ($\\le 2$ flips
    per vertex, $\\le 2|V|$ active changes globally for conjunctive `MSys`, and
-   sharp $\\le 2|V||C|$ for general Boolean `MGSys`) and **disjoint
-   infinite-clock consensus**. Via `../incomplete` (de Jongh–Sambin + letterless
-   Solovay), every multi-clock `MSys` with letterless clock axioms compiles into
-   real arithmetical sentences in any `halts`-sound well-formed extension `env`
-   of `natEnv` proving `dneS`, lifting Vacuum Ignition, the 2-Bit Gray Code,
-   Hole Catalysis ($+3$), and Hole Rebound ($-4$) directly into arithmetic.
+   the exact parameterwise-sharp ceiling `if |V| = 0 then 0 else |C| * (|V| + 1)`
+   for general Boolean `MGSys`) and **disjoint infinite-clock consensus**.
+   Via `../incomplete` (de Jongh–Sambin + letterless Solovay), every multi-clock
+   `MSys` equipped with **letterless** clock-axiom formulas `ax : C → Modal`
+   compiles into an `ax`-indexed family of arithmetical sentences
+   `arithSol S ax T` inside any environment `env` satisfying `env.WF`,
+   `natEnv ≤ env`, `TablesFor env T`, `Provable env dneS`, and `HaltsSound env`.
+   Comparing re-solved sentence families across clock-axiom assignments realizes
+   Vacuum Ignition, Hole Catalysis ($+3$), and Hole Rebound ($-4$) under
+   `Modal.tr env T` and base-environment implicational provability, and
+   certifies the Gray-code reflection trace via `Modal.lvl`.
 3. **Phase 3 — Infinite-Clock Schism (`Schism.lean`)**: crossing the
    stabilization wall into two-variable quantified provability logic (`QFm` on
    $\\mathbb{N}$, zero ordinals) produces an explicit sentence `parity` holding
    at $0$ and all odd levels while failing at all positive even levels,
    shattering infinite-clock consensus: two disjoint infinite clocks
-   (`oddClock` vs. `evenPosClock`) permanently prove vs. refute `parity`.
+   (`oddClock` vs. `evenPosClock`) permanently prove vs. refute `parity`. This
+   quantified level-semantic result is separate from the letterless
+   arithmetical bridge in `Arith.lean`, which does not realize `evenPosClock`,
+   `oddClock`, or `parity` in arithmetic.
 
 ## Lean (`Parallaxis`)
 
 All nine modules build cleanly with zero `sorry` and zero `native_decide`; all
-47 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
+54 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
 via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
 
 - `Parallaxis/Basic.lean`: `Clock := ℕ → Bool`, multi-clock systems `MSys V E C`
@@ -124,15 +132,24 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
     bimodal system `grayCodeSys` under `Con(T)` (`M = {0}`) cycles through all
     four Boolean states and achieves `activeChanges = 4`, attaining the
     universal multi-clock ceiling `2 * |V| = 4`.
-- `Parallaxis/General.lean`: **General Multi-Clock `MGSys` Sharpness**:
-  - `MGSys.card_activeChanges_le`: arbitrary Boolean combinations of boxed
-    literals over `|V|` vertices and `|C|` clocks obey the universal ceiling
-    `activeChanges ≤ 2 * |V| * |C|`.
-  - `mgsys_evenOdd_attains_2kn`: 1-vertex, 2-clock `parityBoxMGSys` on disjoint
-    even/odd clocks flips `4 = 2 * 1 * 2` times, attaining the exact ceiling and
-    strictly doubling `MSys`'s per-vertex cap `2`.
-  - `mgsys_conT_three_flips`: 1-vertex, 2-clock `conTMGSys` flips `3` times
-    under `Con(T)` alone (`T` vs. `T + Con(T)`).
+- `Parallaxis/General.lean`: **General Multi-Clock `MGSys` Exact Optimality**:
+  - `MGSys.sharpBound n k := if n = 0 then 0 else k * (n + 1)`.
+  - `MGSys.card_activeChanges_le_clock_mul_succ`,
+    `MGSys.card_activeChanges_eq_zero_of_isEmpty_vert`,
+    `MGSys.card_activeChanges_eq_zero_of_isEmpty_clock`, and
+    `MGSys.card_activeChanges_le_sharp`: each clock's first tick simultaneously
+    kills one polarity for every vertex, leaving at most `|V|` remaining boxes
+    and thus at most `|V| + 1` death levels per clock, yielding the universal
+    ceiling `sharpBound |V| |C|` (with the coarser `2 * |V| * |C|` retained as
+    corollary `MGSys.card_activeChanges_le`).
+  - `mgsys_attains_sharp_bound`: **parameterwise sharpness for all `(n, k) : ℕ × ℕ`**—
+    `(sharpMGSys n k, sharpClock n k)` (with every clock infinite) attains
+    `activeChanges = sharpBound n k` for every horizon `N ≥ sharpBound n k`.
+  - Maintained concrete kernel-checked witnesses:
+    `mgsys_twoVert_twoClock_attains_six` (`6 = 2 * (2 + 1) < 8`),
+    `mgsys_threeVert_twoClock_attains_eight` (`8 = 2 * (3 + 1) < 12`),
+    `mgsys_evenOdd_attains_2kn` (`4 = 2 * (1 + 1)` on disjoint even/odd clocks),
+    and `mgsys_conT_three_flips` (`3` flips on 1 vertex under `Con(T)`).
 - `Parallaxis/Schism.lean`: **Phase 3 Infinite-Clock Schism**:
   - Self-contained two-variable quantified provability language `QFm` / `QTm`
     on `ℕ` (zero ordinals).
@@ -141,33 +158,49 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
     and `evenPosClock`) permanently prove vs. refute `parity`, shattering
     `MSys.infinite_clock_consensus` across the stabilization wall.
 - `Parallaxis/Arith.lean`: **Multi-Clock GL-to-Arithmetic Realization Bridge**:
-  - Compiles any `MSys V E C` with letterless clock-axiom formulas
+  - Compiles any `MSys V E C` with **letterless** clock-axiom formulas
     `ax : C → Modal` via `Incomplete.Modal.solve` (de Jongh–Sambin) and
-    `Incomplete.Obj.Letterless` (letterless Solovay).
-  - `Arith.lvl_msol` & `Arith.lim_msol`: exact level-by-level and limit
-    agreement between `msol S ax` and `S.val (clockOfModal ∘ ax)`.
+    `Incomplete.Obj.Letterless` (letterless Solovay) into an `ax`-indexed
+    sentence family `arithSol S ax T`.
+  - Requires `env.WF`, `natEnv ≤ env`, finite tables `TablesFor env T`,
+    `Provable env dneS`, and (for transfer theorems) `HaltsSound env`. Does not
+    realize the quantified `QFm` schism or its even/odd clocks.
+  - `Arith.lvl_msol` & `Arith.lim_msol`: exact modal-level (`Modal.lvl`) and
+    limit (`Modal.lim`) agreement between `msol S ax` and `S.val (clockOfModal ∘ ax)`.
   - `Arith.arith_satisfies_eqs`: realized arithmetical sentences
-    `arithSol S ax T v` provably satisfy the exact multi-clock fixed-point
+    `arithSol S ax T v` provably satisfy the exact `(S, ax)` fixed-point
     equations in `env`.
   - `Arith.arith_tr_iff_limit`, `Arith.arith_provable_base_iff`,
-    `Arith.arith_provable_ext_iff`, and `Arith.arith_isHole_ext_iff`: exact
-    arithmetical truth, base provability, extended provability (`env + ax c`),
-    and extended hole characterization in any `halts`-sound well-formed
-    extension `env` of `natEnv` proving `dneS`.
-- `Parallaxis/ArithWitnesses.lean`: **Certified Arithmetical Crown Witnesses**:
+    `Arith.arith_provable_ext_iff`, and `Arith.arith_isHole_ext_iff`:
+    arithmetical truth is `Incomplete.Modal.tr env T` (boxes interpreted as
+    `Provable env` of their realizations); extended provability relative to
+    `ax c` is represented by base-environment provability of the implication
+    `(Modal.imp (ax c) (msol S ax (ix v))).real T _`.
+- `Parallaxis/ArithWitnesses.lean`: **Certified Arithmetical Witnesses (Re-Solved Families)**:
   - `Arith.con_iff_real_conFormula` & `Arith.provable_con_imp_arithSol_iff`:
-    wires `conBimodalAx` directly to `Incomplete.Con T` (`env ⊢ Con T → X v`).
-  - `Arith.arith_vacuum_ignition`: three explicit arithmetical sentences that
-    are all true and provable in `env` when synchronized on `Pr_T`, yet when
-    clock 1 shifts to `Pr_{T + Con(T)}` sentence `0` flips to **false** and
-    sentences `1, 2` ignite into **true sentences unprovable even in
-    `env + Con(T)`**.
-  - `Arith.arith_grayCode_reflection`: two explicit arithmetical sentences over
-    `Pr_T` and `Pr_{T + Con(T)}` whose reflection traces visit all four Boolean
-    states across levels `0..4`.
+    wires `conBimodalAx` directly to `Incomplete.Con T` via base-environment
+    implication provability `Provable env (Obj.imp (Con T) (arithSol ...))`.
+  - `Arith.arith_vacuum_ignition`: compares two **separately compiled**
+    sentence families for `ignitionSys` (not fixed sentences held constant under
+    theory extension, since provability of a fixed sentence is preserved when
+    adding axioms): the synchronized family `arithSol ignitionSys syncBimodalAx T`
+    satisfies its equations and is true (`Modal.tr env T`) and provable in `env`
+    at all three vertices, whereas the re-solved family
+    `arithSol ignitionSys conBimodalAx T` satisfies its bimodal equations with
+    vertex `0` false under `Modal.tr env T` and vertices `1, 2` true under
+    `Modal.tr env T` while neither `Con T → X_con(1)` nor `Con T → X_con(2)` is
+    provable in `env`.
+  - `Arith.arith_grayCode_reflection`: for the re-solved family
+    `arithSol grayCodeSys conBimodalAx T`, certifies the bimodal fixed-point
+    equations, the four-state **modal level trace** (`Modal.lvl n`, `n = 0..4`;
+    not changing standard truth of fixed arithmetic sentences along stronger
+    theories), `Modal.tr env T` truth plus non-provability of `Con T → X_0` at
+    vertex `0`, and `Modal.tr env T` falsity at vertex `1`.
   - `Arith.arithHoleField_eq_soundHoleField`, `Arith.arith_sound_hole_catalysis`
     (`Descent.defect = +3`), and `Arith.arith_sound_hole_rebound`
-    (`Descent.defect = -4`).
+    (`Descent.defect = -4`): `arithHoleField env T S M` recompiles the sentence
+    family at each `M : Finset (Fin 3)` and matches `soundHoleField S`
+    identically.
 
 ## Experiments
 

@@ -28,7 +28,14 @@ import Parallaxis
 #print axioms Parallaxis.bimodal_belowBase_negative_defect
 #print axioms Parallaxis.chain_single_clock_elapsed_six
 #print axioms Parallaxis.grayCode_beats_oneClock_activeChanges
+#print axioms Parallaxis.MGSys.card_activeChanges_eq_zero_of_isEmpty_vert
+#print axioms Parallaxis.MGSys.card_activeChanges_eq_zero_of_isEmpty_clock
+#print axioms Parallaxis.MGSys.card_activeChanges_le_clock_mul_succ
+#print axioms Parallaxis.MGSys.card_activeChanges_le_sharp
 #print axioms Parallaxis.MGSys.card_activeChanges_le
+#print axioms Parallaxis.mgsys_attains_sharp_bound
+#print axioms Parallaxis.mgsys_twoVert_twoClock_attains_six
+#print axioms Parallaxis.mgsys_threeVert_twoClock_attains_eight
 #print axioms Parallaxis.mgsys_evenOdd_attains_2kn
 #print axioms Parallaxis.mgsys_conT_three_flips
 #print axioms Parallaxis.Schism.holds_parity_nat
