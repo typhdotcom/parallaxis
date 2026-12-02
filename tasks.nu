@@ -29,6 +29,7 @@ def "main cache" [] {
 def "main experiments" [] {
     python3 experiments/single_clock.py
     python3 experiments/two_clock.py
+    python3 experiments/heyting_parallax.py
 }
 
 # Evaluate the flake and run its checks

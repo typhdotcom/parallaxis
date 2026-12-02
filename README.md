@@ -4,8 +4,8 @@ Multi-clock provability dynamics, arithmetical realization, and `Descent`
 defects over theory extensions, in Lean 4 (`v4.34.1`, importing `../descent`
 and `../incomplete`).
 
-The library maps three exact regimes of self-referential provability across
-clocks (theory extensions):
+The library maps four exact regimes of self-referential provability across
+clocks (theory extensions and intuitionistic vantage points):
 
 1. **Phase 1 — Single-Clock Rigidity (`TimeWarp.lean`)**: under one provability
    clock $\\square_A$, every system obeys an exact Mostowski-collapse time-warp
@@ -40,11 +40,21 @@ clocks (theory extensions):
    quantified level-semantic result is separate from the letterless
    arithmetical bridge in `Arith.lean`, which does not realize `evenPosClock`,
    `oddClock`, or `parity` in arithmetic.
+4. **Phase 4 — 2D Heyting Parallax (`Heyting.lean`)**: lifting from 1D
+   timelines $(\\mathbb{N}, \<)$ to 2D Heyting–GL frames $(W, \\le, \\mathrm{acc})$
+   with the canonical constructive/classical observer pair $(\\square_i, \\square_c)$
+   produces **spatial parallax with zero 1D ruler lag**: $\\square_c^n \\bot \\leftrightarrow \\square_i^n \\bot$
+   at every world and every $n$, yet coupling $\\square_i$ and $\\square_c$ still
+   creates purely constructive holes and ruler-locked bimodal ignition. Along
+   $\\mathrm{acc}$-chains, flatness (`acc`-preservation along $\\le$) is the exact
+   geometric wall separating the classical 2-flip Interval Law from unbounded
+   oscillation (the single-vertex Gödel sentence $x_0 \\leftrightarrow \\neg\\square_i x_0$
+   flips $N$ times on the ruler-locked `sawtoothFrame N`).
 
 ## Lean (`Parallaxis`)
 
-All nine modules build cleanly with zero `sorry` and zero `native_decide`; all
-54 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
+All ten modules build cleanly with zero `sorry` and zero `native_decide`; all
+71 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
 via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
 
 - `Parallaxis/Basic.lean`: `Clock := ℕ → Bool`, multi-clock systems `MSys V E C`
@@ -201,10 +211,34 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
     (`Descent.defect = -4`): `arithHoleField env T S M` recompiles the sentence
     family at each `M : Finset (Fin 3)` and matches `soundHoleField S`
     identically.
+- `Parallaxis/Heyting.lean`: **2D Heyting–GL Parallax (`□_i` vs `□_c`)**:
+  - `HFrame`, `HFm`, and full bimodal `iGL` soundness (`holds_mono`,
+    `holds_boxI_imp_boxC`, `holds_boxC_dne`, `holds_boxC_lem`, `holds_loebI`,
+    `holds_loebC`).
+  - `HFrame.hasRulerLock_iff_rankC_eq_rankI` &
+    `HFrame.hasRulerLock_of_max_rank_match`: exact characterization of
+    zero-lag ruler lock (`∀ w n, □_c^n ⊥ ↔ □_i^n ⊥`) on finite Heyting–GL frames.
+  - `parallaxFrame5_rulerLock`, `rulerLocked_constructive_hole`, and
+    `rulerLocked_bimodal_ignition`: on the 5-world ruler-locked frame
+    `parallaxFrame5` (zero 1D ruler lag), `¬¬□_i ⊥ → □_i ⊥` is `□_c`-provable
+    and `□_i`-unprovable at `t`, and our 2-vertex self-referential `HSys`
+    (`parallaxIgnitionHSys`) has `x₁` true everywhere when synchronized on `□_c`,
+    yet under ruler-locked `(□_i, □_c)` `x₀` becomes a purely constructive hole
+    at `t` and `x₁` flips `True → False`.
+  - **2D Interval Law Dichotomy**:
+    - `flat_heyting_interval_law` & `flat_heyting_card_chainChanges_le_two`: on
+      any flat (`acc`-preserving along `≤`) `HFrame`, every conjunctive bimodal
+      `MSys` embedded into `HSys` still obeys the exact 2-flip Interval Law
+      along every finite `acc`-chain.
+    - `sawtoothFrame_rulerLock` & `sawtooth_shatters_interval_law`: allowing
+      `acc`-drop along `≤`—even while maintaining Exact Ruler Lock at every
+      world and every `n : ℕ`—lets the single-vertex, single-edge **Gödel
+      sentence** (`x₀ ↔ ¬□_i x₀`) flip `N` times along a single `acc`-chain in
+      `sawtoothFrame N` for every `N : ℕ`.
 
 ## Experiments
 
-Run both Python scans with `nu tasks.nu experiments`:
+Run all three Python scans with `nu tasks.nu experiments`:
 
 - `experiments/single_clock.py`: checks both single-clock negative controls
   (`singleSkipCtrl`, `chainCtrl`), verifies Time-Warp, Sound Pacman, and all
@@ -215,6 +249,9 @@ Run both Python scans with `nu tasks.nu experiments`:
   `M ⊆ {0, 1, 2}`, 5,000 systems on disjoint infinite clocks (`evens` vs.
   `odds`), and verifies all three common-domain / active-change separations
   (`soundVertNegSys`, `belowBaseNegSys`, `grayCodeSys`).
+- `experiments/heyting_parallax.py`: verifies `parallaxFrame5` ruler lock,
+  purely constructive hole, ruler-locked bimodal `HSys` ignition, and
+  `sawtoothFrame N` Gödel-sentence oscillation.
 
 ## Usage
 
