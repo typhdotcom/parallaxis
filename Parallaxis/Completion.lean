@@ -30,10 +30,12 @@ threshold:
    disagree on their very first tick (`firstTick W₀ ≠ firstTick W₁`).
 3. **Clock-Skew Error-Correction Threshold (`majEncode_exact_recovery`,
    `majEncode_freezes_at_threshold`)**: majority-encoding any single-clock
-   `MGSys V Unit` across `2 * t + 1` clocks preserves the exact trace,
-   stabilization, limits, and holes whenever at most `t` clocks disagree with
-   `W_ref` (`rogueCount W_ref W ≤ t`, even if rogue clocks are finite/frozen),
+   `MGSys V Unit` across `2 * t + 1` clocks preserves the exact vertex trace
+   whenever at most `t` entire clock functions disagree with `W_ref`
+   (`rogueCount W_ref W ≤ t`, even if rogue clocks are finite/frozen),
    while `t + 1` frozen clocks freeze the encoded system permanently at frame `0`.
+   Trace equality preserves stabilization and limits where defined; comparisons
+   of provability or holes must also keep the observing clock fixed.
 -/
 
 namespace Parallaxis

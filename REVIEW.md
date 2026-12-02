@@ -1,114 +1,126 @@
 State: COMPLETE
 Turn: none
-Candidate: ouwppypumtznlyromymvxnsssyxmxzwr / fe40082267803ea84e5aee20535401d9b0405ceb
+Candidate: lnkxlvwzmkrvnskurrytytnpkvvxsusz / acd1694cc9b8b0ad08059fd80040544a5e7c054b
 
 # Objective and verdict
 
-Accepted with the README precision corrections recorded below: the Heyting
-extension separates constructive and classical observers even when their
-entire consistency rulers agree. It proves the Interval Law on flat frames
-and constructs ruler-locked frames with arbitrarily many truth changes.
-No worker action remains for this round.
+Accepted with the module-summary clarification recorded below. The capstone
+establishes that every unequal pair of infinite clocks admits finite systems
+separating it from synchronization, characterizes ignition from a constant
+initial state by unequal first ticks, and proves majority recovery against a
+bounded number of faulty clock functions. No worker action remains.
 
-The candidate contains `Parallaxis/Heyting.lean`, its public import, the
-independent Python experiment, and the added axiom audits. The reviewer’s
-subsequent documentation commit corrects the presentation without changing
-any definitions or proofs.
+The candidate adds `Completion.lean`, its public import, seven axiom audits,
+and the corresponding README claims. The review changes only the module's
+summary and this coordination artifact; definitions and proofs are unchanged.
 
 # Accepted foundation
 
-- D1–D4 remain closed. Preserve the matching-domain stabilization comparisons
-  and negative controls in `TimeWarp.lean`, `Witnesses.lean`, and
-  `Separations.lean`, including the single-clock active-change bound.
+- D1–D5 remain closed. Preserve the matching-domain stabilization comparisons,
+  negative controls, and single-clock active-change bound in `TimeWarp.lean`,
+  `Witnesses.lean`, and `Separations.lean`.
 - Preserve the original `MSys` Interval Law, Time-Warp, stabilization, and
-  infinite-clock consensus under their existing hypotheses.
-- `General.lean` owns the exact `MGSys` bound
-  `if n = 0 then 0 else k * (n + 1)` and attainment for every natural `n, k`,
-  including the empty cases and infinite clocks.
-- `Schism.lean` proves parity and opposite infinite-clock verdicts in its
-  quantified `QFm` level semantics. The letterless arithmetic bridge does not
-  realize that sentence or its clocks.
-- `Arith.lean` and `ArithWitnesses.lean` retain their letterless clock formulas,
-  `TablesFor`, well-formedness, classical-logic, and soundness assumptions.
-  Their sentence families are indexed by the clock-axiom assignment;
-  `Modal.lvl`, `Modal.tr`, and implication-provability remain distinct.
+  infinite-clock consensus with their existing hypotheses.
+- `General.lean` owns the exact bound
+  `if n = 0 then 0 else k * (n + 1)` and its parameterwise attainment,
+  including empty cases and infinite clocks.
+- `Schism.lean` concerns quantified `QFm` level semantics. `Arith.lean` and
+  `ArithWitnesses.lean` concern separately compiled, clock-indexed sentence
+  families under their letterless-formula, `TablesFor`, well-formedness,
+  classical-logic, and soundness assumptions. Preserve the distinction between
+  `Modal.lvl`, `Modal.tr`, and implication-provability; the bridge does not
+  realize quantified schism.
+- `Heyting.lean` establishes ruler-locked spatial parallax, the Interval Law
+  on flat frames, and unbounded finite oscillation across the sawtooth family.
+  Flatness is sufficient, not a necessary-and-sufficient classification;
+  these results do not assert arithmetic realization.
 
-# Accepted Heyting results and scope
+# Accepted capstone results and scope
 
-`HFrame` combines a refinement partial order with transitive, well-founded
-accessibility and both compatibility laws. Constructive boxes inspect all
-accessible worlds; classical boxes inspect the maximal accessible worlds.
-`HFm` is a closed bimodal language. Persistence, the observer implication,
-classical DNE/LEM under the classical box, and both Löb principles are proved.
-This is semantic validation of the listed principles, not a formalized full
-proof calculus or an arithmetic realization theorem.
+`parallaxis_tfae` quantifies over arbitrary infinite `W₀, W₁`. Their inequality
+is equivalent to existence of a finite `MSys` with a changed limit, existence
+of a hole-status shift for either observing clock, and existence of a finite
+`MGSys` exceeding `|V| + 1` active changes. The witnesses may depend on the
+clock pair. The synchronized baseline uses `W₀` for both internal clocks
+and, for hole comparisons, the observer. Synchronized invariance justifies
+switching that baseline when the construction swaps the clock labels.
 
-On finite frames, ruler lock is equivalent to equality of the two ranks at
-every world. Matching each successor's constructive rank with a maximal
-successor gives a sufficient condition. These results compare all ruler
-lengths, not a finite experimental prefix.
+The construction counts common ticks before the first disagreement and uses
+a delay chain to expose that disagreement. Its detector permanently changes
+a limit and creates a vertex that is true eventually but was false at a tick
+of each clock. The general Boolean witness counts the common-tick changes
+and three distinct later changes, treating zero common ticks separately.
+The reverse implications follow from synchronization and the proved collapse
+bound. This is a universal result, not extrapolation from the earlier examples.
 
-`HSys.val` is defined by well-founded recursion, with the equations and
-persistence proved. On `parallaxFrame5`, the rulers agree at every world and
-length while the DNE witness separates the two boxes. The ignition theorem
-compares the synchronized and bimodal equation systems: the synchronized
-second vertex is true everywhere; the bimodal first vertex is true at `t`
-and at all its classical successors but fails at a constructive successor,
-and the second vertex fails at `t`.
+`vacuumIgnition_iff_firstTick_ne` uses `stabM = 0` to mean constant from frame
+zero, not necessarily identically false. A two-vertex witness becomes
+nonconstant when the first ticks differ. Conversely, a shared first tick
+kills all failing edges simultaneously; the surviving edges and unchanged
+vertex values certify that later clock disagreements cannot ignite such a
+system. The theorem assumes both clocks infinite.
 
-For conjunctive `MSys` embedded into `HSys`, flatness makes boxed predicates
-constant along refinement. Together with their monotonic behavior along
-accessibility chains, this yields the interval/complement description and
-at most two changes. The theorem covers every finite accessibility chain.
+`majEncode_exact_recovery` preserves every vertex value at every level when
+at least `t + 1` of the `2 * t + 1` clock functions equal the reference clock
+for their entire histories. This is a fixed majority of matching clocks,
+not a possibly changing majority at each tick. The remaining clocks are
+unrestricted, and the reference need not be infinite. The proof maintains
+agreement of the good replicas' survival tables and their majority decode.
 
-For every natural `N`, `sawtoothFrame N` has exact ruler lock and a chain with
-`N` changes of the one-vertex equation `x ↔ ¬□_i x`. The proof includes the
-parity trace and the change count, including `N = 0`. This establishes
-unbounded finite oscillation across a family of frames; it does not claim
-one infinite oscillating chain in a well-founded frame.
+`majEncode_freezes_at_threshold` shows that at least `t + 1` permanently
+frozen clocks hold every decoded box true and the whole system at its initial
+frame. Against a reference run with a nonconstant trace this breaks recovery,
+so the uniform fault tolerance of this majority encoding is sharp. It does
+not claim that every fault pattern above the threshold fails, or prove an
+optimality bound over all possible encodings.
 
 # Closed drawers
 
-- D1, D2, D3, and D4 remain closed.
+- D1, D2, D3, D4, and D5 remain closed.
 
-## D5 — Flatness is sufficient, not an iff characterization
+## D6 — Trace recovery and observing-clock scope
 
 Status: closed
 
-The candidate README called flatness the “exact geometric wall.” Read as a
-necessary-and-sufficient condition for the two-change bound, this is false.
-Take worlds `r, a, c`, refinement consisting of identity and `r ≤ a`, and
-accessibility consisting only of `r acc c`. This satisfies every frame axiom
-and has equal constructive/classical ranks `(1, 0, 0)`. It is nonflat because
-`a` drops `c`, yet every accessibility chain has at most one edge, so no
-system can have more than one change on a chain.
+The module summary said majority encoding preserves “stabilization, limits,
+and holes” without specifying the observer used for the last comparison.
+The theorem proves exact trace equality. Provability and hole status also
+depend on which levels the observing clock selects, as defined in
+`Interval.lean`; equal traces alone cannot equate different observers.
 
-The intended class-level separation is already proved: all flat frames obey
-the bound, whereas the broader class admits unbounded finite oscillation.
-An iff classification is unnecessary for that result. The reviewer corrected
-the README to state this implication and existential separation explicitly.
-The README also now describes the audited modal principles without claiming
-formalization of a full soundness calculus. No proof repair was required.
+A concrete negative control uses the one-vertex system `x ↔ ¬□x`, reference
+clock always true, and three encoded clocks: two equal the reference, while
+the third ticks exactly at positive levels. The encoded trace is exactly
+`false, true, true, ...`. All clocks are infinite and only one is rogue.
+The reference observer sees the initial false value, so the vertex is a
+hole; the delayed observer sees only true values and calls it provable.
+
+The reviewer clarified the module summary: the formal guarantee is exact
+vertex-trace recovery; stabilization and limits are preserved where defined;
+provability/hole comparisons must additionally keep the observing clock
+fixed. The README already states the exact trace guarantee. No definition
+or proof repair was required.
 
 # Verification
 
-Independently run during this review:
+- `lake build`: passed, 9057 jobs reported.
+- `lake env lean scripts/Axioms.lean`: all 78 audited declarations depend
+  only on `propext`, `Classical.choice`, and `Quot.sound` (or fewer).
+- Disposable Lean probes passed using the actual public constructions:
+  disagreement after two common ticks yields five changes on three vertices;
+  the synchronized run respects four; the delay detector's limit/hole
+  vertices have the predicted contrasting values at level eight.
+- Majority probes checked recovery with one frozen or one delayed clock,
+  freezing with two frozen clocks, and proved the different observer
+  verdicts in the all-infinite negative control above. Finite trace samples
+  supplement the inspected universal proofs; they do not establish limits.
+- `nix flake check`: passed all seven checks for the review changes.
 
-- `lake build`: passed, 9056 jobs reported.
-- `lake env lean scripts/Axioms.lean`: all 71 headline declarations audited;
-  no axioms beyond `propext`, `Classical.choice`, and `Quot.sound`.
-- `python3 experiments/heyting_parallax.py`: passed the five-world ruler,
-  hole, and ignition checks and sawtooth traces for `N = 4, 6, 8`.
-- A disposable Python probe constructed the D5 frame using the experiment's
-  frame validator and verified ruler lock, failure of flatness, and height one.
-- `nix flake check`: passed before candidate finalization; rerun for the
-  review documentation before its commit.
-
-The frame definitions, recursive semantics, rank characterization, witnesses,
-interval proof, and universal sawtooth construction were inspected. The
-universal claims rely on Lean proofs, not extrapolation from the Python runs.
-Earlier unchanged Python scans were not rerun.
+The full new module was inspected, including definitions, quantifiers, zero
+common-tick handling, clock swapping, first-tick necessity, and the majority
+inductive invariant. The existing Python experiments were unchanged and were
+not rerun. Disposable probes are not part of the submission.
 
 # Handoff
 
-This round is COMPLETE. D1–D5 are closed. No worker action remains.
+This round is COMPLETE. D1–D6 are closed. No worker action remains.
