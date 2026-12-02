@@ -1,0 +1,273 @@
+r"""
+Two-clock / bimodal GL scan (`MSys` with Box0 and Box1).
+
+Experiment A: Box0 ticks on omega, Box1 ticks on sound extensions omega \ M
+for M subseteq {0, 1, 2}. Demonstrates that desynchronization breaks Time-Warp
+rigidity even on 100% sound extensions:
+  - vacuum ignition out of a dead base (stab 0 -> 4, holes 0 -> 2 on M = [0]);
+  - limit-truth flips, sound hole catalysis (D_holes1 > 0) and rebound (D_holes1 < 0);
+  - negative stab defects (D_stab < 0) and stabilization depth exceeding n + 1;
+  - surviving Interval Law (max changes per vertex <= 2).
+
+Experiment B: disjoint infinite clocks (W0 = evens, W1 = odds, W0 cap W1 = empty).
+Demonstrates shared unprovable holes and stab > n + 1 alongside the Disjoint
+Infinite-Clock Consensus invariant (0/5000 opposite provability verdicts).
+"""
+
+import random
+from collections import Counter
+
+
+def eval_bimodal(n_verts, edges, nu, vis0, vis1, max_levels=25):
+    edge_indices_by_src = [[] for _ in range(n_verts)]
+    for idx, (s, t, a, b, c) in enumerate(edges):
+        edge_indices_by_src[s].append(idx)
+
+    vals = []
+    box_alive = [True] * len(edges)
+    prov0 = [True] * n_verts
+    refut0 = [True] * n_verts
+    prov1 = [True] * n_verts
+    refut1 = [True] * n_verts
+
+    for m in range(max_levels):
+        cur = []
+        for v in range(n_verts):
+            conj = True
+            for idx in edge_indices_by_src[v]:
+                if not (edges[idx][2] ^ box_alive[idx]):
+                    conj = False
+                    break
+            cur.append(nu[v] ^ conj)
+        cur = tuple(cur)
+        vals.append(cur)
+
+        for idx, (s, t, a, b, c) in enumerate(edges):
+            if box_alive[idx]:
+                tick = vis0[m] if c == 0 else vis1[m]
+                if tick and not (cur[t] ^ b):
+                    box_alive[idx] = False
+        if vis0[m]:
+            for v in range(n_verts):
+                if not cur[v]:
+                    prov0[v] = False
+                if cur[v]:
+                    refut0[v] = False
+        if vis1[m]:
+            for v in range(n_verts):
+                if not cur[v]:
+                    prov1[v] = False
+                if cur[v]:
+                    refut1[v] = False
+
+    lim = vals[-1]
+    assert vals[-1] == vals[-2] == vals[-3]
+    stab = next(
+        m for m in range(len(vals)) if all(vals[k] == lim for k in range(m, len(vals)))
+    )
+    changes_per_v = [
+        sum(1 for m in range(1, stab + 1) if vals[m][v] != vals[m - 1][v])
+        for v in range(n_verts)
+    ]
+    holes0 = sum(1 for v in range(n_verts) if lim[v] and not prov0[v])
+    holes1 = sum(1 for v in range(n_verts) if lim[v] and not prov1[v])
+    return {
+        "vals": vals[: stab + 2],
+        "lim": lim,
+        "stab": stab,
+        "max_changes": max(changes_per_v) if changes_per_v else 0,
+        "changes_per_v": changes_per_v,
+        "holes0": holes0,
+        "holes1": holes1,
+        "prov0": tuple(prov0),
+        "refut0": tuple(refut0),
+        "prov1": tuple(prov1),
+        "refut1": tuple(refut1),
+    }
+
+
+def random_bimodal(n_verts, max_edges, rng):
+    n_edges = rng.randint(2, max_edges)
+    edges = []
+    seen = set()
+    for _ in range(n_edges):
+        e = (
+            rng.randrange(n_verts),
+            rng.randrange(n_verts),
+            rng.choice([False, True]),
+            rng.choice([False, True]),
+            rng.choice([0, 1]),
+        )
+        if e not in seen:
+            seen.add(e)
+            edges.append(e)
+    nu = tuple(rng.choice([False, True]) for _ in range(n_verts))
+    return edges, nu
+
+
+def fmt_bimodal(n_verts, edges, nu):
+    lines = []
+    for v in range(n_verts):
+        es = [e for e in edges if e[0] == v]
+        parts = []
+        for _, t, a, b, c in es:
+            lit = f"~x{t}" if b else f"x{t}"
+            box = f"Box{c}({lit})"
+            term = f"~{box}" if a else box
+            parts.append(term)
+        rhs = " & ".join(parts) if parts else "True"
+        if nu[v]:
+            rhs = f"~({rhs})"
+        lines.append(f"  x{v} <-> {rhs}")
+    return "\n".join(lines)
+
+
+def main():
+    rng = random.Random(77)
+    max_levels = 24
+    vis_all = [True] * max_levels
+
+    skip_masks = list(range(8))
+    vis_by_m = {
+        mask: [not bool((mask >> m) & 1) if m < 3 else True for m in range(max_levels)]
+        for mask in skip_masks
+    }
+
+    counts = Counter()
+    best_super_pacman = (0, None)
+    best_pos_d_holes1 = (0, None)
+    best_neg_d_holes1 = (0, None)
+    best_neg_d_stab = (0, None)
+    max_changes = 0
+    max_stab = 0
+
+    n_trials = 15000
+    n_verts = 3
+    for _ in range(n_trials):
+        edges, nu = random_bimodal(n_verts, 7, rng)
+        res = {
+            m: eval_bimodal(n_verts, edges, nu, vis_all, vis_by_m[m], max_levels)
+            for m in skip_masks
+        }
+        base = res[0]
+
+        for m in skip_masks[1:]:
+            r = res[m]
+            pop = m.bit_count()
+            max_changes = max(max_changes, r["max_changes"])
+            max_stab = max(max_stab, r["stab"])
+            if r["lim"] != base["lim"]:
+                counts["sound_flips_limit"] += 1
+            if r["stab"] > base["stab"] + pop:
+                counts["super_pacman"] += 1
+                excess = r["stab"] - (base["stab"] + pop)
+                if excess > best_super_pacman[0]:
+                    best_super_pacman = (excess, (edges, nu, res, m))
+            if r["stab"] < base["stab"]:
+                counts["sound_accelerates_stab"] += 1
+
+        for a in range(1, 8):
+            for b in range(a + 1, 8):
+                if (a & b) == a or (a & b) == b:
+                    continue
+                ra, rb, rm, rj = res[a], res[b], res[a & b], res[a | b]
+                dh1 = ra["holes1"] + rb["holes1"] - rm["holes1"] - rj["holes1"]
+                ds = ra["stab"] + rb["stab"] - rm["stab"] - rj["stab"]
+                if dh1 > 0:
+                    counts["sound_pos_d_holes1"] += 1
+                    if dh1 > best_pos_d_holes1[0]:
+                        best_pos_d_holes1 = (dh1, (edges, nu, res, (a, b)))
+                elif dh1 < 0:
+                    counts["sound_neg_d_holes1"] += 1
+                    if -dh1 > best_neg_d_holes1[0]:
+                        best_neg_d_holes1 = (-dh1, (edges, nu, res, (a, b)))
+                if ds < 0:
+                    counts["sound_neg_d_stab"] += 1
+                    if -ds > best_neg_d_stab[0]:
+                        best_neg_d_stab = (-ds, (edges, nu, res, (a, b)))
+
+    assert max_changes <= 2
+    print(f"=== TWO-CLOCK SOUND-ONLY SCAN ({n_trials} 3-vertex systems) ===")
+    for k, c in sorted(counts.items()):
+        print(f"  {k}: {c}")
+    print(f"  max_changes per vertex (Interval Law <= 2): {max_changes}")
+    print(f"  max stab on 3 vertices (single-clock bound = 4): {max_stab}")
+
+    if best_super_pacman[1]:
+        edges, nu, res, m = best_super_pacman[1]
+        sk = [i for i in range(3) if (m >> i) & 1]
+        print(
+            f"\n--- VACUUM IGNITION / SUPER-PACMAN (+{best_super_pacman[0]}, M={sk}) ---"
+        )
+        print(fmt_bimodal(n_verts, edges, nu))
+        for label, mk in [("M=[]", 0), (f"M={sk}", m)]:
+            r = res[mk]
+            print(
+                f"  {label}: stab={r['stab']} holes0={r['holes0']} holes1={r['holes1']} "
+                f"lim={tuple(int(x) for x in r['lim'])} vals={[tuple(int(x) for x in row) for row in r['vals'][: r['stab'] + 1]]}"
+            )
+
+    for title, pack in [
+        (
+            f"SOUND HOLE CATALYSIS (D_holes1 = +{best_pos_d_holes1[0]})",
+            best_pos_d_holes1[1],
+        ),
+        (
+            f"SOUND HOLE REBOUND (D_holes1 = -{best_neg_d_holes1[0]})",
+            best_neg_d_holes1[1],
+        ),
+        (
+            f"SOUND NEGATIVE STAB DEFECT (D_stab = -{best_neg_d_stab[0]})",
+            best_neg_d_stab[1],
+        ),
+    ]:
+        if pack:
+            edges, nu, res, (a, b) = pack
+            print(f"\n--- {title} ---")
+            print(fmt_bimodal(n_verts, edges, nu))
+            for name, mk in [
+                ("M_A&M_B", a & b),
+                ("M_A", a),
+                ("M_B", b),
+                ("M_A|M_B", a | b),
+            ]:
+                r = res[mk]
+                sk = [i for i in range(3) if (mk >> i) & 1]
+                print(
+                    f"  {name:7s} M={str(sk):9s}: stab={r['stab']} holes0={r['holes0']} holes1={r['holes1']} "
+                    f"lim={tuple(int(x) for x in r['lim'])}"
+                )
+
+    vis_even = [m % 2 == 0 for m in range(max_levels)]
+    vis_odd = [m % 2 == 1 for m in range(max_levels)]
+    comp_max_stab = 0
+    comp_max_changes = 0
+    shared_holes = 0
+    split_truth = 0
+    for _ in range(5000):
+        edges, nu = random_bimodal(n_verts, 7, rng)
+        r = eval_bimodal(n_verts, edges, nu, vis_even, vis_odd, max_levels)
+        comp_max_stab = max(comp_max_stab, r["stab"])
+        comp_max_changes = max(comp_max_changes, r["max_changes"])
+        if any(
+            r["lim"][v] and (not r["prov0"][v]) and (not r["prov1"][v])
+            for v in range(n_verts)
+        ):
+            shared_holes += 1
+        if any(
+            (r["prov0"][v] and r["refut1"][v]) or (r["prov1"][v] and r["refut0"][v])
+            for v in range(n_verts)
+        ):
+            split_truth += 1
+
+    assert split_truth == 0
+    assert comp_max_changes <= 2
+    print("\n=== DISJOINT INFINITE CLOCKS (W0=even, W1=odd, 5000 3-vertex systems) ===")
+    print(f"  max stab: {comp_max_stab}")
+    print(f"  max changes per vertex: {comp_max_changes}")
+    print(f"  systems with shared unprovable holes: {shared_holes}/5000")
+    print(f"  opposite provability verdicts (Consensus Law): {split_truth}/5000")
+
+
+if __name__ == "__main__":
+    main()
