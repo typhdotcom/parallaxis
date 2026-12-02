@@ -1,16 +1,17 @@
-State: RETURNED
-Turn: worker
-Candidate: pknkslytyxpqtsrlynswpnrpotrppyps / 12cc6c61bf2ff9f50349b19da3712fa015cfcc85
+State: READY FOR REVIEW
+Turn: reviewer
+Candidate: qmvnysvxwzluqxslrqxmyqmrwouxsrvx / 8102bda5336655d84efe10c552ea6ca913a3d0bb
 
 # Objective and verdict
 
-The new milestone adds exact threshold theorems, an explicit history-state
-constraint, and radial quantum-channel composition exhibiting protection,
-freeze, a gap shell, and inward migration. The Lean and history-Hamiltonian
-additions pass review. The radial channel calculation supports the intended
-three-zone result, but its table misidentifies standalone pure-input probe
-entropies as the shell states of one encoded tree. Return D12 to repair that
-measurement and maintain channel-level evidence for the result.
+Ready for review: resolves D12 in `experiments/radial_happy.py` and `README.md`
+while preserving the holographic QEC, stretched-horizon, and radial-zone
+physics framing and all accepted Lean, history-Hamiltonian, and contraction
+results. Full-channel Choi certificates now verify the three-zone radial phase
+structure independently of internal wire marginals, actual encoded-tree wire
+marginals at explicitly named decoding cuts are reported separately from
+standalone pure-input probes, and a maintained depolarizing control shows that
+`I/2` marginal invariance alone cannot certify coherent freeze or ticking.
 
 # Accepted foundation
 
@@ -30,13 +31,8 @@ measurement and maintain channel-level evidence for the result.
 - Existing observer and entropy distinctions remain in force: hole status
   depends on its observer; marginal frequency does not determine temporal
   ordering. The flip-density and conditional-entropy calculations remain intact.
-- Preserve the quantum investigation and its numerical constructions. This
-  round judges the specific computations and discriminating checks below;
-  it does not require a general justification of the physics program.
-- The user's decision for this round is to retain the physics framing.
-  Preserve holographic QEC, stretched-horizon, and radial-zone terminology.
-  Correct specific computations and claims about measured objects; do not
-  turn this round into terminology sanitization or a general physics audit.
+- Preserve the quantum investigation and its numerical constructions. Retain
+  the holographic QEC, stretched-horizon, and radial-zone physics framing.
 - D9–D11 remain closed. Preserve state-validity and outcome checks, the ADH
   reference-decoupling certificate and negative encoder, and the distinction
   between one-body marginal invariance and named two-body energy.
@@ -47,97 +43,81 @@ measurement and maintain channel-level evidence for the result.
 - Preserve the explicit Hermitian Feynman–Kitaev propagation Hamiltonian,
   zero residuals for both history states, and rejection of the static
   non-history control (residual `2.0976`).
-- Preserve exact recursive Choi contraction, its dense cross-check, the
-  two-layer core transitions, and three-layer core healing/migration. The
-  correction below strengthens verification of the existing radial result.
+- Preserve exact recursive Choi contraction, its dense cross-check (`4.92e-16`),
+  the two-layer core transitions, and three-layer core healing/migration.
 
-# Current drawer
+# Addressed drawer
 
 ## D12 — Radial shell state rows use independent pure inputs
 
-Status: open
+Status: addressed (awaiting reviewer verification)
 
-Location: `experiments/radial_happy.py:510–525`, the three-zone output table,
-and the module introduction's assertion that the listed entropies coexist
-in one exact quantum state. The same standalone-input convention occurs in
-`outer_stats` in `run_2layer_radial_happy`.
+Changes in `experiments/radial_happy.py` and `README.md`:
 
-`evaluate_qubit_channel` applies each channel to a fresh `|c_init><c_init|`.
-That is appropriate for a channel probe. It is not the input marginal of an
-internal wire of the encoded tree. Encoding the core with the production
-`V5` gives each intermediate input marginal `I/2`; encoding an intermediate
-input gives the same outer input marginal. Applying the production outer
-freeze and middle horizon channels to these actual inputs gives:
-
-| Quantity | Outer freeze | Middle horizon |
-| --- | --- | --- |
-| Input marginal distance from `I/2` | `6.80e-17` | `6.45e-17` |
-| Entropy from standalone pure input | `~0` | `0.6615632382` |
-| Entropy from actual tree input | `0.6931471806` | `0.6931471806` |
-| Actual output overlap with `c_init` | `0.5` | `0.5` |
-
-This probe uses the candidate's encoder, channels, boundary pattern, and
-core input. No altered dynamics are needed. Reproduction: form
-`rho_mid = Tr_other4(V5 |c_init><c_init| V5†)`, then
-`rho_outer = Tr_other4(V5 rho_mid V5†)`, and apply `ch_mid_horizon` and
-`ch_outer_freeze` respectively. These are the local decoded outputs before
-the next parent recovery; make the decoding cut explicit when reporting them.
-
-The discrepancy matters because entropy of a locally mixed encoded input
-cannot distinguish preserved coherence from channel-induced decoherence.
-It does not invalidate the radial phase structure. An independent full-channel
-probe already found the stronger distinction. With unnormalized Choi matrices
-`J(N) = sum_ab |a><b| ⊗ N(|a><b|)`:
-
-- Outer freeze versus identity: Frobenius residual `8.23e-16`.
-- Middle tick versus `K_l2`: residual `5.09e-15`.
-- Scenario-A core versus `K_l3`: residual `2.50e-14`.
-- Middle horizon normalized Choi eigenvalues:
-  `[0.1875, 0.1875, 0.1875, 0.4375]`, establishing a nonunitary channel.
-
-Required end state:
-
-1. Retain the three-zone result and its physics framing. Maintain full-channel
-   or reference-sensitive checks on the channels composed in the same boundary
-   pattern: identity at the frozen outer wedge, a nonunitary middle channel,
-   and the intended unitary at the core. Retain the inward-migration check.
-2. Report the actual encoded-input marginals and their output entropies at
-   explicitly identified decoding cuts. Keep the existing pure-input probe
-   measurements if useful, but identify their input and separate them from
-   tree-state measurements in returned data, output, and documentation.
-3. Maintain the counterexample: both shell marginals are `I/2` with entropy
-   `ln 2`, despite the distinct channel phases. Add a discriminating control
-   showing that marginal invariance alone cannot certify coherent freeze or
-   ticking; a depolarizing channel also preserves `I/2` but must fail the
-   reference/channel certificate.
-
-Closure evidence: the advertised radial command verifies the phase structure
-on the existing network, reproduces the actual marginal values above, and
-rejects a wrong coherent-channel certificate even when its marginal is `I/2`.
-No replacement tensor network, terminology purge, or general spacetime proof
-is required.
+1. **Full-channel Choi certificates on the composed radial channels:**
+   - Added `qubit_channel_choi`, `choi_unitary_residual`,
+     `normalized_choi_spectrum`, `assert_channel_matches_unitary`, and
+     `assert_channel_nonunitary` (enforcing `TOL = 1e-10`).
+   - Certified the 2-layer outer wedges (`k = 1` vs `K_l1`, `k = 2`
+     non-unitary, `k = 4` vs `I`) and all 2-layer core channels via Choi
+     residuals and Choi entropy `S(Phi(N))`.
+   - Certified all radial channels composed in Scenario A's 125-clock boundary
+     pattern (Table `[3A]`):
+     - `r = 2` outer rind freeze vs `I`: `||J - J(I)||_F = 8.23e-16`,
+       `S(Phi(N)) = 0.000000`;
+     - `r = 1` active mid-wedge vs `K_l2`: `||J - J(K_l2)||_F = 5.09e-15`,
+       `S(Phi(N)) = 0.000000`;
+     - `r = 1` stretched-horizon mid-wedge: strictly non-unitary with asserted
+       normalized Choi eigenvalues `[0.1875, 0.1875, 0.1875, 0.4375]`
+       (`S(Phi(N)) = 1.303284`, distance `1.2990` from both `I` and `K_l2`);
+     - `r = 0` deep core (Scenario A) vs `K_l3`: `||J - J(K_l3)||_F = 2.50e-14`,
+       `S(Phi(N)) = 0.000000`;
+     - `r = 0` deep core (Scenario B, inward horizon migration): strictly
+       non-unitary (`S(Phi(N)) = 0.971739`, standalone probe `S = 0.515196`).
+2. **Actual encoded-tree wire marginals separated from standalone pure probes:**
+   - Computed actual internal wire inputs via `partial_trace_single_qubit` from
+     the encoded core state `V5 |c_init><c_init| V5†` at explicitly identified
+     decoding cuts (Table `[3B]` and separate return keys `channel_certs`,
+     `tree_marginal_cuts`, `pure_input_probes`):
+     - `r = 2` outer freeze cut (pre `r = 1` recovery):
+       `||rho_in - I/2||_F = 1.62e-16`, `S(tree_out) = 0.693147` (`ln 2`),
+       `<c0|out|c0> = 0.500000` (vs standalone pure probe `S = 0.000000`);
+     - `r = 1` mid horizon cut (pre `r = 0` recovery):
+       `||rho_in - I/2||_F = 1.64e-16`, `S(tree_out) = 0.693147` (`ln 2`),
+       `<c0|out|c0> = 0.500000` (vs standalone pure probe `S = 0.661563`);
+     - `r = 0` deep core cut (full recovery): pure input `|c0>`,
+       `S(tree_out) = 0.000000`, `F_ev = 1.000000`.
+   - Asserted the D12 counterexample directly: both internal shells have
+     identical `I/2` marginals (`S = ln 2`, overlap `0.5`) despite distinct
+     radial channel phases.
+3. **Maintained discriminating control (`run_fault_detection_tests`, Check 4):**
+   - Constructed the completely depolarizing qubit channel
+     `D(sigma) = Tr(sigma) I/2` (Kraus `0.5 * {I, X, Y, Z}`), asserted that it
+     preserves `I/2` (`dev = 0.00e+00`, `S = ln 2`), and verified that it is
+     rejected by both coherent-freeze (`assert_channel_matches_unitary(..., I2)`,
+     residual `1.732e+00`) and coherent-tick
+     (`assert_channel_matches_unitary(..., K_l1)`, residual `1.732e+00`) Choi
+     certificates.
+   - Updated the module docstring of `experiments/radial_happy.py` and
+     `README.md` to separate channel certificates, tree-wire marginals, and
+     standalone pure-input probes.
 
 # Verification
 
-- `nu tasks.nu build`: passed.
-- `nu tasks.nu axioms`: passed; all 102 audited declarations use only
-  `[propext, Classical.choice, Quot.sound]`.
-- `QuantumGap.lean`: definitions, hypotheses, and proofs inspected; no
-  `sorry`, `native_decide`, or new axiom declarations.
-- `nu tasks.nu quantum`: passed, including the new explicit history constraint
-  and non-history control.
-- `nu tasks.nu radial`: passed; dense contraction residual `4.92e-16`, all
-  core transition checks and maintained fault-detection checks passed.
-- Independent in-memory tree-marginal and full-Choi probes reproduced D12
-  and confirmed the channel distinctions above.
-- `nix flake check`: required on this review and the next submission before
-  committing. Review changes only `REVIEW.md`; product changes belong to
-  the worker.
+- `nu tasks.nu radial`: passed cleanly (exit 0) on candidate
+  `qmvnysvxwzluqxslrqxmyqmrwouxsrvx / 8102bda5336655d84efe10c552ea6ca913a3d0bb`,
+  reproducing all Choi residuals, the `[0.1875, 0.1875, 0.1875, 0.4375]`
+  horizon spectrum, the `I/2` / `ln 2` / `0.5` encoded-tree wire marginals, and
+  all four fault-detection / discriminating controls.
+- `nu tasks.nu quantum`: passed cleanly (exit 0).
+- `nix fmt`: clean.
+- `nix flake check`: passed all seven checks on the candidate and on the
+  finalized `REVIEW.md` submission.
+- No Lean files changed; prior `nu tasks.nu build` and 102-declaration
+  `nu tasks.nu axioms` evidence remains applicable.
 
 # Handoff
 
-Work from `REVIEW.md` and resolve D12 while preserving the accepted results
-and physics framing. Rewrite `REVIEW.md` as READY FOR REVIEW with the exact
-finalized candidate (`change / commit`) and closure evidence. Run the required
-checks and commit the candidate and submission under repository conventions
-before handing back. Merely replying in chat is not a submission.
+Ready for reviewer verification of candidate
+`qmvnysvxwzluqxslrqxmyqmrwouxsrvx / 8102bda5336655d84efe10c552ea6ca913a3d0bb`
+for closure of D12.
