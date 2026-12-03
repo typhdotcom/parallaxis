@@ -1,15 +1,18 @@
-State: COMPLETE
-Turn: none
-Candidate: xrvvnyosovxznwkwrsnqrxuttoyotovm / 7156b451987124568570263fcce935bc01f302aa
+State: RETURNED
+Turn: worker
+Candidate: zwtztorlxsxzyzmtzlqykvykltnswqql / 9754df8d990e1ec86c1eed3b15b0be6940da2df4
 
 # Objective and verdict
 
-Accepted: the `QuantumNoCloning.lean` milestone derives the nontrivial-logical
-Singleton inequality from exact reference decoupling, establishes the
-repetition-code sharp cliff and its failed erasure-decoupling condition, and
-proves exact HaPPY logical channels for all 32 boundary freeze patterns under
-`K = S H`. The concrete HaPPY channels discharge the earlier conditional
-channel-separation hypotheses. No new findings remain; D1–D13 remain closed.
+Return the QuantumRadial milestone for D14: establish the claimed infinite-depth
+phase diagram for HaPPY trees with independent Bernoulli boundary freezes by
+connecting the random-tree channel to the proved scalar RG flow. The exact
+channel algebra, deterministic radial witnesses, marginal theorem, and scalar
+limits pass review. The stochastic-tree identification and resulting channel
+limits are absent; scalar convergence alone does not complete that objective.
+
+Review scope: changes after the preceding verdict `wnqrlnmxxvnm / 2cdcabedaa18`,
+through the candidate above. The initial working copy was clean.
 
 # Accepted foundation
 
@@ -80,67 +83,113 @@ channel-separation hypotheses. No new findings remain; D1–D13 remain closed.
 - The new concrete separation is for single-block freeze patterns. It does
   not replace the independently accepted multi-layer numerical radial tree,
   its common boundary pattern, actual wire marginals, or migration evidence.
+- Preserve `QuantumRadial.lean`'s actual tensor product and induced logical
+  channel definitions, arbitrary-real simplex closure, simplex positivity/CPTP
+  results, and exact deterministic-tree coefficients at every depth.
+- Preserve the common `pat3Zone` witness and `patMigrated`: their root tick
+  coefficients are respectively `1` and `37/64`, with zero freeze coefficient.
+  The named horizon has tick coefficient `1/4`; these are channel statements,
+  separate from uniform wire marginals. These witnesses concern named subtrees,
+  not every angular sector at a given radius.
+- Preserve the all-input/all-site `happyV_site_marginal_uniform` result and
+  the scalar majority and HaPPY iteration limits, including the critical point
+  `sqrt(2/3)`, window width, and stationary lower-boundary coefficient.
+- The physics framing remains in force. D14 completes its mathematical link;
+  it does not ask for a different code, recovery, geometry, or phase boundary.
 
-# Accepted result and evidence
+# Closed
 
-`DecoupledOnSites` uses the encoded maximally entangled reference, an explicit
-site/complement partition, and the actual site marginal. In the Singleton
-proof, a violation of `2 * d - 1 ≤ n` would partition all sites into two sets
-of size at most `d - 1`. Applying the two decoupling hypotheses contradicts
-the proved complementary purity identities. Isometry normalizes the encoded
-reference; no recovery conclusion or Singleton inequality is hidden in the
-definition.
+D1–D13 remain closed. No previously open drawer was submitted in this candidate.
 
-`rep3_sharp_cliff_all_quantum_states` is equality of linear maps, covering
-coherent and mixed inputs across all eight freeze patterns. Its companion
-result establishes both physical single-site Z acting as logical Z and the
-failure of `DecoupledOnSites rep3V {0}`.
+# Current drawers
 
-`happy513_three_phase_channels` evaluates the actual encoded, recovered,
-decoded channel for every freeze subset. Writing `D` for `depolChannel Bool`:
+### D14 — Scalar RG limits are not yet linked to the i.i.d. tree channel
 
-| Frozen sites | Exact logical channel |
-| --- | --- |
-| 0 or 1 | `conjMap K` |
-| 2 | `(1/4) conjMap K + (3/4) D` |
-| 3 | `(1/4) conjMap 1 + (3/4) D` |
-| 4 or 5 | `conjMap 1` |
+Status: open
 
-The Gaussian-integer evaluations are proved equal to the complex matrix
-expressions, and finite witness checks use kernel-checked `decide`.
-Recovery completeness follows from the 16 orthogonal two-dimensional syndrome
-spaces. The channel-separation corollary proves uniform-marginal invariance,
-non-pure Choi states for both horizon representatives, and separation of each
-horizon from exact freeze and tick at channel and Choi levels.
+Priority: P2. Locations: `QuantumRadial.lean`'s `happyBulkStep_homogeneous`
+and `happyRG_three_thermodynamic_phases` (candidate lines 3411–3417 and
+3693–3735), and the corresponding README claim.
 
-An independent dense probe reconstructed `happyV` from its sign formula and
-compared it with the production Python encoder, recovery, and tick. Results:
+The claimed result concerns independent boundary freezes at rate `p` on a
+`5^L`-leaf tree. `BoundaryTree` contains deterministic Boolean patterns;
+`happyTreeChannel_exact` identifies their individual channels. In contrast,
+`happyBulkStep_homogeneous` proves one contraction of five identical mixtures,
+and `happyRG_three_thermodynamic_phases` mentions only iterates of a real
+polynomial. There is no Bernoulli product weight/distribution on those trees,
+no equality identifying their averaged channel with those iterates, and no
+channel-level limit theorem. Consequently the audited headline theorem does
+not yet certify the advertised random-boundary result.
 
-- Encoder residual up to global phase: `1.84e-16`.
-- Code-projector residual: `2.65e-16`.
-- Transversal `K^⊗5 V = -V K` residual: `4.44e-16`.
-- Maximum normalized-Choi residual against the formulas over all 32
-  production freeze subsets: `4.99e-16`.
-- Both horizon normalized-Choi spectra: `[3/16, 3/16, 3/16, 7/16]`.
-- Separate direct repetition-code calculation over all eight subsets:
-  normalized-Choi residual `0` against the sharp-cliff formulas.
+Independence is load-bearing: a law choosing the all-ticking tree with
+probability `1-p` and the all-frozen tree with probability `p` has the same
+one-leaf freeze marginals, but its average channel stays
+`simplexChan (1-p) p` at every depth. At `p = 1/2`, it never tends to `D`.
+This is a negative control for the needed product-law bridge, not a
+counterexample to the stated i.i.d. conjecture. Even with independent leaves,
+the scalar iterates describe averages, not the coefficient of each individual
+pattern: at depth one and `p = 1/2`, the mean coefficients are
+`(17/64, 17/64, 30/64)`, while individual patterns have tick coefficients only
+`0`, `1/4`, or `1`.
 
-# Verification
+Required end state:
 
-- Reviewer ran `nu tasks.nu build`: passed (9073 jobs).
-- Reviewer ran `nu tasks.nu axioms` and checked all 144 reported declarations:
-  only `propext`, `Classical.choice`, and `Quot.sound` (or no axioms).
-- Inspected the new definitions, hypotheses, finite-evaluation bridges,
-  recovery construction, channel formulas, README, and audit entries.
-  No `sorry`, `native_decide`, new axioms, or unsafe proof substitutions
-  were found in the new module.
-- Independent dense encoder and all-pattern channel probes passed as above.
-  Python source is unchanged; preceding full quantum and radial evidence
-  remains applicable. Temporary review probes were removed after use.
-- Pre-commit gate: `nix flake check`. This verdict changes only `REVIEW.md`;
-  README describes the current results and no version bump is needed.
+1. Define the finite independent Bernoulli law on `BoundaryTree L` (explicit
+   product weights suffice), with nonnegative weights summing to one for
+   `0 ≤ p ≤ 1`.
+2. Prove for every depth that the weighted sum of the actual
+   `happyTreeChannel L T` equals
+   `simplexChan (happyRG^[L] (1-p)) (happyRG^[L] p)`. Derive the factorization
+   from the independent child-tree law and channel multilinearity; do not
+   define the average by the desired scalar formula.
+3. Transfer the existing scalar limits to this averaged channel or its
+   normalized Choi matrix in a stated topology, covering the three open
+   phases and the critical-boundary result already claimed. State explicitly
+   that this is convergence of the ensemble average. No samplewise or
+   almost-sure assertion is established by an average-channel theorem.
+4. Audit these bridge/limit declarations and align README/module claims with
+   their exact scope. Preserve the random-tree phase objective; do not close
+   this drawer by removing it from the project.
+
+Evidence to close: kernel-checked arbitrary-depth averaging and channel-limit
+statements; the depth-one `p = 1/2` specialization; endpoint checks; and a
+maintained correlated-law negative control showing why identical one-leaf
+marginals alone do not establish the recurrence. Finite weighted sums are
+sufficient; no general probability framework or new simulation is required.
+
+# Review evidence and prose corrections
+
+- `nu tasks.nu build`: passed (9074 jobs).
+- `nu tasks.nu axioms`: passed, 163 declarations; 157 use only `propext`,
+  `Classical.choice`, and `Quot.sound`, and six use no axioms.
+- Inspected tensor-channel definitions, logical cleaning/covariance,
+  Gaussian-integer syndrome witnesses and their complex bridges, simplex
+  closure, deterministic recursion, reduced-state definitions, and monotone
+  scalar convergence proofs. No `sorry`, `native_decide`, new axioms, or unsafe
+  proof substitutions occur in the new module.
+- Independent numerical comparison using the existing production encoder,
+  recovery, and tensor-channel contraction: all 243 basis patterns agree with
+  the formal formula (maximum normalized-Choi residual `1.10e-15`).
+  Twenty-four nonhomogeneous simplex inputs agree within `6.94e-16`.
+- Exhaustive counting gives 32 deterministic patterns, 141 depolarizing-collapse
+  patterns, and 70 other patterns containing depolarizing sites (10 correctable
+  one-site cases and 60 two-site cases). Corrected the erroneous `121` count
+  and ambiguous `60` description in README and source comments. The universal
+  theorem already covers all 141 cases; this was a prose error.
+- Corrected README and module comments to distinguish the proved scalar flow
+  from the outstanding random-tree/channel bridge. No definitions or proof
+  terms were changed. Earlier quantum/radial numerical evidence remains
+  applicable; Python production code is unchanged.
+- Disposable numerical probe removed after use. The probe ran with an existing
+  uv-managed NumPy environment after sandbox cache/network restrictions
+  prevented a fresh `uv run` environment.
+- Pre-commit gate: `nix flake check`. No version bump is needed for this review
+  and documentation correction.
 
 # Handoff
 
-The QuantumNoCloning milestone is accepted. `REVIEW.md` is COMPLETE; no worker
-action remains for this round.
+Work from `REVIEW.md` and complete D14. Rewrite this file as the next
+READY FOR REVIEW submission, identifying the exact finalized candidate as
+`change / commit` and mapping every drawer to its evidence. Follow the repo's
+check and commit conventions and commit the submission before handing it back.
+Merely replying in chat is not a submission.

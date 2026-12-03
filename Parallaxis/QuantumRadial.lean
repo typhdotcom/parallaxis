@@ -14,10 +14,11 @@ quantum holographic clocks from classical majority clocks:
      linear maps and proves its composition, 5-linearity, cyclic invariance, and `K`-twisting.
    - Proves exact 3-site logical Pauli cleaning (`happy_threeSite_logicals`) and logical
      covariance of `happyRecovery` (`happyRecovery_comm_logical`).
-   - Proves **Universal Depolarizing Collapse** for all 121 patterns with `n_K ≤ 2 ∧ n_I ≤ 2`
+   - Proves **Universal Depolarizing Collapse** for all 141 patterns with `n_K ≤ 2 ∧ n_I ≤ 2`
      by a single conceptual Clifford–Pauli intertwining argument, and **Zero-Interference
-     Syndrome Decoupling** for `(U_a, D_b, I, I, I)` reducing all 60 single/double-depolarizing
-     patterns to the exact 16-entry bijection on `{0, 1}` and `{0, 2}`.
+     Syndrome Decoupling** for `(U_a, D_b, I, I, I)` reducing 60 two-site cases
+     to the exact 16-entry bijection on `{0, 1}` and `{0, 2}`. Ten additional patterns
+     with one depolarizing site and four equal unitary sites follow from single-site correction.
    - Proves that the 3-channel simplex `{a • conjMap K + b • conjMap 1 + c • D}` is
      **exactly closed** under `happyBulkStep` with universal 5-linear polynomial
      `happyPoly a := ∑_{|S| ≥ 4} ∏_{i ∈ S} a_i ∏_{j ∉ S} (1 - a_j) + (1/4) ∑_{|S| = 3} ...`.
@@ -38,12 +39,13 @@ quantum holographic clocks from classical majority clocks:
 
 3. **Exact Infinite-Depth RG Phase Diagram (`happyRG`, `maj5RG`, `maj5RG_sharp_cliff`,
    `happyRG_critical_point`, `happyRG_three_thermodynamic_phases`)**:
-   - Proves that under homogeneous i.i.d. boundary freeze rate `p ∈ [0, 1]`, the HaPPY
-     radial RG flow is `happyRG x = (5/2) x^3 - (3/2) x^5` with exact unstable critical
+   - Proves homogeneous simplex closure and scalar iteration limits for the HaPPY
+     radial RG flow `happyRG x = (5/2) x^3 - (3/2) x^5` with exact unstable critical
      point `x_* = √(2/3)`, opening a **macroscopic third depolarizing stretched-horizon
      phase** `p ∈ (1 - √(2/3), √(2/3))` of width `2√(2/3) - 1 > 3/5`, in exact contrast to
      5-clock classical majority `maj5RG x = x^3 (10 - 15 x + 6 x^2)` which has a zero-width
-     sharp cliff at `p_c = 1/2`.
+     sharp cliff at `p_c = 1/2`. The limit theorem concerns scalar iterates; identifying
+     them with averages over i.i.d. boundary trees requires a finite-product averaging theorem.
 -/
 
 namespace Parallaxis
@@ -928,7 +930,7 @@ private theorem happyBulkStep_baseChan_tp (f : Fin 5 → Fin 3) (X : Matrix Bool
     fin_cases v <;> simp [w, hfi]
   rw [hsum_w, one_mul]
 
-/-- **Universal Depolarizing Collapse (All 121 Patterns with `n_K ≤ 2` and `n_I ≤ 2`).**
+/-- **Universal Depolarizing Collapse (All 141 Patterns with `n_K ≤ 2` and `n_I ≤ 2`).**
 Whenever at most 2 sites apply `conjMap K` and at most 2 sites apply `conjMap 1`,
 Clifford–Pauli intertwining across 3-site logical supports forces `happyBulkStep`
 to collapse identically to `depolChannel Bool`. -/
@@ -2434,7 +2436,7 @@ theorem happyBulkStep_baseChan (f : Fin 5 → Fin 3) :
               rw [hfun]
               exact happyBulkStep_unitary_depol_any a b hab cliffordK _ kWeightGI
                 cliffordK_pauli_decomp' kWeight_each_quarter
-          · -- All remaining 121 patterns: `nK ≤ 2 ∧ nI ≤ 2`!
+          · -- All remaining 141 patterns: `nK ≤ 2 ∧ nI ≤ 2`!
             simp only [hK4, hK3, hI4, hI3, ↓reduceIte]
             exact happyBulkStep_baseChan_depol f (by omega) (by omega)
 
@@ -3408,8 +3410,8 @@ theorem happyPoly_const (x : ℝ) : happyPoly (fun _ => x) = happyRG x := by
   rw [happyPoly_explicit, happyRG]
   ring
 
-/-- Homogeneous i.i.d. boundary freeze rate `p` evolves under `happyBulkStep` by exact
-decoupled iteration `(a, b) ↦ (happyRG a, happyRG b)`. -/
+/-- One homogeneous step on the boundary mixture `simplexChan (1 - p) p`.
+General homogeneous simplex closure follows from `happyBulkStep_cone_closed` and `happyPoly_const`. -/
 theorem happyBulkStep_homogeneous (p : ℝ) :
     happyBulkStep (fun _ => simplexChan (1 - p) p) =
       simplexChan (happyRG (1 - p)) (happyRG p) := by
@@ -3690,8 +3692,8 @@ theorem happyRG_critical_point :
     rw [← sub_pos, hfac]
     exact mul_pos hp1 hp2
 
-/-- **Exact Infinite-Depth Thermodynamic Phase Diagram of the `[[5,1,3]]` Radial HaPPY Tree.**
-Under homogeneous boundary freeze rate `p ∈ [0, 1]`, the iterated depth-`L` simplex coefficients
+/-- **Exact Infinite-Depth Phase Diagram of the Homogeneous HaPPY Scalar RG Flow.**
+For `p ∈ [0, 1]`, the scalar simplex coefficients
 `a_L = happyRG^[L] (1 - p)`, `b_L = happyRG^[L] p`, and `c_L = 1 - a_L - b_L` split into
 **three macroscopic thermodynamic phases** separated by `p₁ = 1 - √(2/3)` and `p₂ = √(2/3)`:
 1. **Coherent bulk time (`0 ≤ p < 1 - √(2/3)`)**: `a_L → 1`, `b_L → 0`, `c_L → 0`.

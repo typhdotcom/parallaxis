@@ -399,10 +399,10 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
     `simplexChan a b := a • conjMap K + b • conjMap 1 + (1 - a - b) • D`
     under `happyBulkStep` with universal 5-linear RG polynomial
     `happyPoly a = ∑_{|S| ≥ 4} ∏_{i ∈ S} a_i ∏_{j ∉ S} (1 - a_j) + (1/4) ∑_{|S| = 3} ...`.
-    All 121 patterns with `n_K ≤ 2 ∧ n_I ≤ 2` collapse to `depolChannel Bool`
-    via 3-site logical Pauli cleaning and Clifford–Pauli intertwining; all 60
-    single/double-depolarizing patterns close via zero-interference syndrome
-    decoupling.
+    All 141 patterns with `n_K ≤ 2 ∧ n_I ≤ 2` collapse to `depolChannel Bool`
+    via 3-site logical Pauli cleaning and Clifford–Pauli intertwining. The
+    remaining 70 patterns containing depolarizing sites split into 10
+    single-site-correctable patterns and 60 two-site syndrome-decoupling cases.
   - `happyTreeChannel_exact`, `isChannel_happyTreeChannel`,
     `happyV_site_marginal_uniform`, `radial125_simultaneous_three_zones`, and
     `radial125_horizon_migration`: lifts single-block contraction to arbitrary
@@ -417,13 +417,17 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
     `patMigrated`.
   - `happyPoly_const`, `happyBulkStep_homogeneous`, `maj5RG_sharp_cliff`,
     `happyRG_critical_point`, and `happyRG_three_thermodynamic_phases`: proves
-    that homogeneous i.i.d. boundary freeze rate `p ∈ [0, 1]` iterates
-    `(a, b) ↦ (happyRG a, happyRG b)` with `happyRG x = (5/2) x³ - (3/2) x⁵`
+    homogeneous simplex closure and convergence of the scalar iterates
+    `a_L = happyRG^[L] (1 - p)` and `b_L = happyRG^[L] p`, for `p ∈ [0, 1]`,
+    with `happyRG x = (5/2) x³ - (3/2) x⁵`
     and unstable critical point `x_* = √(2/3)`, separating quantum holographic
     clocks from 5-clock classical majority (`maj5RG x = x³(10 - 15x + 6x²)`,
     zero-width sharp cliff at `p_c = 1/2` with `maj5RG (1 - p) + maj5RG p = 1`)
-    by an exact infinite-depth **macroscopic depolarizing stretched-horizon
-    phase** on `p ∈ (1 - √(2/3), √(2/3))` of width `2√(2/3) - 1 > 3/5`.
+    by an exact scalar-flow **depolarizing stretched-horizon phase** on
+    `p ∈ (1 - √(2/3), √(2/3))` of width `2√(2/3) - 1 > 3/5`. The formal
+    connection to the average of `happyTreeChannel` over independent Bernoulli
+    boundary freezes, and channel-level limits for that average, remain to be
+    established (D14 in `REVIEW.md`).
 
 ## Experiments
 
