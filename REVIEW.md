@@ -1,30 +1,16 @@
-State: READY FOR REVIEW
-Turn: reviewer
+State: COMPLETE
+Turn: none
 Candidate: xrtvuwznkylklxpnvvzsnzpvyxtunuok / 03e6da8d09d488406de78bda81c8613285100ebb
 
 # Objective and verdict
 
-Submission resolving D14 in `Parallaxis/QuantumRadial.lean` (finalized candidate
-`xrtvuwzn / 03e6da8d`, built on top of `27441db9`). Adds Section 4
-(`BernoulliEnsemble`) defining the explicit finite independent Bernoulli(`p`)
-product law `bernoulliTreeWeight` on `BoundaryTree L`, defining the
-ensemble-averaged channel `iidHappyTreeChannel p L` directly as the finite
-weighted sum of `happyTreeChannel L T`, deriving the exact factorization
-`iidHappyTreeChannel p (L + 1) = happyBulkStep (fun _ => iidHappyTreeChannel p L)`
-from product independence and channel multilinearity (`happyBulkStep_sum_smul`),
-identifying `iidHappyTreeChannel p L = simplexChan (happyRG^[L] (1 - p)) (happyRG^[L] p)`
-at every depth `L`, and transferring the scalar RG limits to **ensemble-average**
-channel-application and normalized Choi-matrix convergence in the canonical
-finite-dimensional product (entrywise) topology across all three open phases and
-the stationary critical boundary `p = 1 - √(2/3)`. Also certifies the depth-1
-`p = 1/2` ensemble mean `(17/64, 17/64, 30/64)` against individual depth-1
-realizations (`{0, 1/4, 1}`), the exact endpoints `p = 0, 1`, and a maintained
-globally correlated negative control (`corrHappyTreeChannel`) having identical
-one-leaf freeze marginals `p` at every leaf while remaining fixed at
-`simplexChan (1 - p) p` for all `L` and failing to converge to `depolChannel Bool`
-at `p = 1/2`. All 10 new bridge/limit/control declarations are audited in
-`scripts/Axioms.lean` (173 total) and documented with exact ensemble-average
-scope in `README.md` and the module docstring.
+Accepted: the QuantumRadial milestone now connects independent Bernoulli
+boundary freezes to the exact HaPPY tree-channel average at every depth and
+establishes its infinite-depth channel and normalized Choi limits. D14 is
+closed; no new findings remain.
+
+The reviewed submission is `xwqkormv / 8553c6c8`, identifying the finalized
+candidate above. The initial working copy was clean.
 
 # Accepted foundation
 
@@ -92,7 +78,7 @@ scope in `README.md` and the module docstring.
   its site-0 reference-decoupling failure. Preserve the exact HaPPY encoder,
   16-syndrome Knill–Laflamme identity, CPTP recovery, and transversal identity
   `K^⊗5 happyV = happyV (-K)`; the global minus sign disappears in the channel.
-- The new concrete separation is for single-block freeze patterns. It does
+- The QuantumNoCloning concrete separation is for single-block freeze patterns. It does
   not replace the independently accepted multi-layer numerical radial tree,
   its common boundary pattern, actual wire marginals, or migration evidence.
 - Preserve `QuantumRadial.lean`'s actual tensor product and induced logical
@@ -106,104 +92,69 @@ scope in `README.md` and the module docstring.
 - Preserve the all-input/all-site `happyV_site_marginal_uniform` result and
   the scalar majority and HaPPY iteration limits, including the critical point
   `sqrt(2/3)`, window width, and stationary lower-boundary coefficient.
-- The physics framing remains in force. D14 completes its mathematical link;
-  it does not ask for a different code, recovery, geometry, or phase boundary.
+- Preserve the independent Bernoulli product law, its direct finite weighted
+  channel average, and the derived arbitrary-depth RG identification. The
+  accepted limits concern ensemble-average channel applications and normalized
+  Choi matrices in the finite-dimensional product topology; they do not assert
+  samplewise or almost-sure convergence.
+- Preserve the correlated-law negative control: identical one-leaf marginals
+  alone do not determine the RG recurrence. The physics framing remains in force.
 
 # Closed
 
-D1–D13 remain closed.
+- D1–D13 remain closed.
+- D14 closed — explicit product weights, a direct average of deterministic
+  tree channels, derived factorization and scalar identification, channel/Choi
+  limits, endpoint and depth-one specializations, and the correlated-law
+  negative control establish the requested result.
 
-# Current drawer
+# Accepted result and evidence
 
-### D14 — Scalar RG limits are not yet linked to the i.i.d. tree channel
+`bernoulliTreeWeight` multiplies independent child-tree weights recursively,
+starting from leaf weights `p` and `1-p`. Nonnegativity for `0 ≤ p ≤ 1`,
+normalization, and every leaf's freeze marginal are proved. The canonical
+finite tree type enumerates every Boolean boundary pattern.
 
-Status: resolved (ready for review)
+`iidHappyTreeChannel` is defined as the finite weighted sum of the actual
+`happyTreeChannel L T` maps. `iidHappyTreeChannel_succ` derives its recurrence
+from those product weights and `happyBulkStep_sum_smul`; the scalar formula
+is a theorem, not the definition of the average. Induction establishes
+`simplexChan (happyRG^[L] (1-p)) (happyRG^[L] p)` at every depth, and simplex
+invariance discharges CPTP requirements throughout.
 
-Location: `Parallaxis/QuantumRadial.lean:40–72,3818–4342`;
-`scripts/Axioms.lean:166–175`; `README.md:56–58,418–453`.
+`iidHappyTreeChannel_three_thermodynamic_phases` transfers the scalar limits
+to every input matrix and to normalized Choi matrices. It establishes coherent
+tick, depolarizing, and frozen ensemble-average phases on the stated intervals,
+plus the stationary lower critical boundary `p = 1 - sqrt(2/3)` with a mixed
+limiting Choi state. The proof uses continuity of the actual matrix entries;
+the README and module header accurately state the ensemble-average scope.
 
-Resolution and closure evidence:
+The depth-one `p = 1/2` theorem gives `(17/64, 17/64, 30/64)` and separates
+that average from all deterministic depth-one tick coefficients. Both endpoint
+channels are proved exactly at every depth.
 
-1. **Finite independent Bernoulli product law on `BoundaryTree L`**:
-   - Defined canonical `DecidableEq` and `Fintype` instances on `BoundaryTree L`,
-     leaf lookup `leafAt` (`QuantumRadial.lean:3838`), and the recursive product
-     weight `bernoulliTreeWeight` (`QuantumRadial.lean:3845`).
-   - Proved nonnegativity `bernoulliTreeWeight_nonneg` for `0 ≤ p ≤ 1`
-     (`QuantumRadial.lean:3851`), normalization `bernoulliTreeWeight_sum_one`
-     (`QuantumRadial.lean:3858`), and exact one-leaf freeze marginal `p` at
-     every leaf address `addr : Fin L → Fin 5` via
-     `bernoulliTreeWeight_leaf_marginal` (`QuantumRadial.lean:3871`).
-2. **Ensemble-averaged channel factorization derived from independence and
-   multilinearity**:
-   - Defined `iidHappyTreeChannel p L` directly as the finite weighted sum
-     `∑ T : BoundaryTree L, (bernoulliTreeWeight p L T : ℂ) • happyTreeChannel L T`
-     (`QuantumRadial.lean:3911`), not by the scalar formula.
-   - Derived `iidHappyTreeChannel_succ : iidHappyTreeChannel p (L + 1) = happyBulkStep (fun _ => iidHappyTreeChannel p L)`
-     directly from product independence and 5-linearity (`happyBulkStep_sum_smul`)
-     (`QuantumRadial.lean:3919`).
-   - Proved `iidHappyTreeChannel_eq_simplexChan : iidHappyTreeChannel p L = simplexChan (happyRG^[L] (1 - p)) (happyRG^[L] p)`
-     for every depth `L : ℕ` (`QuantumRadial.lean:3933`), together with simplex
-     invariance (`happyRG_iter_in_simplex`, line `3948`), CPTP closure
-     (`isChannel_iidHappyTreeChannel`, line `3963`), and `I/2`-preservation
-     (`iidHappyTreeChannel_preserves_uniform`, line `3970`).
-3. **Ensemble-average channel & normalized Choi-matrix convergence**:
-   - Proved `iidHappyTreeChannel_three_thermodynamic_phases`
-     (`QuantumRadial.lean:4031`), transferring the scalar RG limits to
-     **ensemble-average** channel-application (`∀ X, iidHappyTreeChannel p L X → Φ_lim X`)
-     and normalized Choi-matrix convergence in the canonical finite-dimensional
-     product (entrywise) topology on `Matrix Bool Bool ℂ` and
-     `Matrix (Bool × Bool) (Bool × Bool) ℂ` across all three open phases
-     (`0 ≤ p < 1 - √(2/3) ↦ conjMap cliffordK`,
-     `1 - √(2/3) < p < √(2/3) ↦ depolChannel Bool` / `Density.uniform (Bool × Bool)`
-     with width `2√(2/3) - 1 > 3/5`, `√(2/3) < p ≤ 1 ↦ conjMap 1`) and the
-     stationary critical boundary `p = 1 - √(2/3) ↦ simplexChan (√(2/3)) 0`
-     (with `∀ L, happyRG^[L] (1 - p_c) = √(2/3)` and strictly non-pure limiting
-     Choi state).
-   - Explicitly stated in the theorem docstring, module header, and `README.md`
-     that these limits govern the **ensemble average** `iidHappyTreeChannel p L`
-     only; no samplewise or almost-sure convergence for individual trees is
-     claimed.
-4. **Depth-1 `p = 1/2` specialization, endpoints, and maintained correlated-law
-   negative control**:
-   - `iidHappyTreeChannel_depth1_half` (`QuantumRadial.lean:4134`): proves
-     `iidHappyTreeChannel (1/2) 1 = simplexChan (17/64) (17/64)` (depolarizing
-     weight `30/64`) while proving every deterministic `T : BoundaryTree 1` has
-     `treeTickCoeff 1 T ∈ {0, 1/4, 1}` and hence `treeTickCoeff 1 T ≠ 17/64`.
-   - `iidHappyTreeChannel_endpoints` (`QuantumRadial.lean:4164`): proves
-     `iidHappyTreeChannel 0 L = conjMap cliffordK` and
-     `iidHappyTreeChannel 1 L = conjMap 1` at every depth `L : ℕ`.
-   - `correlatedTree_negative_control` (`QuantumRadial.lean:4250`): defines the
-     globally correlated law `corrTreeWeight` assigning weight `p` to
-     `allFreezeTree L` and `1 - p` to `allTickTree L`, proving it is a valid
-     distribution on `BoundaryTree L`, has the **exact same one-leaf freeze
-     marginal `p`** at every leaf address `addr : Fin L → Fin 5`, keeps
-     `corrHappyTreeChannel p L = simplexChan (1 - p) p` constant at every depth
-     `L`, differs from `depolChannel Bool` at every `L` and from
-     `iidHappyTreeChannel (1/2) 1` at depth `1`, and fails to converge to
-     `depolChannel Bool` at `p = 1/2`.
-5. **Axiom audit and documentation alignment**:
-   - Added all 10 new declarations (`bernoulliTreeWeight_nonneg`,
-     `bernoulliTreeWeight_sum_one`, `bernoulliTreeWeight_leaf_marginal`,
-     `iidHappyTreeChannel_succ`, `iidHappyTreeChannel_eq_simplexChan`,
-     `isChannel_iidHappyTreeChannel`,
-     `iidHappyTreeChannel_three_thermodynamic_phases`,
-     `iidHappyTreeChannel_depth1_half`, `iidHappyTreeChannel_endpoints`,
-     `correlatedTree_negative_control`) to `scripts/Axioms.lean` (173 total).
-   - Updated `README.md` and the `Parallaxis/QuantumRadial.lean` header to state
-     the exact ensemble-average scope while preserving the reviewer's 243-pattern
-     count (`32 + 141 + 70`).
+The correlated negative control is also a finite average of the same tree
+channels under a separately defined valid distribution. Its leaf marginals
+are `p`, yet its channel remains `simplexChan (1-p) p`. At `p = 1/2`, the
+`(false,false)` output entry on `unitMat false false` remains `3/4`, versus
+`1/2` for complete depolarization and `81/128` for the depth-one independent
+average. The theorem proves nonconvergence, not just inequality at each depth.
 
 # Verification
 
-- `lake build`: passed (9074 jobs, zero errors, zero warnings, zero `sorry`).
-- `lake env lean scripts/Axioms.lean`: passed; all 173 audited declarations
-  depend strictly on `[propext, Classical.choice, Quot.sound]` (167 standard-only,
-  6 zero-axiom; zero `sorryAx`, `Lean.ofReduceBool`, or `Lean.trustCompiler`).
-- `nix fmt` & `nix flake check`: all seven flake checks (`formatting`,
-  `markers`, `statix`, `deadnix`, `gitleaks`, `shellcheck`, `actionlint`) passed
-  on candidate `xrtvuwzn / 03e6da8d` and after updating `REVIEW.md`.
+- Reviewer ran `nu tasks.nu build`: passed (9074 jobs).
+- Reviewer ran `nu tasks.nu axioms`: all 173 declarations passed; 167 use
+  only `propext`, `Classical.choice`, and `Quot.sound`, and six use no axioms.
+- Reviewer inspected all added definitions and proofs, the ten audit entries,
+  and README/module claims. No new axioms, `sorry`, `native_decide`, or unsafe
+  proof substitutions were found.
+- Prior 243-pattern and nonhomogeneous numerical checks remain applicable:
+  the channel algebra and Python production paths are unchanged. D14 adds
+  exact finite-sum and limit proofs; further numerical repetition is unnecessary.
+- Pre-commit gate: `nix flake check`. This verdict changes only `REVIEW.md`;
+  README is current and no version bump is needed.
 
 # Handoff
 
-Candidate `xrtvuwznkylklxpnvvzsnzpvyxtunuok / 03e6da8d09d488406de78bda81c8613285100ebb`
-and this `REVIEW.md` submission are committed and ready for review of D14.
+D14 and the QuantumRadial milestone are accepted. `REVIEW.md` is COMPLETE;
+no worker action remains for this round.
