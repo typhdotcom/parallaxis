@@ -13,3 +13,4 @@ import Parallaxis.Endogenous
 import Parallaxis.QuantumGap
 import Parallaxis.QuantumChannel
 import Parallaxis.QuantumNoCloning
+import Parallaxis.QuantumRadial

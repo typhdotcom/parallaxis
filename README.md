@@ -53,8 +53,8 @@ clocks (theory extensions and intuitionistic vantage points):
 
 ## Lean (`Parallaxis`)
 
-All fifteen modules build cleanly with zero `sorry` and zero `native_decide`;
-all 144 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
+All sixteen modules build cleanly with zero `sorry` and zero `native_decide`;
+all 163 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
 via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
 
 - `Parallaxis/Basic.lean`: `Clock := ℕ → Bool`, multi-clock systems `MSys V E C`
@@ -387,6 +387,43 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
     unconditionally discharging every assumption of
     `QuantumChannel.three_zone_channel_separation` without assuming a mixed
     horizon channel.
+- `Parallaxis/QuantumRadial.lean`: **Exact Multi-Layer Radial HaPPY Tree,
+  3-Channel Cone Closure, 125-Clock Simultaneous Stratification, and
+  Infinite-Depth RG Phase Diagram**:
+  - `tensorChannel5_conjMap`, `tensorChannel5_comp`, `happyBulkStep_comp_K`,
+    `happyBulkStep_rot5`, `happy_threeSite_logicals`,
+    `happyRecovery_comm_logical`, `happyBulkStep_baseChan_depol`,
+    `happyBulkStep_baseChan`, and `happyBulkStep_cone_closed`: constructs the
+    exact 5-qubit tensor product `tensorChannel5` of arbitrary single-qubit
+    linear maps and proves exact 243-pattern closure of the 3-channel simplex
+    `simplexChan a b := a • conjMap K + b • conjMap 1 + (1 - a - b) • D`
+    under `happyBulkStep` with universal 5-linear RG polynomial
+    `happyPoly a = ∑_{|S| ≥ 4} ∏_{i ∈ S} a_i ∏_{j ∉ S} (1 - a_j) + (1/4) ∑_{|S| = 3} ...`.
+    All 121 patterns with `n_K ≤ 2 ∧ n_I ≤ 2` collapse to `depolChannel Bool`
+    via 3-site logical Pauli cleaning and Clifford–Pauli intertwining; all 60
+    single/double-depolarizing patterns close via zero-interference syndrome
+    decoupling.
+  - `happyTreeChannel_exact`, `isChannel_happyTreeChannel`,
+    `happyV_site_marginal_uniform`, `radial125_simultaneous_three_zones`, and
+    `radial125_horizon_migration`: lifts single-block contraction to arbitrary
+    depth `L : ℕ` (`5^L` boundary clocks), proves every single-site reduced
+    wire marginal of `happyV * ρ * happyVᴴ` is identically `I / 2` for every
+    logical `ρ : Density Bool` and every site `j : Fin 5`, and certifies on a
+    single common 125-clock depth-3 boundary tree (`pat3Zone`) the simultaneous
+    coexistence of exact freeze at the outer rind (`r = 2`), strictly mixed
+    non-pure stretched horizon `(1/4) • conjMap K + (3/4) • D` at `r = 1`, and
+    exact coherent tick `conjMap K` at the deep core (`r = 0`), plus inward
+    horizon migration to `(37/64) • conjMap K + (27/64) • D` at `r = 0` on
+    `patMigrated`.
+  - `happyPoly_const`, `happyBulkStep_homogeneous`, `maj5RG_sharp_cliff`,
+    `happyRG_critical_point`, and `happyRG_three_thermodynamic_phases`: proves
+    that homogeneous i.i.d. boundary freeze rate `p ∈ [0, 1]` iterates
+    `(a, b) ↦ (happyRG a, happyRG b)` with `happyRG x = (5/2) x³ - (3/2) x⁵`
+    and unstable critical point `x_* = √(2/3)`, separating quantum holographic
+    clocks from 5-clock classical majority (`maj5RG x = x³(10 - 15x + 6x²)`,
+    zero-width sharp cliff at `p_c = 1/2` with `maj5RG (1 - p) + maj5RG p = 1`)
+    by an exact infinite-depth **macroscopic depolarizing stretched-horizon
+    phase** on `p ∈ (1 - √(2/3), √(2/3))` of width `2√(2/3) - 1 > 3/5`.
 
 ## Experiments
 
