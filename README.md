@@ -54,7 +54,7 @@ clocks (theory extensions and intuitionistic vantage points):
 ## Lean (`Parallaxis`)
 
 All sixteen modules build cleanly with zero `sorry` and zero `native_decide`;
-all 163 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
+all 173 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
 via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
 
 - `Parallaxis/Basic.lean`: `Clock := ℕ → Bool`, multi-clock systems `MSys V E C`
@@ -424,10 +424,29 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
     clocks from 5-clock classical majority (`maj5RG x = x³(10 - 15x + 6x²)`,
     zero-width sharp cliff at `p_c = 1/2` with `maj5RG (1 - p) + maj5RG p = 1`)
     by an exact scalar-flow **depolarizing stretched-horizon phase** on
-    `p ∈ (1 - √(2/3), √(2/3))` of width `2√(2/3) - 1 > 3/5`. The formal
-    connection to the average of `happyTreeChannel` over independent Bernoulli
-    boundary freezes, and channel-level limits for that average, remain to be
-    established (D14 in `REVIEW.md`).
+    `p ∈ (1 - √(2/3), √(2/3))` of width `2√(2/3) - 1 > 3/5`.
+  - `bernoulliTreeWeight_nonneg`, `bernoulliTreeWeight_sum_one`,
+    `bernoulliTreeWeight_leaf_marginal`, `iidHappyTreeChannel_succ`,
+    `iidHappyTreeChannel_eq_simplexChan`, `isChannel_iidHappyTreeChannel`,
+    `iidHappyTreeChannel_three_thermodynamic_phases`,
+    `iidHappyTreeChannel_depth1_half`, `iidHappyTreeChannel_endpoints`, and
+    `correlatedTree_negative_control`: defines the finite independent
+    Bernoulli(`p`) product law on `BoundaryTree L`, defines the ensemble-averaged
+    tree channel `iidHappyTreeChannel p L` directly as the finite weighted sum
+    of `happyTreeChannel L T`, derives `iidHappyTreeChannel p (L + 1) = happyBulkStep (fun _ => iidHappyTreeChannel p L)` from product independence
+    and channel multilinearity (`happyBulkStep_sum_smul`), identifies
+    `iidHappyTreeChannel p L = simplexChan (happyRG^[L] (1 - p)) (happyRG^[L] p)`
+    at every depth `L`, and proves **ensemble-average** channel-application and
+    normalized Choi-matrix convergence in the canonical finite-dimensional
+    product (entrywise) topology across all three open phases and the stationary
+    critical boundary `p = 1 - √(2/3)` (establishing ensemble-average
+    convergence only; no samplewise or almost-sure convergence for individual
+    trees is claimed). Certifies the depth-1 `p = 1/2` ensemble mean
+    `(17/64, 17/64, 30/64)` contrasted against individual depth-1 realizations
+    (`treeTickCoeff 1 T ∈ {0, 1/4, 1}`), the exact endpoints `p = 0, 1`, and a
+    globally correlated negative control (`corrHappyTreeChannel`) sharing the
+    exact same one-leaf freeze marginals `p` at every leaf while remaining stuck
+    at `simplexChan (1 - p) p` at every depth `L`.
 
 ## Experiments
 

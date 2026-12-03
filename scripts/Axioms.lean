@@ -163,3 +163,13 @@ import Parallaxis
 #print axioms Parallaxis.Quantum.maj5RG_sharp_cliff
 #print axioms Parallaxis.Quantum.happyRG_critical_point
 #print axioms Parallaxis.Quantum.happyRG_three_thermodynamic_phases
+#print axioms Parallaxis.Quantum.bernoulliTreeWeight_nonneg
+#print axioms Parallaxis.Quantum.bernoulliTreeWeight_sum_one
+#print axioms Parallaxis.Quantum.bernoulliTreeWeight_leaf_marginal
+#print axioms Parallaxis.Quantum.iidHappyTreeChannel_succ
+#print axioms Parallaxis.Quantum.iidHappyTreeChannel_eq_simplexChan
+#print axioms Parallaxis.Quantum.isChannel_iidHappyTreeChannel
+#print axioms Parallaxis.Quantum.iidHappyTreeChannel_three_thermodynamic_phases
+#print axioms Parallaxis.Quantum.iidHappyTreeChannel_depth1_half
+#print axioms Parallaxis.Quantum.iidHappyTreeChannel_endpoints
+#print axioms Parallaxis.Quantum.correlatedTree_negative_control

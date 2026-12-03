@@ -37,15 +37,39 @@ quantum holographic clocks from classical majority clocks:
      and every site `j : Fin 5`, the single-site reduced state of `happyV * ρ * happyVᴴ`
      is identically `Density.uniform Bool` (`I/2`).
 
-3. **Exact Infinite-Depth RG Phase Diagram (`happyRG`, `maj5RG`, `maj5RG_sharp_cliff`,
+3. **Exact Infinite-Depth Scalar RG Flow (`happyRG`, `maj5RG`, `maj5RG_sharp_cliff`,
    `happyRG_critical_point`, `happyRG_three_thermodynamic_phases`)**:
    - Proves homogeneous simplex closure and scalar iteration limits for the HaPPY
      radial RG flow `happyRG x = (5/2) x^3 - (3/2) x^5` with exact unstable critical
      point `x_* = √(2/3)`, opening a **macroscopic third depolarizing stretched-horizon
      phase** `p ∈ (1 - √(2/3), √(2/3))` of width `2√(2/3) - 1 > 3/5`, in exact contrast to
      5-clock classical majority `maj5RG x = x^3 (10 - 15 x + 6 x^2)` which has a zero-width
-     sharp cliff at `p_c = 1/2`. The limit theorem concerns scalar iterates; identifying
-     them with averages over i.i.d. boundary trees requires a finite-product averaging theorem.
+     sharp cliff at `p_c = 1/2`.
+
+4. **Independent Bernoulli Boundary-Tree Bridge, Ensemble-Average Channel Limits, and
+   Correlated-Law Negative Control (`bernoulliTreeWeight`, `iidHappyTreeChannel`,
+   `iidHappyTreeChannel_succ`, `iidHappyTreeChannel_eq_simplexChan`,
+   `iidHappyTreeChannel_three_thermodynamic_phases`, `iidHappyTreeChannel_depth1_half`,
+   `iidHappyTreeChannel_endpoints`, `correlatedTree_negative_control`)**:
+   - Defines the explicit finite independent Bernoulli(`p`) product law on `BoundaryTree L`
+     (nonnegative weights summing to `1` for `0 ≤ p ≤ 1`, with one-leaf freeze marginal `p`
+     at every leaf address `addr : Fin L → Fin 5`).
+   - Defines the ensemble-averaged channel `iidHappyTreeChannel p L` directly as the finite
+     weighted sum of `happyTreeChannel L T`, derives `iidHappyTreeChannel p (L + 1) =
+     happyBulkStep (fun _ => iidHappyTreeChannel p L)` from product independence and channel
+     multilinearity (`happyBulkStep_sum_smul`), and proves
+     `iidHappyTreeChannel p L = simplexChan (happyRG^[L] (1 - p)) (happyRG^[L] p)` for all `L`.
+   - Transfers the scalar RG limits to **ensemble-average** channel-application and normalized
+     Choi-matrix convergence in the canonical finite-dimensional product (entrywise) topology
+     on `Matrix Bool Bool ℂ` and `Matrix (Bool × Bool) (Bool × Bool) ℂ` across all three open
+     phases and the stationary critical boundary `p = 1 - √(2/3)`. These limits concern the
+     ensemble average only; no samplewise or almost-sure assertion is claimed.
+   - Certifies the depth-1 `p = 1/2` specialization `(17/64, 17/64, 30/64)` contrasted with
+     individual deterministic depth-1 trees (`treeTickCoeff 1 T ∈ {0, 1/4, 1}`), the exact
+     endpoints `p = 0, 1`, and a maintained globally correlated negative control
+     `corrHappyTreeChannel` having identical one-leaf freeze marginals `p` yet remaining fixed
+     at `simplexChan (1 - p) p` for all `L` (and failing to converge to `depolChannel Bool`
+     at `p = 1/2`).
 -/
 
 namespace Parallaxis
@@ -3790,6 +3814,535 @@ theorem happyRG_three_thermodynamic_phases :
     exact ⟨ha_stat, hb, hc⟩
 
 end RGPhaseDiagram
+
+/-! ### Section 4: Independent Bernoulli Boundary-Tree Bridge, Ensemble-Average Limits, and Correlated Control -/
+
+section BernoulliEnsemble
+
+/-- Canonical `DecidableEq` instance on depth-`L` radial boundary trees. -/
+instance instDecidableEqBoundaryTree : ∀ L : ℕ, DecidableEq (BoundaryTree L)
+  | 0 => inferInstanceAs (DecidableEq Bool)
+  | L + 1 =>
+    letI := instDecidableEqBoundaryTree L
+    inferInstanceAs (DecidableEq (Fin 5 → BoundaryTree L))
+
+/-- Canonical `Fintype` instance on depth-`L` radial boundary trees (`2^(5^L)` patterns). -/
+instance instFintypeBoundaryTree : ∀ L : ℕ, Fintype (BoundaryTree L)
+  | 0 => inferInstanceAs (Fintype Bool)
+  | L + 1 =>
+    letI := instFintypeBoundaryTree L
+    inferInstanceAs (Fintype (Fin 5 → BoundaryTree L))
+
+/-- Value (`true` = frozen, `false` = active tick) of the leaf at address `addr : Fin L → Fin 5`
+in a depth-`L` boundary tree `T`. -/
+def leafAt : (L : ℕ) → BoundaryTree L → (Fin L → Fin 5) → Bool
+  | 0, b, _ => b
+  | L + 1, T, addr => leafAt L (T (addr 0)) (fun k => addr k.succ)
+
+/-- Explicit finite independent Bernoulli(`p`) product weight on a depth-`L` radial boundary tree:
+each of the `5^L` leaves is independently frozen (`true`) with weight `p` and ticking (`false`)
+with weight `1 - p`. -/
+def bernoulliTreeWeight (p : ℝ) : (L : ℕ) → BoundaryTree L → ℝ
+  | 0, true => p
+  | 0, false => 1 - p
+  | L + 1, T => ∏ i : Fin 5, bernoulliTreeWeight p L (T i)
+
+/-- Every independent Bernoulli(`p`) tree weight is nonnegative for `0 ≤ p ≤ 1`. -/
+theorem bernoulliTreeWeight_nonneg (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    ∀ (L : ℕ) (T : BoundaryTree L), 0 ≤ bernoulliTreeWeight p L T
+  | 0, true => hp0
+  | 0, false => sub_nonneg.mpr hp1
+  | L + 1, T => Finset.prod_nonneg fun i _ => bernoulliTreeWeight_nonneg p hp0 hp1 L (T i)
+
+/-- The independent Bernoulli(`p`) product weights on `BoundaryTree L` sum to `1` at every depth. -/
+theorem bernoulliTreeWeight_sum_one (p : ℝ) :
+    ∀ L : ℕ, ∑ T : BoundaryTree L, bernoulliTreeWeight p L T = 1
+  | 0 => by
+    change ∑ b : Bool, (if b then p else 1 - p) = 1
+    rw [Fintype.sum_bool]
+    simp
+  | L + 1 => by
+    change ∑ T : Fin 5 → BoundaryTree L, ∏ i : Fin 5, bernoulliTreeWeight p L (T i) = 1
+    rw [← Fintype.prod_sum]
+    refine Finset.prod_eq_one fun _ _ => bernoulliTreeWeight_sum_one p L
+
+/-- Every leaf address `addr : Fin L → Fin 5` has exact one-leaf freeze marginal `p` under
+`bernoulliTreeWeight p L`. -/
+theorem bernoulliTreeWeight_leaf_marginal (p : ℝ) :
+    ∀ (L : ℕ) (addr : Fin L → Fin 5),
+      ∑ T : BoundaryTree L, (if leafAt L T addr then bernoulliTreeWeight p L T else 0) = p
+  | 0, addr => by
+    change ∑ b : Bool, (if b then bernoulliTreeWeight p 0 b else 0) = p
+    simp [bernoulliTreeWeight]
+  | L + 1, addr => by
+    let i₀ : Fin 5 := addr 0
+    let rest : Fin L → Fin 5 := fun k => addr k.succ
+    change ∑ T : Fin 5 → BoundaryTree L,
+        (if leafAt L (T i₀) rest then ∏ i : Fin 5, bernoulliTreeWeight p L (T i) else 0) = p
+    let g : Fin 5 → BoundaryTree L → ℝ := fun i t =>
+      if i = i₀ then (if leafAt L t rest then bernoulliTreeWeight p L t else 0)
+      else bernoulliTreeWeight p L t
+    have hterm : ∀ T : Fin 5 → BoundaryTree L,
+        (if leafAt L (T i₀) rest then ∏ i : Fin 5, bernoulliTreeWeight p L (T i) else 0) =
+          ∏ i : Fin 5, g i (T i) := by
+      intro T
+      cases hleaf : leafAt L (T i₀) rest
+      · simp only [Bool.false_eq_true, ↓reduceIte]
+        symm
+        exact Finset.prod_eq_zero (Finset.mem_univ i₀) (by simp [g, hleaf])
+      · simp only [↓reduceIte]
+        refine Finset.prod_congr rfl fun i _ => ?_
+        by_cases hi : i = i₀
+        · subst hi; simp [g, hleaf]
+        · simp [g, hi]
+    refine (Finset.sum_congr rfl fun T _ => hterm T).trans ?_
+    rw [← Fintype.prod_sum g]
+    rw [Finset.prod_eq_single i₀]
+    · simp only [g, ↓reduceIte]
+      exact bernoulliTreeWeight_leaf_marginal p L rest
+    · intro i _ hi
+      simp only [g, hi, ↓reduceIte]
+      exact bernoulliTreeWeight_sum_one p L
+    · intro h; exact absurd (Finset.mem_univ i₀) h
+
+/-- Ensemble-averaged bulk channel of a depth-`L` radial HaPPY tree under independent
+Bernoulli(`p`) boundary freezes, defined directly as the finite weighted sum of the
+deterministic channels `happyTreeChannel L T` over all `T : BoundaryTree L`. -/
+noncomputable def iidHappyTreeChannel (p : ℝ) (L : ℕ) :
+    Matrix Bool Bool ℂ →ₗ[ℂ] Matrix Bool Bool ℂ :=
+  ∑ T : BoundaryTree L, ((bernoulliTreeWeight p L T : ℝ) : ℂ) • happyTreeChannel L T
+
+/-- **Exact Independent-Tree Factorization.**
+From product independence of `bernoulliTreeWeight` and 5-linearity of `happyBulkStep`
+(`happyBulkStep_sum_smul`), the depth-`(L + 1)` ensemble-averaged tree channel equals one
+`happyBulkStep` applied to five identical copies of the depth-`L` ensemble-averaged channel. -/
+theorem iidHappyTreeChannel_succ (p : ℝ) (L : ℕ) :
+    iidHappyTreeChannel p (L + 1) = happyBulkStep (fun _ => iidHappyTreeChannel p L) := by
+  unfold iidHappyTreeChannel
+  rw [happyBulkStep_sum_smul (fun _ T => (bernoulliTreeWeight p L T : ℂ))
+    (fun _ T => happyTreeChannel L T)]
+  change ∑ T : Fin 5 → BoundaryTree L,
+      ((∏ i : Fin 5, bernoulliTreeWeight p L (T i) : ℝ) : ℂ) •
+        happyBulkStep (fun i => happyTreeChannel L (T i)) = _
+  refine Finset.sum_congr rfl fun T _ => ?_
+  rw [Complex.ofReal_prod]
+
+/-- **Exact Identification of the i.i.d. Random-Tree Ensemble Channel with Scalar RG Iterates.**
+At every depth `L : ℕ` and for every `p : ℝ`, the ensemble-averaged channel over independent
+Bernoulli(`p`) boundary trees equals `simplexChan (happyRG^[L] (1 - p)) (happyRG^[L] p)`. -/
+theorem iidHappyTreeChannel_eq_simplexChan (p : ℝ) :
+    ∀ L : ℕ, iidHappyTreeChannel p L = simplexChan (happyRG^[L] (1 - p)) (happyRG^[L] p)
+  | 0 => by
+    change ∑ b : Bool, ((bernoulliTreeWeight p 0 b : ℝ) : ℂ) • happyTreeChannel 0 b =
+      simplexChan (1 - p) p
+    ext X u v
+    simp [bernoulliTreeWeight, happyTreeChannel, simplexChan]
+    ring
+  | L + 1 => by
+    rw [iidHappyTreeChannel_succ, iidHappyTreeChannel_eq_simplexChan p L,
+      happyBulkStep_cone_closed, happyPoly_const, happyPoly_const]
+    simp only [Function.iterate_succ_apply']
+
+/-- The scalar RG iterates `(happyRG^[L] (1 - p), happyRG^[L] p)` remain in the 2-simplex
+for all `0 ≤ p ≤ 1` and every depth `L : ℕ`. -/
+theorem happyRG_iter_in_simplex (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    ∀ L : ℕ, 0 ≤ happyRG^[L] (1 - p) ∧ 0 ≤ happyRG^[L] p ∧
+      happyRG^[L] (1 - p) + happyRG^[L] p ≤ 1
+  | 0 => by
+    simp only [Function.iterate_zero, id_eq]
+    exact ⟨by linarith, hp0, by linarith⟩
+  | L + 1 => by
+    have ih := happyRG_iter_in_simplex p hp0 hp1 L
+    simp only [Function.iterate_succ_apply', ← happyPoly_const]
+    refine ⟨happyPoly_nonneg _ (fun _ => ih.1) (fun _ => by linarith [ih.2.1, ih.2.2]),
+      happyPoly_nonneg _ (fun _ => ih.2.1) (fun _ => by linarith [ih.1, ih.2.2]),
+      happyPoly_add_le_one _ _ (fun _ => ih.1) (fun _ => ih.2.1) (fun _ => ih.2.2)⟩
+
+/-- For `0 ≤ p ≤ 1` and every depth `L : ℕ`, the ensemble-averaged random-tree channel
+`iidHappyTreeChannel p L` is a lawful `Anamnesis.IsChannel`. -/
+theorem isChannel_iidHappyTreeChannel (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (L : ℕ) :
+    IsChannel (iidHappyTreeChannel p L) := by
+  rw [iidHappyTreeChannel_eq_simplexChan p L]
+  have h := happyRG_iter_in_simplex p hp0 hp1 L
+  exact isChannel_simplexChan _ _ h.1 h.2.1 h.2.2
+
+/-- Every ensemble-averaged random-tree channel preserves `I / 2`. -/
+theorem iidHappyTreeChannel_preserves_uniform (p : ℝ) (L : ℕ) :
+    iidHappyTreeChannel p L (Density.uniform Bool).val = (Density.uniform Bool).val := by
+  rw [iidHappyTreeChannel_eq_simplexChan p L]
+  exact simplexChan_preserves_uniform _ _
+
+/-! #### Ensemble-Average Channel & Normalized Choi-Matrix Convergence -/
+
+private theorem tendsto_simplexChan_apply {a b : ℕ → ℝ} {a₀ b₀ : ℝ}
+    (ha : Filter.Tendsto a Filter.atTop (nhds a₀))
+    (hb : Filter.Tendsto b Filter.atTop (nhds b₀))
+    (X : Matrix Bool Bool ℂ) :
+    Filter.Tendsto (fun L => simplexChan (a L) (b L) X) Filter.atTop
+      (nhds (simplexChan a₀ b₀ X)) := by
+  refine tendsto_pi_nhds.mpr fun u => tendsto_pi_nhds.mpr fun v => ?_
+  have haC : Filter.Tendsto (fun L => (a L : ℂ)) Filter.atTop (nhds (a₀ : ℂ)) :=
+    Complex.continuous_ofReal.continuousAt.tendsto.comp ha
+  have hbC : Filter.Tendsto (fun L => (b L : ℂ)) Filter.atTop (nhds (b₀ : ℂ)) :=
+    Complex.continuous_ofReal.continuousAt.tendsto.comp hb
+  have hcC : Filter.Tendsto (fun L => ((1 - a L - b L : ℝ) : ℂ)) Filter.atTop
+      (nhds ((1 - a₀ - b₀ : ℝ) : ℂ)) :=
+    Complex.continuous_ofReal.continuousAt.tendsto.comp
+      (((tendsto_const_nhds (x := (1 : ℝ))).sub ha).sub hb)
+  simp only [simplexChan, LinearMap.add_apply, LinearMap.smul_apply, Matrix.add_apply,
+    Matrix.smul_apply, smul_eq_mul]
+  exact ((haC.mul tendsto_const_nhds).add (hbC.mul tendsto_const_nhds)).add
+    (hcC.mul tendsto_const_nhds)
+
+private theorem tendsto_choiState_iid {p a₀ b₀ : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    {Φ_lim : Matrix Bool Bool ℂ →ₗ[ℂ] Matrix Bool Bool ℂ} (hΦ_lim : IsChannel Φ_lim)
+    (hlim_eq : Φ_lim = simplexChan a₀ b₀)
+    (ha : Filter.Tendsto (fun L => happyRG^[L] (1 - p)) Filter.atTop (nhds a₀))
+    (hb : Filter.Tendsto (fun L => happyRG^[L] p) Filter.atTop (nhds b₀)) :
+    Filter.Tendsto
+      (fun L => (choiState (iidHappyTreeChannel p L)
+        (isChannel_iidHappyTreeChannel p hp0 hp1 L)).val)
+      Filter.atTop (nhds (choiState Φ_lim hΦ_lim).val) := by
+  refine tendsto_pi_nhds.mpr fun ⟨x, y⟩ => tendsto_pi_nhds.mpr fun ⟨x', y'⟩ => ?_
+  simp only [choiState_apply, iidHappyTreeChannel_eq_simplexChan, hlim_eq]
+  have hpt := tendsto_pi_nhds.mp (tendsto_pi_nhds.mp
+    (tendsto_simplexChan_apply ha hb (unitMat x x')) y) y'
+  exact tendsto_const_nhds.mul hpt
+
+/-- **Infinite-Depth Ensemble-Average Channel & Choi Phase Diagram for i.i.d. Random HaPPY Trees.**
+For independent Bernoulli(`p`) boundary freezes on depth-`L` trees (`5^L` leaves), the
+**ensemble-averaged** bulk channel `iidHappyTreeChannel p L` and its normalized Choi matrix
+converge in the canonical finite-dimensional product (entrywise) topology on
+`Matrix Bool Bool ℂ` and `Matrix (Bool × Bool) (Bool × Bool) ℂ` across four exact regimes:
+1. **Phase I — Coherent bulk time (`0 ≤ p < 1 - √(2/3)`)**: ensemble average converges to
+   `conjMap cliffordK` (and its Choi matrix to `choiState (conjMap cliffordK)`).
+2. **Phase II — Macroscopic depolarizing stretched-horizon phase (`1 - √(2/3) < p < √(2/3)`,
+   width `2√(2/3) - 1 > 3/5`)**: ensemble average converges to `depolChannel Bool` (and its
+   Choi matrix to `Density.uniform (Bool × Bool)`).
+3. **Phase III — Frozen bulk (`√(2/3) < p ≤ 1`)**: ensemble average converges to `conjMap 1`
+   (and its Choi matrix to `choiState (conjMap 1)`).
+4. **Stationary critical boundary (`p = 1 - √(2/3)`)**: ensemble average converges to the
+   strictly mixed non-pure channel `simplexChan (√(2/3)) 0` (with stationary tick coefficient
+   `√(2/3)` at every depth `L`).
+
+Scope: this theorem establishes convergence of the **ensemble average** `iidHappyTreeChannel p L`
+over independent boundary trees. No samplewise or almost-sure convergence statement for individual
+random realizations `happyTreeChannel L T` is claimed or proved here. -/
+theorem iidHappyTreeChannel_three_thermodynamic_phases :
+    -- Macroscopic width of the intermediate depolarizing phase
+    (3 / 5 : ℝ) < happyCritical - (1 - happyCritical) ∧
+    -- Phase I: Coherent bulk time (ensemble average → conjMap cliffordK)
+    (∀ (p : ℝ) (hp0 : 0 ≤ p) (hpc : p < 1 - happyCritical),
+      have hp1 : p ≤ 1 := by linarith [happyRG_critical_point.1.1]
+      (∀ X : Matrix Bool Bool ℂ,
+        Filter.Tendsto (fun L => iidHappyTreeChannel p L X) Filter.atTop
+          (nhds (conjMap cliffordK X))) ∧
+      Filter.Tendsto
+        (fun L => (choiState (iidHappyTreeChannel p L)
+          (isChannel_iidHappyTreeChannel p hp0 hp1 L)).val)
+        Filter.atTop
+        (nhds (choiState (conjMap cliffordK)
+          (isChannel_conjMap_of_isometry cliffordK cliffordK_unitary)).val)) ∧
+    -- Phase II: Macroscopic depolarizing phase (ensemble average → depolChannel Bool)
+    (∀ (p : ℝ) (hp1' : 1 - happyCritical < p) (hp2' : p < happyCritical),
+      have hp0 : 0 ≤ p := by linarith [happyRG_critical_point.1.2.1]
+      have hp1 : p ≤ 1 := by linarith [happyRG_critical_point.1.2.1]
+      (∀ X : Matrix Bool Bool ℂ,
+        Filter.Tendsto (fun L => iidHappyTreeChannel p L X) Filter.atTop
+          (nhds (depolChannel Bool X))) ∧
+      Filter.Tendsto
+        (fun L => (choiState (iidHappyTreeChannel p L)
+          (isChannel_iidHappyTreeChannel p hp0 hp1 L)).val)
+        Filter.atTop
+        (nhds (Density.uniform (Bool × Bool)).val)) ∧
+    -- Phase III: Frozen bulk (ensemble average → conjMap 1)
+    (∀ (p : ℝ) (hcp : happyCritical < p) (hp1 : p ≤ 1),
+      have hp0 : 0 ≤ p := by linarith [happyRG_critical_point.1.1]
+      (∀ X : Matrix Bool Bool ℂ,
+        Filter.Tendsto (fun L => iidHappyTreeChannel p L X) Filter.atTop
+          (nhds (conjMap (1 : Matrix Bool Bool ℂ) X))) ∧
+      Filter.Tendsto
+        (fun L => (choiState (iidHappyTreeChannel p L)
+          (isChannel_iidHappyTreeChannel p hp0 hp1 L)).val)
+        Filter.atTop
+        (nhds (choiState (conjMap (1 : Matrix Bool Bool ℂ))
+          (isChannel_conjMap_of_isometry 1 (by simp))).val)) ∧
+    -- Stationary critical boundary (ensemble average → non-pure simplexChan √(2/3) 0)
+    (let p_c := 1 - happyCritical
+     have hp0 : 0 ≤ p_c := by linarith [happyRG_critical_point.1.2.1]
+     have hp1 : p_c ≤ 1 := by linarith [happyRG_critical_point.1.1]
+     have hch_lim : IsChannel (simplexChan happyCritical 0) :=
+       isChannel_simplexChan happyCritical 0 (le_of_lt happyRG_critical_point.1.1) le_rfl
+         (by linarith [happyRG_critical_point.1.2.1])
+     (∀ L : ℕ, happyRG^[L] (1 - p_c) = happyCritical) ∧
+     (∀ X : Matrix Bool Bool ℂ,
+       Filter.Tendsto (fun L => iidHappyTreeChannel p_c L X) Filter.atTop
+         (nhds (simplexChan happyCritical 0 X))) ∧
+     Filter.Tendsto
+       (fun L => (choiState (iidHappyTreeChannel p_c L)
+         (isChannel_iidHappyTreeChannel p_c hp0 hp1 L)).val)
+       Filter.atTop (nhds (choiState (simplexChan happyCritical 0) hch_lim).val) ∧
+     ¬ IsPure (choiState (simplexChan happyCritical 0) hch_lim)) := by
+  have hph := happyRG_three_thermodynamic_phases
+  have hsimpK : conjMap cliffordK = simplexChan 1 0 := by simp [simplexChan]
+  have hsimpD : depolChannel Bool = simplexChan 0 0 := by simp [simplexChan]
+  have hsimpI : conjMap (1 : Matrix Bool Bool ℂ) = simplexChan 0 1 := by simp [simplexChan]
+  refine ⟨hph.1, ?_, ?_, ?_, ?_⟩
+  · intro p hp0 hpc
+    have hp1 : p ≤ 1 := by linarith [happyRG_critical_point.1.1]
+    have ⟨ha, hb, _⟩ := hph.2.1 p hp0 hpc
+    refine ⟨fun X => ?_, tendsto_choiState_iid hp0 hp1 _ hsimpK ha hb⟩
+    simp_rw [iidHappyTreeChannel_eq_simplexChan, hsimpK]
+    exact tendsto_simplexChan_apply ha hb X
+  · intro p hp1' hp2'
+    have hp0 : 0 ≤ p := by linarith [happyRG_critical_point.1.2.1]
+    have hp1 : p ≤ 1 := by linarith [happyRG_critical_point.1.2.1]
+    have ⟨ha, hb, _⟩ := hph.2.2.1 p hp1' hp2'
+    refine ⟨fun X => ?_, ?_⟩
+    · simp_rw [iidHappyTreeChannel_eq_simplexChan, hsimpD]
+      exact tendsto_simplexChan_apply ha hb X
+    · rw [← choiState_depolChannel Bool]
+      exact tendsto_choiState_iid hp0 hp1 (isChannel_depolChannel Bool) hsimpD ha hb
+  · intro p hcp hp1
+    have hp0 : 0 ≤ p := by linarith [happyRG_critical_point.1.1]
+    have ⟨ha, hb, _⟩ := hph.2.2.2.1 p hcp hp1
+    refine ⟨fun X => ?_, tendsto_choiState_iid hp0 hp1 _ hsimpI ha hb⟩
+    simp_rw [iidHappyTreeChannel_eq_simplexChan, hsimpI]
+    exact tendsto_simplexChan_apply ha hb X
+  · dsimp only
+    have hp0 : 0 ≤ 1 - happyCritical := by linarith [happyRG_critical_point.1.2.1]
+    have hp1 : 1 - happyCritical ≤ 1 := by linarith [happyRG_critical_point.1.1]
+    have ⟨ha_stat, hb, _⟩ := hph.2.2.2.2
+    have ha : Filter.Tendsto (fun L => happyRG^[L] (1 - (1 - happyCritical)))
+        Filter.atTop (nhds happyCritical) := by
+      simp_rw [ha_stat]
+      exact tendsto_const_nhds
+    refine ⟨ha_stat, fun X => ?_, tendsto_choiState_iid hp0 hp1 _ rfl ha hb, ?_⟩
+    · simp_rw [iidHappyTreeChannel_eq_simplexChan]
+      exact tendsto_simplexChan_apply ha hb X
+    · exact simplexChan_zero_right_choi_not_pure happyCritical
+        (le_of_lt happyRG_critical_point.1.1) happyRG_critical_point.1.2.1
+
+/-! #### Depth-1 `p = 1/2` Specialization, Endpoints, and Correlated-Law Negative Control -/
+
+/-- **Depth-1 `p = 1/2` Specialization & Individual-Realization Contrast.**
+Under independent Bernoulli(`1/2`) boundary freezes at depth `1`:
+1. The ensemble-averaged channel is exact `simplexChan (17/64) (17/64)` (with depolarizing
+   weight `30/64`).
+2. Every individual deterministic depth-1 tree `T : BoundaryTree 1` has `treeTickCoeff 1 T`
+   in `{0, 1/4, 1}`, hence never equal to the ensemble mean `17/64`. -/
+theorem iidHappyTreeChannel_depth1_half :
+    iidHappyTreeChannel (1 / 2) 1 = simplexChan (17 / 64) (17 / 64) ∧
+    (1 - (17 / 64 : ℝ) - 17 / 64 = 30 / 64) ∧
+    (∀ T : BoundaryTree 1,
+      (treeTickCoeff 1 T = 0 ∨ treeTickCoeff 1 T = 1 / 4 ∨ treeTickCoeff 1 T = 1) ∧
+      treeTickCoeff 1 T ≠ 17 / 64) := by
+  have h1 : iidHappyTreeChannel (1 / 2) 1 = simplexChan (17 / 64) (17 / 64) := by
+    rw [iidHappyTreeChannel_eq_simplexChan]
+    have hval : happyRG (1 / 2) = 17 / 64 := by unfold happyRG; norm_num
+    have hsub : (1 - (1 / 2 : ℝ)) = 1 / 2 := by norm_num
+    simp only [Function.iterate_one, hsub, hval]
+  refine ⟨h1, by norm_num, fun T => ?_⟩
+  have hcases : treeTickCoeff 1 T = 0 ∨ treeTickCoeff 1 T = 1 / 4 ∨ treeTickCoeff 1 T = 1 := by
+    change happyPoly (fun i => treeTickCoeff 0 (T i)) = 0 ∨
+      happyPoly (fun i => treeTickCoeff 0 (T i)) = 1 / 4 ∨
+      happyPoly (fun i => treeTickCoeff 0 (T i)) = 1
+    rw [happyPoly_explicit]
+    generalize h0 : T 0 = b0
+    generalize h1' : T 1 = b1
+    generalize h2 : T 2 = b2
+    generalize h3 : T 3 = b3
+    generalize h4 : T 4 = b4
+    cases b0 <;> cases b1 <;> cases b2 <;> cases b3 <;> cases b4 <;>
+      simp [treeTickCoeff]
+  refine ⟨hcases, ?_⟩
+  rcases hcases with h | h | h <;> (rw [h]; norm_num)
+
+/-- **Exact Endpoint Checks (`p = 0` and `p = 1`) at Every Depth.**
+At `p = 0` (all active) the ensemble-averaged channel is identically `conjMap cliffordK`;
+at `p = 1` (all frozen) it is identically `conjMap 1`. -/
+theorem iidHappyTreeChannel_endpoints (L : ℕ) :
+    iidHappyTreeChannel 0 L = conjMap cliffordK ∧
+    iidHappyTreeChannel 1 L = conjMap (1 : Matrix Bool Bool ℂ) := by
+  have h0 : ∀ n : ℕ, happyRG^[n] 0 = 0 := fun n => by
+    induction n with
+    | zero => rfl
+    | succ n ih => rw [Function.iterate_succ_apply', ih, happyRG_critical_point.2.1.1]
+  have h1 : ∀ n : ℕ, happyRG^[n] 1 = 1 := fun n => by
+    induction n with
+    | zero => rfl
+    | succ n ih => rw [Function.iterate_succ_apply', ih, happyRG_critical_point.2.1.2.2]
+  constructor
+  · rw [iidHappyTreeChannel_eq_simplexChan, sub_zero, h1 L, h0 L]
+    simp [simplexChan]
+  · rw [iidHappyTreeChannel_eq_simplexChan, sub_self, h0 L, h1 L]
+    simp [simplexChan]
+
+/-- Deterministic depth-`L` tree with all `5^L` leaves actively ticking (`false`). -/
+def allTickTree : (L : ℕ) → BoundaryTree L
+  | 0 => false
+  | L + 1 => fun _ => allTickTree L
+
+/-- Deterministic depth-`L` tree with all `5^L` leaves frozen (`true`). -/
+def allFreezeTree : (L : ℕ) → BoundaryTree L
+  | 0 => true
+  | L + 1 => fun _ => allFreezeTree L
+
+private theorem allTickTree_ne_allFreezeTree : ∀ L : ℕ, allTickTree L ≠ allFreezeTree L
+  | 0 => by decide
+  | L + 1 => fun h => allTickTree_ne_allFreezeTree L (congrFun h 0)
+
+private theorem leafAt_allTickTree : ∀ (L : ℕ) (addr : Fin L → Fin 5),
+    leafAt L (allTickTree L) addr = false
+  | 0, _ => rfl
+  | L + 1, addr => leafAt_allTickTree L (fun k => addr k.succ)
+
+private theorem leafAt_allFreezeTree : ∀ (L : ℕ) (addr : Fin L → Fin 5),
+    leafAt L (allFreezeTree L) addr = true
+  | 0, _ => rfl
+  | L + 1, addr => leafAt_allFreezeTree L (fun k => addr k.succ)
+
+private theorem happyTreeChannel_allTickTree : ∀ L : ℕ,
+    happyTreeChannel L (allTickTree L) = conjMap cliffordK
+  | 0 => rfl
+  | L + 1 => by
+    change happyBulkStep (fun _ => happyTreeChannel L (allTickTree L)) = conjMap cliffordK
+    rw [happyTreeChannel_allTickTree L]
+    have hsimp : (fun _ : Fin 5 => conjMap cliffordK) = fun _ => simplexChan 1 0 := by
+      funext _; simp [simplexChan]
+    rw [hsimp, happyBulkStep_cone_closed, happyPoly_const, happyPoly_const,
+      happyRG_critical_point.2.1.2.2, happyRG_critical_point.2.1.1]
+    simp [simplexChan]
+
+private theorem happyTreeChannel_allFreezeTree : ∀ L : ℕ,
+    happyTreeChannel L (allFreezeTree L) = conjMap (1 : Matrix Bool Bool ℂ)
+  | 0 => rfl
+  | L + 1 => by
+    change happyBulkStep (fun _ => happyTreeChannel L (allFreezeTree L)) =
+      conjMap (1 : Matrix Bool Bool ℂ)
+    rw [happyTreeChannel_allFreezeTree L]
+    have hsimp : (fun _ : Fin 5 => conjMap (1 : Matrix Bool Bool ℂ)) = fun _ => simplexChan 0 1 := by
+      funext _; simp [simplexChan]
+    rw [hsimp, happyBulkStep_cone_closed, happyPoly_const, happyPoly_const,
+      happyRG_critical_point.2.1.1, happyRG_critical_point.2.1.2.2]
+    simp [simplexChan]
+
+/-- Globally correlated distribution on `BoundaryTree L`: chooses `allFreezeTree L` with weight
+`p`, `allTickTree L` with weight `1 - p`, and `0` on all other patterns. -/
+def corrTreeWeight (p : ℝ) (L : ℕ) (T : BoundaryTree L) : ℝ :=
+  if T = allFreezeTree L then p else if T = allTickTree L then 1 - p else 0
+
+/-- Ensemble-averaged channel under the globally correlated law `corrTreeWeight p L`. -/
+noncomputable def corrHappyTreeChannel (p : ℝ) (L : ℕ) :
+    Matrix Bool Bool ℂ →ₗ[ℂ] Matrix Bool Bool ℂ :=
+  ∑ T : BoundaryTree L, ((corrTreeWeight p L T : ℝ) : ℂ) • happyTreeChannel L T
+
+/-- **Correlated-Law Negative Control (Independence Is Load-Bearing).**
+For any `0 ≤ p ≤ 1`, the globally correlated law `corrTreeWeight p L` on `BoundaryTree L`:
+1. Is a valid probability distribution (nonnegative weights summing to `1` at every depth `L`).
+2. Has the **exact same one-leaf freeze marginal `p`** at every leaf address `addr : Fin L → Fin 5`
+   as the independent Bernoulli law `bernoulliTreeWeight p L`.
+3. Keeps its ensemble-averaged channel permanently stuck at `simplexChan (1 - p) p` at every
+   depth `L` (no RG contraction).
+4. At `p = 1/2`, differs from `depolChannel Bool` at every depth `L`, differs from
+   `iidHappyTreeChannel (1/2) 1` at depth `1`, and fails to converge to `depolChannel Bool`
+   as `L → ∞`. -/
+theorem correlatedTree_negative_control (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    -- 1. Valid finite probability distribution at every depth
+    (∀ (L : ℕ) (T : BoundaryTree L), 0 ≤ corrTreeWeight p L T) ∧
+    (∀ L : ℕ, ∑ T : BoundaryTree L, corrTreeWeight p L T = 1) ∧
+    -- 2. Identical one-leaf freeze marginal p at every leaf address
+    (∀ (L : ℕ) (addr : Fin L → Fin 5),
+      ∑ T : BoundaryTree L, (if leafAt L T addr then corrTreeWeight p L T else 0) = p) ∧
+    -- 3. Constant averaged channel simplexChan (1 - p) p at every depth L
+    (∀ L : ℕ, corrHappyTreeChannel p L = simplexChan (1 - p) p) ∧
+    -- 4. Failure of the RG contraction and depolarizing limit at p = 1/2
+    ((∀ L : ℕ, corrHappyTreeChannel (1 / 2) L ≠ depolChannel Bool) ∧
+     corrHappyTreeChannel (1 / 2) 1 ≠ iidHappyTreeChannel (1 / 2) 1 ∧
+     ¬ Filter.Tendsto (fun L => corrHappyTreeChannel (1 / 2) L (unitMat false false))
+       Filter.atTop (nhds (depolChannel Bool (unitMat false false)))) := by
+  have hnonneg : ∀ (L : ℕ) (T : BoundaryTree L), 0 ≤ corrTreeWeight p L T := fun L T => by
+    unfold corrTreeWeight
+    split_ifs
+    · exact hp0
+    · linarith
+    · exact le_rfl
+  have hsum_two : ∀ {α : Type} [AddCommMonoid α] (L : ℕ) (g : BoundaryTree L → α),
+      (∀ T, T ≠ allFreezeTree L → T ≠ allTickTree L → g T = 0) →
+      ∑ T : BoundaryTree L, g T = g (allFreezeTree L) + g (allTickTree L) := by
+    intro α _ L g hzero
+    have hne : allFreezeTree L ≠ allTickTree L := (allTickTree_ne_allFreezeTree L).symm
+    let S : Finset (BoundaryTree L) := {allFreezeTree L, allTickTree L}
+    rw [← Finset.sum_subset (Finset.subset_univ S)]
+    · rw [Finset.sum_pair hne]
+    · intro T _ hnot
+      simp only [S, Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
+      exact hzero T hnot.1 hnot.2
+  have hsum1 : ∀ L : ℕ, ∑ T : BoundaryTree L, corrTreeWeight p L T = 1 := fun L => by
+    rw [hsum_two L (corrTreeWeight p L) (fun T h1 h2 => by simp [corrTreeWeight, h1, h2])]
+    simp [corrTreeWeight, allTickTree_ne_allFreezeTree L]
+  have hmarg : ∀ (L : ℕ) (addr : Fin L → Fin 5),
+      ∑ T : BoundaryTree L, (if leafAt L T addr then corrTreeWeight p L T else 0) = p := by
+    intro L addr
+    rw [hsum_two L (fun T => if leafAt L T addr then corrTreeWeight p L T else 0)
+      (fun T h1 h2 => by simp [corrTreeWeight, h1, h2])]
+    simp [leafAt_allFreezeTree, leafAt_allTickTree, corrTreeWeight]
+  have hconst : ∀ (q : ℝ) (L : ℕ), corrHappyTreeChannel q L = simplexChan (1 - q) q := by
+    intro q L
+    unfold corrHappyTreeChannel
+    rw [hsum_two L (fun T => ((corrTreeWeight q L T : ℝ) : ℂ) • happyTreeChannel L T)
+      (fun T h1 h2 => by simp [corrTreeWeight, h1, h2])]
+    simp only [corrTreeWeight, ↓reduceIte, allTickTree_ne_allFreezeTree L,
+      happyTreeChannel_allFreezeTree, happyTreeChannel_allTickTree]
+    ext X u v
+    simp [simplexChan]
+    ring
+  have hff_K : conjMap cliffordK (unitMat false false) false false = (1 / 2 : ℂ) := by
+    simp [conjMap_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, cliffordK,
+      cliffordKGI, unitMat, giToC]
+    have hsq : ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ * ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ = (2 : ℂ)⁻¹ := by
+      have h2 : ((Real.sqrt 2 : ℝ) : ℂ) * ((Real.sqrt 2 : ℝ) : ℂ) = 2 := by
+        exact_mod_cast Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+      rw [← mul_inv, h2]
+    rw [hsq]
+  have hff_I : conjMap (1 : Matrix Bool Bool ℂ) (unitMat false false) false false = 1 := by
+    simp [conjMap_apply, unitMat]
+  have hff_dep : depolChannel Bool (unitMat false false) false false = (1 / 2 : ℂ) := by
+    simp [depolChannel, traceSupplement_apply, Density.uniform_val, unitMat, Matrix.trace,
+      Matrix.diag]
+  have hff_corr : ∀ L : ℕ,
+      corrHappyTreeChannel (1 / 2) L (unitMat false false) false false = (3 / 4 : ℂ) := by
+    intro L
+    rw [hconst (1 / 2) L]
+    simp only [simplexChan, LinearMap.add_apply, LinearMap.smul_apply, Matrix.add_apply,
+      Matrix.smul_apply, smul_eq_mul, hff_K, hff_I, hff_dep]
+    norm_num
+  have hff_iid1 : iidHappyTreeChannel (1 / 2) 1 (unitMat false false) false false =
+      (81 / 128 : ℂ) := by
+    rw [iidHappyTreeChannel_depth1_half.1]
+    simp only [simplexChan, LinearMap.add_apply, LinearMap.smul_apply, Matrix.add_apply,
+      Matrix.smul_apply, smul_eq_mul, hff_K, hff_I, hff_dep]
+    norm_num
+  have hne_dep : ∀ L : ℕ, corrHappyTreeChannel (1 / 2) L ≠ depolChannel Bool := by
+    intro L heq
+    have hpt := congrFun (congrFun (congrArg (fun Ψ => Ψ (unitMat false false)) heq) false) false
+    rw [hff_corr L, hff_dep] at hpt
+    norm_num at hpt
+  have hne_iid : corrHappyTreeChannel (1 / 2) 1 ≠ iidHappyTreeChannel (1 / 2) 1 := by
+    intro heq
+    have hpt := congrFun (congrFun (congrArg (fun Ψ => Ψ (unitMat false false)) heq) false) false
+    rw [hff_corr 1, hff_iid1] at hpt
+    norm_num at hpt
+  have hnot_lim : ¬ Filter.Tendsto (fun L => corrHappyTreeChannel (1 / 2) L (unitMat false false))
+      Filter.atTop (nhds (depolChannel Bool (unitMat false false))) := by
+    intro hlim
+    have hpt := tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hlim false) false
+    simp_rw [hff_corr, hff_dep] at hpt
+    have heq : (3 / 4 : ℂ) = (1 / 2 : ℂ) := tendsto_nhds_unique tendsto_const_nhds hpt
+    norm_num at heq
+  exact ⟨hnonneg, hsum1, hmarg, hconst p, hne_dep, hne_iid, hnot_lim⟩
+
+end BernoulliEnsemble
 
 end Quantum
 end Parallaxis
