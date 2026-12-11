@@ -36,13 +36,6 @@ theorem val_eq (S : MSys V E C) (W : C → Clock) (n : ℕ) (v : V) :
       (S.a e ^^ decide (S.boxAt W e n)) = true)) := by
   unfold val evalAt
   congr 1
-  apply decide_eq_decide.mpr
-  refine forall₂_congr fun e _ => ?_
-  have hb : S.boxesAt W n e = decide (S.boxAt W e n) := by
-    cases h : S.boxesAt W n e
-    · symm; rw [decide_eq_false_iff_not, ← S.boxesAt_eq_true_iff W e n, h]; simp
-    · symm; rw [decide_eq_true_iff, ← S.boxesAt_eq_true_iff W e n]; exact h
-  rw [hb]
 
 theorem val_eq_of_iff (S : MSys V E C) (W : C → Clock) {n : ℕ} {v : V} {P : Prop} [Decidable P]
     (h : (∀ e, S.src e = v → (S.a e ^^ decide (S.boxAt W e n)) = true) ↔ P) :

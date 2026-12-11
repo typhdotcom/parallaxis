@@ -1427,12 +1427,20 @@ private theorem happy_kl_rot5 (k : Fin 5) (α β : Fin 16) :
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply]
   refine Fintype.sum_equiv (rot5 k).symm _ _ fun y => ?_
   rw [hVrot y b]
-  congr 1
-  refine Fintype.sum_equiv (rot5 k).symm _ _ fun x => ?_
-  rw [hVrot x a]
-  congr 1
-  refine Fintype.sum_equiv (rot5 k).symm _ _ fun z => ?_
-  rw [hErot α x z, hErot β z y]
+  have h1 :
+      (∑ x, star (happyV x a) *
+        ∑ z, happyError (rot5ErrPerm k α) x z * happyError (rot5ErrPerm k β) z y) =
+      (∑ x, star (happyV x a) *
+        ∑ z, happyError α x z * happyError β z ((rot5 k).symm y)) := by
+    refine Fintype.sum_equiv (rot5 k).symm _ _ fun x => ?_
+    rw [hVrot x a]
+    have h2 :
+        (∑ z, happyError (rot5ErrPerm k α) x z * happyError (rot5ErrPerm k β) z y) =
+        (∑ z, happyError α ((rot5 k).symm x) z * happyError β z ((rot5 k).symm y)) := by
+      refine Fintype.sum_equiv (rot5 k).symm _ _ fun z => ?_
+      rw [hErot α x z, hErot β z y]
+    rw [h2]
+  rw [h1]
 
 /-- **Exact 16-Syndrome Knill–Laflamme Conditions for `[[5,1,3]]`.**
 For all `α, β : Fin 16`, `happyVᴴ * ((happyError α)ᴴ * happyError β) * happyV = δ_{α,β} 1`. -/
@@ -1853,10 +1861,10 @@ private theorem happyChannel_rot5 (k : Fin 5) (frozen : Finset (Fin 5)) :
     simp only [Matrix.mul_apply, Matrix.conjTranspose_apply]
     refine Fintype.sum_equiv (rot5 k).symm _ _ fun y => ?_
     rw [hVrot y b]
-    congr 1
+    refine congrArg (· * _) ?_
     refine Fintype.sum_equiv (rot5 k).symm _ _ fun z => ?_
     rw [hTrot z y]
-    congr 1
+    refine congrArg (· * _) ?_
     refine Fintype.sum_equiv (rot5 k).symm _ _ fun x => ?_
     rw [hVrot x a, hErot x z]
   refine Fintype.sum_equiv (rot5ErrPerm k).symm _ _ fun α => ?_

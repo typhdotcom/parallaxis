@@ -157,7 +157,7 @@ vertex `v`, `S.val1 W n v = S.valBase (ticks W n) v`. -/
 theorem val_timeWarp (S : MSys V E Unit) (W : Clock) (n : ℕ) (v : V) :
     S.val1 W n v = S.valBase (ticks W n) v := by
   induction n using Nat.strong_induction_on generalizing v with
-  | h n ih =>
+  | ind n ih =>
     unfold valBase val1
     rw [val_eq, val_eq]
     congr 1

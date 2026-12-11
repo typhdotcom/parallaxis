@@ -469,7 +469,7 @@ private theorem cliffordK_mul_pauliMat (r : Fin 4) :
   fin_cases r <;> ext a b <;> cases a <;> cases b <;>
     simp [Matrix.mul_apply, cliffordK, cliffordKGI, pauliMat, cliffordCycle,
       pauliX, pauliY, pauliZ, giToC] <;>
-    try (ring_nf; try rw [Complex.I_sq]; ring)
+    ring_nf <;> rw [Complex.I_sq] <;> ring
 
 private theorem conjMap_cliffordK_pauliMat (r : Fin 4) :
     conjMap cliffordK ∘ₗ conjMap (pauliMat r) =
@@ -954,6 +954,45 @@ private theorem happyBulkStep_baseChan_tp (f : Fin 5 → Fin 3) (X : Matrix Bool
     fin_cases v <;> simp [w, hfi]
   rw [hsum_w, one_mul]
 
+private theorem happyBulkStep_conj_intertwine
+    (Φ : Fin 5 → Matrix Bool Bool ℂ →ₗ[ℂ] Matrix Bool Bool ℂ)
+    (p p' : Fin 5 → Fin 4) (q q' : Fin 4)
+    (hp : pauli5 p * happyV = happyV * (-pauliMat q))
+    (hp' : pauli5 p' * happyV = happyV * (-pauliMat q'))
+    (hten : tensorChannel5 Φ ∘ₗ conjMap (pauli5 p) =
+      conjMap (pauli5 p') ∘ₗ tensorChannel5 Φ) :
+    happyBulkStep Φ ∘ₗ conjMap (pauliMat q) =
+      conjMap (pauliMat q') ∘ₗ happyBulkStep Φ := by
+  have hVp : ∀ X, conjMap (pauli5 p) (conjMap happyV X) =
+      conjMap happyV (conjMap (pauliMat q) X) := fun X => by
+    simp only [conjMap_apply]
+    calc pauli5 p * (happyV * X * happyVᴴ) * (pauli5 p)ᴴ
+        = (pauli5 p * happyV) * X * (pauli5 p * happyV)ᴴ := by simp [Matrix.mul_assoc]
+      _ = (happyV * (-pauliMat q)) * X * (happyV * (-pauliMat q))ᴴ := by rw [hp]
+      _ = happyV * (pauliMat q * X * (pauliMat q)ᴴ) * happyVᴴ := by simp [Matrix.mul_assoc]
+  have hp'h : happyVᴴ * pauli5 p' = (-pauliMat q') * happyVᴴ := by
+    have := congrArg Matrix.conjTranspose hp'
+    simpa [Matrix.conjTranspose_mul, pauli5_herm', pauliMat_herm'] using this
+  have hVp' : ∀ X, conjMap happyVᴴ (conjMap (pauli5 p') X) =
+      conjMap (pauliMat q') (conjMap happyVᴴ X) := fun X => by
+    simp only [conjMap_apply, Matrix.conjTranspose_conjTranspose]
+    calc happyVᴴ * (pauli5 p' * X * (pauli5 p')ᴴ) * happyV
+        = (happyVᴴ * pauli5 p') * X * (happyVᴴ * pauli5 p')ᴴ := by simp [Matrix.mul_assoc]
+      _ = ((-pauliMat q') * happyVᴴ) * X * ((-pauliMat q') * happyVᴴ)ᴴ := by rw [hp'h]
+      _ = pauliMat q' * (happyVᴴ * X * happyV) * (pauliMat q')ᴴ := by simp [Matrix.mul_assoc]
+  have hrec := happyRecovery_comm_logical p' q' hp'
+  refine LinearMap.ext fun X => ?_
+  simp only [happyBulkStep, inducedLogicalChannel, LinearMap.comp_apply]
+  rw [← hVp X]
+  have h1 : tensorChannel5 Φ (conjMap (pauli5 p) (conjMap happyV X)) =
+      conjMap (pauli5 p') (tensorChannel5 Φ (conjMap happyV X)) :=
+    LinearMap.congr_fun hten (conjMap happyV X)
+  rw [h1]
+  have h2 : happyRecovery (conjMap (pauli5 p') (tensorChannel5 Φ (conjMap happyV X))) =
+      conjMap (pauli5 p') (happyRecovery (tensorChannel5 Φ (conjMap happyV X))) :=
+    LinearMap.congr_fun hrec (tensorChannel5 Φ (conjMap happyV X))
+  rw [h2, hVp']
+
 /-- **Universal Depolarizing Collapse (All 141 Patterns with `n_K ≤ 2` and `n_I ≤ 2`).**
 Whenever at most 2 sites apply `conjMap K` and at most 2 sites apply `conjMap 1`,
 Clifford–Pauli intertwining across 3-site logical supports forces `happyBulkStep`
@@ -978,52 +1017,12 @@ theorem happyBulkStep_baseChan_depol (f : Fin 5 → Fin 3)
     omega
   obtain ⟨A, hA_sub, hA_card⟩ := Finset.exists_subset_card_eq hSI
   obtain ⟨B, hB_sub, hB_card⟩ := Finset.exists_subset_card_eq hSK
-  have hwrap : ∀ (p p' : Fin 5 → Fin 4) (q q' : Fin 4),
-      pauli5 p * happyV = happyV * (-pauliMat q) →
-      pauli5 p' * happyV = happyV * (-pauliMat q') →
-      tensorChannel5 (fun i => baseChan (f i)) ∘ₗ conjMap (pauli5 p) =
-        conjMap (pauli5 p') ∘ₗ tensorChannel5 (fun i => baseChan (f i)) →
-      happyBulkStep (fun i => baseChan (f i)) ∘ₗ conjMap (pauliMat q) =
-        conjMap (pauliMat q') ∘ₗ happyBulkStep (fun i => baseChan (f i)) := by
-    intro p p' q q' hp hp' hten
-    have hVp : conjMap (pauli5 p) ∘ₗ conjMap happyV = conjMap happyV ∘ₗ conjMap (pauliMat q) := by
-      refine LinearMap.ext fun X => ?_
-      simp only [LinearMap.comp_apply, conjMap_apply]
-      calc pauli5 p * (happyV * X * happyVᴴ) * (pauli5 p)ᴴ
-          = (pauli5 p * happyV) * X * (pauli5 p * happyV)ᴴ := by simp [Matrix.mul_assoc]
-        _ = (happyV * (-pauliMat q)) * X * (happyV * (-pauliMat q))ᴴ := by rw [hp]
-        _ = happyV * (pauliMat q * X * (pauliMat q)ᴴ) * happyVᴴ := by simp [Matrix.mul_assoc]
-    have hVp' : conjMap happyVᴴ ∘ₗ conjMap (pauli5 p') = conjMap (pauliMat q') ∘ₗ conjMap happyVᴴ := by
-      have hp'h : happyVᴴ * pauli5 p' = (-pauliMat q') * happyVᴴ := by
-        have := congrArg Matrix.conjTranspose hp'
-        simpa [Matrix.conjTranspose_mul, pauli5_herm', pauliMat_herm'] using this
-      refine LinearMap.ext fun X => ?_
-      simp only [LinearMap.comp_apply, conjMap_apply, Matrix.conjTranspose_conjTranspose]
-      calc happyVᴴ * (pauli5 p' * X * (pauli5 p')ᴴ) * happyV
-          = (happyVᴴ * pauli5 p') * X * (happyVᴴ * pauli5 p')ᴴ := by simp [Matrix.mul_assoc]
-        _ = ((-pauliMat q') * happyVᴴ) * X * ((-pauliMat q') * happyVᴴ)ᴴ := by rw [hp'h]
-        _ = pauliMat q' * (happyVᴴ * X * happyV) * (pauliMat q')ᴴ := by simp [Matrix.mul_assoc]
-    have hrec := happyRecovery_comm_logical p' q' hp'
-    unfold happyBulkStep inducedLogicalChannel
-    calc (conjMap happyVᴴ ∘ₗ happyRecovery ∘ₗ tensorChannel5 (fun i => baseChan (f i)) ∘ₗ
-            conjMap happyV) ∘ₗ conjMap (pauliMat q)
-        = conjMap happyVᴴ ∘ₗ happyRecovery ∘ₗ tensorChannel5 (fun i => baseChan (f i)) ∘ₗ
-            (conjMap happyV ∘ₗ conjMap (pauliMat q)) := by rfl
-      _ = conjMap happyVᴴ ∘ₗ happyRecovery ∘ₗ
-            (tensorChannel5 (fun i => baseChan (f i)) ∘ₗ conjMap (pauli5 p)) ∘ₗ
-            conjMap happyV := by rw [← hVp]; rfl
-      _ = conjMap happyVᴴ ∘ₗ (happyRecovery ∘ₗ conjMap (pauli5 p')) ∘ₗ
-            tensorChannel5 (fun i => baseChan (f i)) ∘ₗ conjMap happyV := by rw [hten]; rfl
-      _ = (conjMap happyVᴴ ∘ₗ conjMap (pauli5 p')) ∘ₗ happyRecovery ∘ₗ
-            tensorChannel5 (fun i => baseChan (f i)) ∘ₗ conjMap happyV := by rw [hrec]; rfl
-      _ = conjMap (pauliMat q') ∘ₗ (conjMap happyVᴴ ∘ₗ happyRecovery ∘ₗ
-            tensorChannel5 (fun i => baseChan (f i)) ∘ₗ conjMap happyV) := by rw [hVp']; rfl
   have hcommI : ∀ q : Fin 4, q ≠ 0 →
       happyBulkStep (fun i => baseChan (f i)) ∘ₗ conjMap (pauliMat q) =
         conjMap (pauliMat q) ∘ₗ happyBulkStep (fun i => baseChan (f i)) := by
     intro q hq
     obtain ⟨p, hsupp, hp⟩ := happy_threeSite_logicals A hA_card q hq
-    refine hwrap p p q q hp hp ?_
+    refine happyBulkStep_conj_intertwine (fun i => baseChan (f i)) p p q q hp hp ?_
     rw [pauli5, ← tensorChannel5_conjMap, ← tensorChannel5_comp, ← tensorChannel5_comp]
     congr 1; funext i
     by_cases hi : i ∈ A
@@ -1070,7 +1069,7 @@ theorem happyBulkStep_baseChan_depol (f : Fin 5 → Fin 3)
               simp [Matrix.mul_assoc]
         _ = happyV * (-pauliMat (cliffordCycle q)) := by
               rw [cliffordK_mul_pauliMat q, Matrix.mul_assoc, hK_right, Matrix.mul_one]
-    refine hwrap p p' q (cliffordCycle q) hp hp' ?_
+    refine happyBulkStep_conj_intertwine (fun i => baseChan (f i)) p p' q (cliffordCycle q) hp hp' ?_
     rw [pauli5, pauli5, ← tensorChannel5_conjMap, ← tensorChannel5_conjMap,
       ← tensorChannel5_comp, ← tensorChannel5_comp]
     congr 1; funext i
@@ -2647,7 +2646,7 @@ theorem happyBulkStep_cone_closed (a b : Fin 5 → ℝ) :
         ∑ S ∈ (Finset.univ : Finset (Finset (Fin 5))).filter (fun S => S.card = 3),
           (1 / 4 : ℂ) * ((∏ i ∈ S, (x i : ℂ)) * ∏ j ∈ Sᶜ, (1 - (x j : ℂ))) := by
       rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun S : Finset (Fin 5) => 4 ≤ S.card)]
-      congr 1
+      refine congr (congrArg ((· + ·) : ℂ → ℂ → ℂ) ?_) ?_
       · refine Finset.sum_congr rfl fun S hS => by simp [(Finset.mem_filter.mp hS).2]
       · rw [← Finset.sum_filter_add_sum_filter_not
           (Finset.univ.filter fun S : Finset (Fin 5) => ¬ 4 ≤ S.card) (fun S => S.card = 3)]

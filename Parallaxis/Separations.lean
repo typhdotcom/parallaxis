@@ -249,13 +249,13 @@ theorem bimodal_soundVert_negative_defect :
   rw [Descent.defect_def]
   have hinf : ({sv0, sv2} : Finset (SoundVertSync soundVertNegSys)) ⊓ {sv0, sv3} = {sv0} := by
     ext ⟨u, hu⟩
-    rw [Finset.inf_eq_inter, Finset.mem_inter]
+    rw [Finset.mem_inter]
     simp only [Finset.mem_insert, Finset.mem_singleton, Subtype.mk.injEq, sv0, sv2, sv3]
     fin_cases u <;> simp
   have hsup : ({sv0, sv2} : Finset (SoundVertSync soundVertNegSys)) ⊔ {sv0, sv3} =
       {sv0, sv2, sv3} := by
     ext ⟨u, hu⟩
-    rw [Finset.sup_eq_union, Finset.mem_union]
+    rw [Finset.mem_union]
     simp only [Finset.mem_insert, Finset.mem_singleton, Subtype.mk.injEq, sv0, sv2, sv3]
     fin_cases u <;> simp
   rw [hinf, hsup, hI, hA, hB, hU]

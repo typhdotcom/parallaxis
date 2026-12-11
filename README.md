@@ -2,7 +2,7 @@
 
 Multi-clock provability dynamics, arithmetical realization, `Descent` defects
 over theory extensions, and quantum-channel clock-skew error correction, in
-Lean 4 (`v4.34.1`, importing `../descent`, `../incomplete`, and `../anamnesis`).
+Lean 4 (`v4.37.0-rc1`, importing `../descent`, `../incomplete`, and `../anamnesis`).
 
 The library maps four exact regimes of self-referential provability across
 clocks (theory extensions and intuitionistic vantage points):

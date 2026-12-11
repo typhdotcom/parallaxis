@@ -687,7 +687,7 @@ noncomputable def omega3 : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
 private lemma omega3_ne_zero : omega3 ≠ 0 := Complex.exp_ne_zero _
 
 private lemma omega3_cube : omega3 ^ 3 = 1 := by
-  rw [omega3, ← Complex.exp_nat_mul]
+  rw [omega3, ← Complex.exp_natCast_mul]
   have h : ((3 : ℕ) : ℂ) * (2 * Real.pi * Complex.I / 3) = 2 * Real.pi * Complex.I := by
     push_cast
     ring
@@ -938,16 +938,14 @@ theorem d10Transport_unitary :
 theorem d10W1_intertwine_adhU1 : adhU1 * d10W1 = d10W1 * qutritZ := by
   ext i j
   simp only [Matrix.mul_apply, adhU1_apply, d10W1, qutritZ, Matrix.of_apply, Fin.sum_univ_three]
-  fin_cases i <;> fin_cases j <;>
-    (simp
-     try ring_nf
-     try simp [omega3_cube, omega3_pow4])
+  fin_cases i <;> fin_cases j <;> simp <;> ring_nf <;> simp [omega3_cube, omega3_pow4]
 
 theorem d10W2_intertwine_adhU2 : adhU2 * d10W2 = d10W2 * qutritX := by
   have hcube := omega3_cube
   ext i j
   simp only [Matrix.mul_apply, adhU2_apply, d10W2, qutritX, Matrix.of_apply, Fin.sum_univ_three]
-  fin_cases i <;> fin_cases j <;> (simp; try linear_combination hcube)
+  fin_cases i <;> fin_cases j <;> simp
+  linear_combination hcube
 
 /-- **Local-Basis Transport of the Production ADH Physical Tick.**
 Conjugating the fixed production ADH tick `adhFullTick = Z3 ⊗ (X3 Z3) ⊗ (X3² Z3)`
