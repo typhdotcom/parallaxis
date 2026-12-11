@@ -1,5 +1,7 @@
-import Parallaxis.Arith
-import Parallaxis.Separations
+module
+
+public import Parallaxis.Arith
+public import Parallaxis.Separations
 
 /-!
 # Certified Arithmetical Witnesses: Re-Solved Sentence Families
@@ -47,6 +49,8 @@ base-environment provability of an implication (`Obj.imp (Con T) _` or
    `skipFormula M` is unprovable in `env`; this re-solved hole field agrees
    identically with `soundHoleField S`.
 -/
+
+@[expose] public section
 
 open Incomplete Lean4Lean Obj
 

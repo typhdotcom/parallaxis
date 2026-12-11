@@ -1,4 +1,6 @@
-import Parallaxis.Basic
+module
+
+public import Parallaxis.Basic
 
 /-!
 # The Multi-Clock Interval Law and Infinite-Clock Consensus
@@ -20,6 +22,8 @@ From that single monotonicity fact we obtain:
    provability verdicts on any vertex; opposite verdicts force the dissenting
    clock to lie entirely inside the finite pre-limit region.
 -/
+
+@[expose] public section
 
 namespace Parallaxis
 

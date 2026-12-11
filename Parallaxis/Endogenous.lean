@@ -1,5 +1,7 @@
-import Parallaxis.Completion
-import Parallaxis.Heyting
+module
+
+public import Parallaxis.Completion
+public import Parallaxis.Heyting
 
 /-!
 # Endogenous Mutual Clocking, Logical Reciprocity, Catalytic Immunity, and Currency Transduction
@@ -72,6 +74,8 @@ free exogenous inputs handed down from outside the universe, and flips
    These quantities describe the truth value at a uniformly sampled chain
    position and depend only on frequency, so temporal reordering preserves them.
 -/
+
+@[expose] public section
 
 namespace Parallaxis
 

@@ -4,7 +4,6 @@ description = "Multi-clock provability dynamics and Descent defects over theory 
 keywords = ["math", "provability-logic", "modal-logic", "lattice-theory"]
 license = "Apache-2.0"
 defaultTargets = ["Parallaxis"]
-allowNonModules = true
 
 [leanOptions]
 pp.unicode.fun = true

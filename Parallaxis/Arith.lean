@@ -1,6 +1,8 @@
-import Parallaxis.Witnesses
-import Incomplete.Obj.Letterless
-import Incomplete.Obj.FixedPoint
+module
+
+public import Parallaxis.Witnesses
+public import Incomplete.Obj.Letterless
+public import Incomplete.Obj.FixedPoint
 
 /-!
 # Multi-Clock GL-to-Arithmetic Realization Bridge
@@ -45,6 +47,8 @@ The non-stabilizing quantified parity schism in `Parallaxis.Schism` is a
 separate level-semantic result on `QFm`; this bridge does not realize its
 even/odd clocks or `parity` in arithmetic.
 -/
+
+@[expose] public section
 
 open Incomplete Lean4Lean Obj
 

@@ -1,4 +1,6 @@
-import Parallaxis.Interval
+module
+
+public import Parallaxis.Interval
 
 /-!
 # Phase 3: Infinite-Clock Schism Beyond Stabilization
@@ -21,6 +23,8 @@ holds at `0` and every odd level, and fails at every positive even level
 permanently opposite provable verdicts on `parity` without either clock being
 finite or inconsistent (`infinite_clock_schism`).
 -/
+
+@[expose] public section
 
 namespace Parallaxis.Schism
 

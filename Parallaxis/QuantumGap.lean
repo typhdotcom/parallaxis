@@ -1,4 +1,6 @@
-import Parallaxis.Completion
+module
+
+public import Parallaxis.Completion
 
 /-!
 # Distance-Halving, the Quantum Singleton Gap, and Radial Stratification
@@ -39,6 +41,8 @@ bound (`n ≥ 2 * d - 1`):
    hierarchy with frozen outer rind, gap intermediate shell, and active deep
    core realizes all three phases simultaneously across depth.
 -/
+
+@[expose] public section
 
 namespace Parallaxis
 

@@ -1,4 +1,6 @@
-import Parallaxis.QuantumNoCloning
+module
+
+public import Parallaxis.QuantumNoCloning
 
 /-!
 # Exact Multi-Layer Radial HaPPY Tree, 3-Channel Cone Closure, and Infinite-Depth RG Phase Diagram
@@ -71,6 +73,8 @@ quantum holographic clocks from classical majority clocks:
      at `simplexChan (1 - p) p` for all `L` (and failing to converge to `depolChannel Bool`
      at `p = 1/2`).
 -/
+
+@[expose] public section
 
 namespace Parallaxis
 namespace Quantum

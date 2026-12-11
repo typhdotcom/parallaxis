@@ -1,5 +1,7 @@
-import Parallaxis.Interval
-import Descent.Core.Defect
+module
+
+public import Parallaxis.Interval
+public import Descent.Core.Defect
 
 /-!
 # 1-Clock Time-Warp, Sound Pacman Rigidity, and the Stabilization Descent Defect
@@ -25,6 +27,8 @@ collapse:
    tick count `k = ticks W N`, `S.val1 W n v` freezes permanently at snapshot
    `S.valBase k v`, and holes can differ from base only if `k < s`.
 -/
+
+@[expose] public section
 
 namespace Parallaxis
 

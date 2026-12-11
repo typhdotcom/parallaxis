@@ -1,5 +1,7 @@
-import Mathlib
-import Descent.Core.Defect
+module
+
+public import Mathlib
+public import Descent.Core.Defect
 
 /-!
 # Multi-clock self-referential systems under GL provability semantics
@@ -16,6 +18,8 @@ where `□_c φ` at level `n` means `φ` holds at every level `m < n` with
 To make evaluation structurally recursive and kernel-reducible (`decide`),
 `boxesAt` tracks the surviving boxed literals inductively on `n : ℕ`.
 -/
+
+@[expose] public section
 
 namespace Parallaxis
 

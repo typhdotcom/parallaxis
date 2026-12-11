@@ -1,5 +1,7 @@
-import Parallaxis.TimeWarp
-import Descent.Core.Gauge
+module
+
+public import Parallaxis.TimeWarp
+public import Descent.Core.Gauge
 
 /-!
 # Certified Two-Clock Monsters and Signed `Descent` Defects
@@ -30,6 +32,8 @@ Every witness below is machine-checked directly against `MSys.val`, `MSys.limit`
    true-in-limit hole (`x0`) and a false-in-limit anti-hole (`x3`) remains
    GL-consistent (`W = {0, 1}`), freezes below `s = 3`, and gives `D_holes = +1`.
 -/
+
+@[expose] public section
 
 namespace Parallaxis
 

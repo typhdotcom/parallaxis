@@ -1,4 +1,6 @@
-import Parallaxis.Interval
+module
+
+public import Parallaxis.Interval
 
 /-!
 # 2D Parallax: Finite Heyting–GL (`iGL`) Frames and Bimodal `(□_i, □_c)` Clocks
@@ -40,6 +42,8 @@ This module proves four interlocking results:
      single-edge **Gödel sentence** (`x₀ ↔ ¬□_i x₀`) flips **`N` times** along
      a single `acc`-chain in `sawtoothFrame N`.
 -/
+
+@[expose] public section
 
 namespace Parallaxis.Heyting
 

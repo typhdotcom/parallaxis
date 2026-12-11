@@ -1,4 +1,6 @@
-import Parallaxis.Witnesses
+module
+
+public import Parallaxis.Witnesses
 
 /-!
 # Common-Domain Separations and Single-Clock Negative Controls
@@ -33,6 +35,8 @@ same-domain, same-coordinate two-clock separations:
    (`M = {0}`) cycles through all 4 Boolean states and hits `activeChanges = 4`,
    attaining the universal multi-clock ceiling `2 * |V| = 4`.
 -/
+
+@[expose] public section
 
 namespace Parallaxis
 
@@ -139,9 +143,9 @@ theorem soundVertNegSys_lim2 : soundVertNegSys.limit (fun _ => fullClock) 2 = tr
 theorem soundVertNegSys_lim3 : soundVertNegSys.limit (fun _ => fullClock) 3 = true := by
   rw [MSys.limit_eq_of_cert _ _ soundVertNegSys_sync_cert]; decide
 
-private def sv0 : SoundVertSync soundVertNegSys := ⟨0, soundVertNegSys_lim0⟩
-private def sv2 : SoundVertSync soundVertNegSys := ⟨2, soundVertNegSys_lim2⟩
-private def sv3 : SoundVertSync soundVertNegSys := ⟨3, soundVertNegSys_lim3⟩
+def sv0 : SoundVertSync soundVertNegSys := ⟨0, soundVertNegSys_lim0⟩
+def sv2 : SoundVertSync soundVertNegSys := ⟨2, soundVertNegSys_lim2⟩
+def sv3 : SoundVertSync soundVertNegSys := ⟨3, soundVertNegSys_lim3⟩
 
 private theorem soundVertNegSys_clk_I :
     syncAxiomClock soundVertNegSys {sv0} = skipClock {1, 2} := by

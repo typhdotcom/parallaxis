@@ -1,6 +1,8 @@
-import Parallaxis.TimeWarp
-import Parallaxis.Witnesses
-import Parallaxis.General
+module
+
+public import Parallaxis.TimeWarp
+public import Parallaxis.Witnesses
+public import Parallaxis.General
 
 /-!
 # Synchronization Dichotomy (`parallaxis_tfae`) & Clock-Skew Error Correction
@@ -37,6 +39,8 @@ threshold:
    Trace equality preserves stabilization and limits where defined; comparisons
    of provability or holes must also keep the observing clock fixed.
 -/
+
+@[expose] public section
 
 namespace Parallaxis
 

@@ -1,9 +1,11 @@
-import Anamnesis.Channel
-import Anamnesis.Entropy
-import Anamnesis.Marginal
-import Anamnesis.Pure
-import Anamnesis.State
-import Parallaxis.QuantumGap
+module
+
+public import Anamnesis.Channel
+public import Anamnesis.Entropy
+public import Anamnesis.Marginal
+public import Anamnesis.Pure
+public import Anamnesis.State
+public import Parallaxis.QuantumGap
 
 /-!
 # Quantum Channels, Choi Certificates, ADH Decoupling, and Radial Composition
@@ -62,6 +64,8 @@ quantum-information library (`Anamnesis.Density`, `Anamnesis.IsChannel`,
      (exact freeze, non-unitary stretched-horizon channel, coherent tick) even when
      all three preserve the maximally mixed internal wire marginal `I/d`.
 -/
+
+@[expose] public section
 
 open Matrix Anamnesis
 open scoped ComplexOrder Kronecker

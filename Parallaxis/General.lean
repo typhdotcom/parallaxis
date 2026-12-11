@@ -1,4 +1,6 @@
-import Parallaxis.Interval
+module
+
+public import Parallaxis.Interval
 
 /-!
 # General Multi-Clock Systems (`MGSys`) and the Exact `|C| * (|V| + 1)` Ceiling
@@ -35,6 +37,8 @@ breaks the per-vertex cap `≤ 2` and scales the sharp active-change ceiling to
    - `mgsys_conT_three_flips`: `(n, k) = (1, 2)` flips `3` times under `Con(T)`
      alone (`T` vs. `T + Con(T)`).
 -/
+
+@[expose] public section
 
 namespace Parallaxis
 

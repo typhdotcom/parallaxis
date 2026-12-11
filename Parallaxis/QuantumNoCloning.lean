@@ -1,4 +1,6 @@
-import Parallaxis.QuantumChannel
+module
+
+public import Parallaxis.QuantumChannel
 
 /-!
 # Operational Quantum Singleton Bound from No-Cloning, Bit-Flip Separation, and Exact `[[5,1,3]]` HaPPY Channels
@@ -50,6 +52,8 @@ horizon channel):
      on the actual `[[5,1,3]]` channels, proving non-purity of the stretched-horizon
      Choi state while preserving the maximally mixed internal wire marginal `I / 2`.
 -/
+
+@[expose] public section
 
 open Matrix Anamnesis
 open scoped ComplexOrder Kronecker
@@ -859,7 +863,7 @@ private theorem giToC_mul (a b : ℤ × ℤ) : giToC (giMul a b) = giToC a * giT
           a.2 * b.2 * Complex.I ^ 2 := by rw [Complex.I_sq]; ring
     _ = ((a.1 : ℂ) + a.2 * Complex.I) * ((b.1 : ℂ) + b.2 * Complex.I) := by ring
 
-private def giSumFin {m : ℕ} (f : Fin m → ℤ × ℤ) : ℤ × ℤ :=
+def giSumFin {m : ℕ} (f : Fin m → ℤ × ℤ) : ℤ × ℤ :=
   Fin.foldl m (fun acc i => giAdd acc (f i)) (0, 0)
 
 private theorem giToC_giSumFin {m : ℕ} (f : Fin m → ℤ × ℤ) :

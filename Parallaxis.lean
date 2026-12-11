@@ -1,16 +1,18 @@
-import Parallaxis.Basic
-import Parallaxis.Interval
-import Parallaxis.TimeWarp
-import Parallaxis.Witnesses
-import Parallaxis.Separations
-import Parallaxis.General
-import Parallaxis.Schism
-import Parallaxis.Arith
-import Parallaxis.ArithWitnesses
-import Parallaxis.Heyting
-import Parallaxis.Completion
-import Parallaxis.Endogenous
-import Parallaxis.QuantumGap
-import Parallaxis.QuantumChannel
-import Parallaxis.QuantumNoCloning
-import Parallaxis.QuantumRadial
+module
+
+public import Parallaxis.Basic
+public import Parallaxis.Interval
+public import Parallaxis.TimeWarp
+public import Parallaxis.Witnesses
+public import Parallaxis.Separations
+public import Parallaxis.General
+public import Parallaxis.Schism
+public import Parallaxis.Arith
+public import Parallaxis.ArithWitnesses
+public import Parallaxis.Heyting
+public import Parallaxis.Completion
+public import Parallaxis.Endogenous
+public import Parallaxis.QuantumGap
+public import Parallaxis.QuantumChannel
+public import Parallaxis.QuantumNoCloning
+public import Parallaxis.QuantumRadial
