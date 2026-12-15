@@ -49,13 +49,16 @@ clocks (theory extensions and intuitionistic vantage points):
    $\\mathrm{acc}$-chains, flatness (`acc`-preservation along $\\le$) guarantees
    the classical 2-flip Interval Law. Allowing nonflat frames permits unbounded
    oscillation (the single-vertex Gödel sentence $x_0 \\leftrightarrow \\neg\\square_i x_0$
-   flips $N$ times on the ruler-locked `sawtoothFrame N`).
+   flips $N$ times on the ruler-locked `sawtoothFrame N`). A single countable
+   fork frame realizes every Boolean sequence by varying the chain. All countable fork
+   masks agree with both bounded theories in Incomplete on uniform checker
+   implications, including masks that force every bit after the first.
 
 ## Lean (`Parallaxis`)
 
-All sixteen modules build cleanly with zero `sorry` and zero `native_decide`;
-all 173 headline theorems audit strictly to `[propext, Classical.choice, Quot.sound]`
-via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
+All nineteen modules build without `sorry` or `native_decide`. The 223 declarations
+in `scripts/Axioms.lean` use only axioms from `[propext, Classical.choice, Quot.sound]`
+as checked by `nu tasks.nu axioms`.
 
 - `Parallaxis/Basic.lean`: `Clock := ℕ → Bool`, multi-clock systems `MSys V E C`
   (generalizing `Holes.Sys` by tagging each edge with a clock `clk : E → C`),
@@ -235,6 +238,28 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
       world and every `n : ℕ`—lets the single-vertex, single-edge **Gödel
       sentence** (`x₀ ↔ ¬□_i x₀`) flip `N` times along a single `acc`-chain in
       `sawtoothFrame N` for every `N : ℕ`.
+- `Parallaxis/Fork.lean` identifies the Gödel fixed point with `¬I⊥` on every
+  Heyting–GL frame, writing `I` and `C` for the constructive and classical boxes.
+  The sawtooth fails `I(IP ∨ ¬IP) → IIP` at height two for `P = ⊥`. Every fork
+  satisfies this law, boxed Markov, ruler lock and double transfer. At each
+  positive height the two worlds see the same lower worlds. One is maximal,
+  and the other refines to a lower maximal world. Exactly when that refinement
+  reaches the terminal, both Gödel values are available at this height.
+- `Parallaxis/TraceLaw.lean` gives a local test for this freedom. On finite
+  ruler-locked frames, validity of `I(I^k⊥ ∨ ¬I⊥) → I^(k+1)⊥` for all positive
+  `k` is equivalent to realizing every bit string below every starting world
+  down consecutive positive ranks (`HFrame.crossed_iff_allTraces`). For strings
+  at prescribed ranks 1 through `n`, `finite_universal` and `HFrame.universal_lower`
+  give the exact minimum of `2n + 1` worlds in a nonempty finite frame.
+- `Parallaxis/ForkOrder.lean` connects these frames to
+  `Incomplete.CheckerStack.fits`. Every countable mask has exactly the uniform
+  checker-word implications of both bounded theories. The empty word is isolated.
+  Nonempty words compare by length and innermost checker (`I ≤ C`). The probes
+  `¬C⊥` and `I⊥ ∨ ¬I⊥` witness every failure already on a fork with `2|v| + 3`
+  worlds for target word `v`. In `realize_profile`, the laws at `k ≥ 2` can be
+  prescribed independently. A valid law allows either bit at rank `k` and a
+  failed law forces true there. This arithmetic comparison covers uniform
+  word implications only. The higher laws and traces are frame results.
 - `Parallaxis/Completion.lean`: **Capstone Dichotomy, Vacuum Ignition Criterion,
   and Clock-Skew Error Correction**:
   - `MGSys.card_activeChanges_sync_le`, `sync_limit_eq_of_isInfinite`, and
@@ -450,7 +475,7 @@ via `nu tasks.nu axioms` (`scripts/Axioms.lean`).
 
 ## Experiments
 
-Run all three Python scans with `nu tasks.nu experiments`:
+Run the four clock and frame scans with `nu tasks.nu experiments`.
 
 - `experiments/single_clock.py`: checks both single-clock negative controls
   (`singleSkipCtrl`, `chainCtrl`), verifies Time-Warp, Sound Pacman, and all
@@ -464,6 +489,9 @@ Run all three Python scans with `nu tasks.nu experiments`:
 - `experiments/heyting_parallax.py`: verifies `parallaxFrame5` ruler lock,
   purely constructive hole, ruler-locked bimodal `HSys` ignition, and
   `sawtoothFrame N` Gödel-sentence oscillation.
+- `experiments/fork_scan.py` enumerates all 32 fork masks through height five,
+  all predicates on each frame, all word pairs shorter than its height, the
+  crossed laws with a world above the tested rank, and all Gödel traces.
 - `experiments/quantum_testbed.py`: verified quantum-physics falsification suite
   (`nu tasks.nu quantum`, via `uv` + `numpy`) enforcing density-matrix validity,
   explicit outcome tolerances, and maintained fault-detection tests across four

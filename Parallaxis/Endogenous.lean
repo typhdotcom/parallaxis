@@ -852,21 +852,6 @@ private theorem acc_of_chain_lt {W : Type*} {N : ℕ} (F : HFrame W)
       · exact F.acc_trans hacc_step (ih (by omega) (by omega))
   exact hstep j.1 j.2 hij
 
-private theorem goedel_val_iff' {W : Type*} (F : HFrame W) (w : W) :
-    (toHSys goedelMSys).val F w () ↔
-      ∀ w', F.le w w' → ¬ ∀ u, F.acc w' u → (toHSys goedelMSys).val F u () := by
-  rw [HSys.val_iff]
-  change (toHSys goedelMSys).evalAt F w
-    (HBody.conjL (((Finset.univ.filter fun e : Unit => goedelMSys.src e = ()).toList).map fun _ =>
-      HBody.neg (.box false false ()))) ↔ _
-  rw [HSys.evalAt_conjL]
-  constructor
-  · intro h
-    exact h _ (List.mem_map.mpr ⟨(), Finset.mem_toList.mpr (by simp [goedelMSys]), rfl⟩)
-  · intro h φ hφ
-    obtain ⟨_, _, rfl⟩ := List.mem_map.mp hφ
-    exact h
-
 /-- **Flat Heyting Gödel Rigidity & Bias Dominance.**
 On any flat (`acc`-preserving along `≤`) Heyting–GL frame `F` and any
 `acc`-chain `c : Fin (N + 1) → W`:
@@ -890,7 +875,7 @@ theorem flat_goedel_bias_dominates {W : Type*} {N : ℕ} (F : HFrame W) (hflat :
       (toHSys goedelMSys).val F (c k) () ↔
         ¬ (toHSys goedelMSys).evalAt F (c k) (.box false false ()) := by
     intro k
-    rw [goedel_val_iff']
+    rw [goedel_val_iff]
     constructor
     · intro h hbox
       exact h (c k) (F.le_refl _) hbox

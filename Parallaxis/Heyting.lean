@@ -1077,7 +1077,7 @@ def goedelMSys : MSys Unit Unit Bool where
   clk _ := false
   ν _ := false
 
-private theorem goedel_val_iff {W : Type*} (F : HFrame W) (w : W) :
+theorem goedel_val_iff {W : Type*} (F : HFrame W) (w : W) :
     (toHSys goedelMSys).val F w () ↔
       ∀ w', F.le w w' → ¬ ∀ u, F.acc w' u → (toHSys goedelMSys).val F u () := by
   rw [HSys.val_iff]

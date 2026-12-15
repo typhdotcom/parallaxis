@@ -10,6 +10,9 @@ public import Parallaxis.Schism
 public import Parallaxis.Arith
 public import Parallaxis.ArithWitnesses
 public import Parallaxis.Heyting
+public import Parallaxis.Fork
+public import Parallaxis.TraceLaw
+public import Parallaxis.ForkOrder
 public import Parallaxis.Completion
 public import Parallaxis.Endogenous
 public import Parallaxis.QuantumGap

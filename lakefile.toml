@@ -1,5 +1,5 @@
 name = "parallaxis"
-version = "0.1.0"
+version = "0.2.0"
 description = "Multi-clock provability dynamics and Descent defects over theory extensions."
 keywords = ["math", "provability-logic", "modal-logic", "lattice-theory"]
 license = "Apache-2.0"
