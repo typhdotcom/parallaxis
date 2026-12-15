@@ -9,6 +9,11 @@ public import Parallaxis.General
 public import Parallaxis.Schism
 public import Parallaxis.Arith
 public import Parallaxis.ArithWitnesses
+public import Parallaxis.Repair
+public import Parallaxis.CycleRepair
+public import Parallaxis.RepairPrice
+public import Parallaxis.RepairSystem
+public import Parallaxis.RepairRing
 public import Parallaxis.Heyting
 public import Parallaxis.Fork
 public import Parallaxis.TraceLaw

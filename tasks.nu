@@ -33,6 +33,7 @@ def "main experiments" [] {
     python3 experiments/two_clock.py
     python3 experiments/heyting_parallax.py
     python3 -B experiments/fork_scan.py
+    python3 -B experiments/cycles.py
 }
 
 # Run the quantum-physics falsification testbed

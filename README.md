@@ -31,6 +31,10 @@ clocks (theory extensions and intuitionistic vantage points):
    Vacuum Ignition, Hole Catalysis ($+3$), and Hole Rebound ($-4$) under
    `Modal.tr env T` and base-environment implicational provability, and
    certifies the Gray-code reflection trace via `Modal.lvl`.
+   With one outgoing edge per vertex, every fair schedule has a two-clock
+   realization preserving eventual truth and full-clock provability. On a
+   cycle the exact cost of repairing the box-erased equations depends on
+   twist parity within each repeated block.
 3. **Phase 3 — Infinite-Clock Schism (`Schism.lean`)**: crossing the
    stabilization wall into two-variable quantified provability logic (`QFm` on
    $\\mathbb{N}$, zero ordinals) produces an explicit sentence `parity` holding
@@ -56,7 +60,7 @@ clocks (theory extensions and intuitionistic vantage points):
 
 ## Lean (`Parallaxis`)
 
-All nineteen modules build without `sorry` or `native_decide`. The 223 declarations
+All 24 modules build without `sorry` or `native_decide`. The 294 declarations
 in `scripts/Axioms.lean` use only axioms from `[propext, Classical.choice, Quot.sound]`
 as checked by `nu tasks.nu axioms`.
 
@@ -214,6 +218,42 @@ as checked by `nu tasks.nu axioms`.
     (`Descent.defect = -4`): `arithHoleField env T S M` recompiles the sentence
     family at each `M : Finset (Fin 3)` and matches `soundHoleField S`
     identically.
+- `Parallaxis/Repair.lean` classifies schedules on functional graphs. A twist
+  is an edge whose literal is false at level zero. A fair clock ticks
+  arbitrarily late. The first-tick budget `D` requires at least one tick
+  on every edge by level `D`, counting from zero.
+  - `Repair.attainable_iff` characterizes which boxes can survive forever.
+    Survival agrees across untwisted edges. At a surviving twist the next
+    box must die, and another twist must occur within the next `D` edges.
+    Every box with no reachable twist survives.
+  - `Repair.compress` delays the first tick of each surviving twist until
+    `D` and makes all other edges visible from zero. Every changed vertex
+    changes as early as possible. Edges may be reassigned independently.
+- `Parallaxis/RepairSystem.lean` proves this recurrence for `MSys` with
+  one edge per source. The two clock axioms are `⊤` and `¬□^D ⊥`.
+  `Graph.arithmetic_compression` re-solves the system under the arithmetic
+  hypotheses above. The resulting truth values and base provability agree
+  with the original semantic limit and full-clock observations even for
+  input clocks outside the letterless language. Intermediate levels and
+  observations on other clocks may change.
+- `Parallaxis/CycleRepair.lean` counts failed equations after erasing the
+  boxes and substituting the limit values. With `W` twists and `S` surviving
+  twists, exactly `W − 2S` fail. A shared fair clock leaves all `W` failures.
+  `Cycle.budget_frontier` gives the exact feasibility test for any pair of
+  bounds on first ticks and failures.
+- `Parallaxis/RepairPrice.lean` gives the two perfect survival patterns for
+  positive even `W`. Each requires the largest forward gap on its alternating
+  set of twists. The word `10100000` has budgets 2 and 6. For odd `W`, a
+  single failure forces full joint period. Across all odd words of length
+  `N > 0`, the smallest available joint period is the largest power of two
+  dividing `N`. A fixed input can use only periods that preserve that word.
+- `Parallaxis/RepairRing.lean` transfers the periodic calculation to
+  `Fin N`. If the twists and assigned clock streams repeat a block of
+  `k` edges with `N = r * k`, the minimum over fair assignments is
+  `r * (twists in the block mod 2)`. The period is spatial. In
+  `Cycle.arithmetic_optimum` the compiled family provably satisfies its
+  boxed equations and its arithmetic truth values attain this minimum
+  on the separate box-erased equations.
 - `Parallaxis/Heyting.lean`: **2D Heyting–GL Parallax (`□_i` vs `□_c`)**:
   - `HFrame`, `HFm`, and persistence and bimodal `iGL` principles (`holds_mono`,
     `holds_boxI_imp_boxC`, `holds_boxC_dne`, `holds_boxC_lem`, `holds_loebI`,
@@ -475,7 +515,7 @@ as checked by `nu tasks.nu axioms`.
 
 ## Experiments
 
-Run the four clock and frame scans with `nu tasks.nu experiments`.
+Run the five clock and frame scans with `nu tasks.nu experiments`.
 
 - `experiments/single_clock.py`: checks both single-clock negative controls
   (`singleSkipCtrl`, `chainCtrl`), verifies Time-Warp, Sound Pacman, and all
@@ -492,6 +532,10 @@ Run the four clock and frame scans with `nu tasks.nu experiments`.
 - `experiments/fork_scan.py` enumerates all 32 fork masks through height five,
   all predicates on each frame, all word pairs shorter than its height, the
   crossed laws with a world above the tested rank, and all Gödel traces.
+- `experiments/cycles.py` checks every twist word through length ten against
+  the bimodal evaluator, every suffix assignment with delays from zero
+  through the cycle length up to length five, and seeded irregular fair
+  schedules. It checks delay thresholds, failures, truth traces and periods.
 - `experiments/quantum_testbed.py`: verified quantum-physics falsification suite
   (`nu tasks.nu quantum`, via `uv` + `numpy`) enforcing density-matrix validity,
   explicit outcome tolerances, and maintained fault-detection tests across four
