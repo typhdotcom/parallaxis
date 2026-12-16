@@ -1,0 +1,108 @@
+{
+  "digest": "a856799b570f57f739158515195e22843cc662c841721d36fe9e4529b4d2824c",
+  "findings": {
+    "arithmetical_realization_and_repair": {
+      "kind": "theorem",
+      "evidence": {
+        "Parallaxis.Arith.arith_satisfies_eqs": "Parallaxis/Arith.lean",
+        "Parallaxis.Arith.arith_sound_hole_catalysis": "Parallaxis/ArithWitnesses.lean",
+        "Parallaxis.Arith.arith_sound_hole_rebound": "Parallaxis/ArithWitnesses.lean",
+        "Parallaxis.Arith.arith_vacuum_ignition": "Parallaxis/ArithWitnesses.lean",
+        "Parallaxis.Repair.Cycle.arithmetic_optimum": "Parallaxis/RepairRing.lean",
+        "Parallaxis.Repair.Graph.arithmetic_compression": "Parallaxis/RepairSystem.lean"
+      },
+      "uses": ["timewarp_interval_consensus"],
+      "direct": [],
+      "page": "docs/arithmetic-and-repair.md"
+    },
+    "endogenous_clocks": {
+      "kind": "theorem",
+      "evidence": {
+        "Parallaxis.logical_reciprocity": "Parallaxis/Endogenous.lean",
+        "Parallaxis.mutual_rigidity_dichotomy": "Parallaxis/Endogenous.lean",
+        "Parallaxis.mutual_starvation_witness": "Parallaxis/Endogenous.lean",
+        "Parallaxis.vacuumImmune_tfae": "Parallaxis/Endogenous.lean"
+      },
+      "uses": ["mgsys_and_sync_dichotomy"],
+      "direct": ["timewarp_interval_consensus"],
+      "page": "docs/arithmetic-and-repair.md"
+    },
+    "mgsys_and_sync_dichotomy": {
+      "kind": "theorem",
+      "evidence": {
+        "Headline.mgsys_sharp_ceiling_and_sync_dichotomy": "comparator/Solution.lean",
+        "Parallaxis.MGSys.card_activeChanges_le_sharp": "Parallaxis/General.lean",
+        "Parallaxis.majEncode_exact_recovery": "Parallaxis/Completion.lean",
+        "Parallaxis.majEncode_freezes_at_threshold": "Parallaxis/Completion.lean",
+        "Parallaxis.mgsys_attains_sharp_bound": "Parallaxis/General.lean",
+        "Parallaxis.parallaxis_tfae": "Parallaxis/Completion.lean",
+        "Parallaxis.vacuumIgnition_iff_firstTick_ne": "Parallaxis/Completion.lean"
+      },
+      "uses": ["timewarp_interval_consensus"],
+      "direct": [],
+      "page": "docs/clocks-and-rigidity.md"
+    },
+    "quantum_singleton_and_happy513": {
+      "kind": "theorem",
+      "evidence": {
+        "Headline.operational_quantum_singleton_and_gap": "comparator/Solution.lean",
+        "Parallaxis.Quantum.adh_refDecoupled_all_sites": "Parallaxis/QuantumChannel.lean",
+        "Parallaxis.Quantum.happy513_three_phase_channels": "Parallaxis/QuantumNoCloning.lean",
+        "Parallaxis.Quantum.happy513_unconditional_three_zone_separation": "Parallaxis/QuantumNoCloning.lean",
+        "Parallaxis.Quantum.quantum_singleton_from_no_cloning": "Parallaxis/QuantumNoCloning.lean",
+        "Parallaxis.Quantum.rep3_sharp_cliff_all_quantum_states": "Parallaxis/QuantumNoCloning.lean",
+        "Parallaxis.quantum_singleton_forces_gap": "Parallaxis/QuantumGap.lean",
+        "Parallaxis.unknownGapWidth_eq_zero_iff": "Parallaxis/QuantumGap.lean"
+      },
+      "uses": ["mgsys_and_sync_dichotomy"],
+      "direct": [],
+      "page": "docs/quantum-clock-correction.md"
+    },
+    "radial_happy_rg_phases": {
+      "kind": "theorem",
+      "evidence": {
+        "Headline.happy513_rg_three_phases": "comparator/Solution.lean",
+        "Parallaxis.Quantum.correlatedTree_negative_control": "Parallaxis/QuantumRadial.lean",
+        "Parallaxis.Quantum.happyBulkStep_cone_closed": "Parallaxis/QuantumRadial.lean",
+        "Parallaxis.Quantum.happyRG_critical_point": "Parallaxis/QuantumRadial.lean",
+        "Parallaxis.Quantum.happyRG_three_thermodynamic_phases": "Parallaxis/QuantumRadial.lean",
+        "Parallaxis.Quantum.iidHappyTreeChannel_eq_simplexChan": "Parallaxis/QuantumRadial.lean",
+        "Parallaxis.Quantum.iidHappyTreeChannel_three_thermodynamic_phases": "Parallaxis/QuantumRadial.lean",
+        "Parallaxis.Quantum.radial125_simultaneous_three_zones": "Parallaxis/QuantumRadial.lean"
+      },
+      "uses": ["quantum_singleton_and_happy513"],
+      "direct": [],
+      "page": "docs/quantum-clock-correction.md"
+    },
+    "schism_and_heyting_parallax": {
+      "kind": "theorem",
+      "evidence": {
+        "Parallaxis.Heyting.HFrame.crossed_iff_allTraces": "Parallaxis/TraceLaw.lean",
+        "Parallaxis.Heyting.flat_heyting_card_chainChanges_le_two": "Parallaxis/Heyting.lean",
+        "Parallaxis.Heyting.parallaxFrame5_rulerLock": "Parallaxis/Heyting.lean",
+        "Parallaxis.Heyting.rulerLocked_bimodal_ignition": "Parallaxis/Heyting.lean",
+        "Parallaxis.Heyting.sawtooth_shatters_interval_law": "Parallaxis/Heyting.lean",
+        "Parallaxis.Schism.holds_parity_nat": "Parallaxis/Schism.lean",
+        "Parallaxis.Schism.infinite_clock_schism": "Parallaxis/Schism.lean"
+      },
+      "uses": ["timewarp_interval_consensus"],
+      "direct": [],
+      "page": "docs/schism-and-heyting.md"
+    },
+    "timewarp_interval_consensus": {
+      "kind": "theorem",
+      "evidence": {
+        "Headline.interval_law_timewarp_and_consensus": "comparator/Solution.lean",
+        "Parallaxis.MSys.card_activeChanges_le_two_mul": "Parallaxis/Interval.lean",
+        "Parallaxis.MSys.card_changes_le_two": "Parallaxis/Interval.lean",
+        "Parallaxis.MSys.defect_stabField_nonneg": "Parallaxis/TimeWarp.lean",
+        "Parallaxis.MSys.infinite_clock_consensus": "Parallaxis/Interval.lean",
+        "Parallaxis.MSys.limit_eq_of_isInfinite": "Parallaxis/TimeWarp.lean",
+        "Parallaxis.MSys.val_timeWarp": "Parallaxis/TimeWarp.lean"
+      },
+      "uses": [],
+      "direct": [],
+      "page": "docs/clocks-and-rigidity.md"
+    }
+  }
+}

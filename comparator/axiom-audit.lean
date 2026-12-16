@@ -1,0 +1,6 @@
+import comparator.Solution
+
+#print axioms Headline.interval_law_timewarp_and_consensus
+#print axioms Headline.mgsys_sharp_ceiling_and_sync_dichotomy
+#print axioms Headline.operational_quantum_singleton_and_gap
+#print axioms Headline.happy513_rg_three_phases

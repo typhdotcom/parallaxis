@@ -1,0 +1,12 @@
+{
+  "challenge_module": "comparator.Challenge",
+  "solution_module": "comparator.Solution",
+  "enable_nanoda": true,
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "theorem_names": [
+    "Headline.interval_law_timewarp_and_consensus",
+    "Headline.mgsys_sharp_ceiling_and_sync_dichotomy",
+    "Headline.operational_quantum_singleton_and_gap",
+    "Headline.happy513_rg_three_phases"
+  ]
+}

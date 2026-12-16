@@ -17,15 +17,22 @@ rev = "v4.37.0-rc1"
 
 [[require]]
 name = "descent"
-path = "../descent"
+git = "https://github.com/typhdotcom/descent"
+rev = "e2fa30fffa745e1bd88616eeeac9ef9110f00feb"
 
 [[require]]
 name = "incomplete"
-path = "../incomplete"
+git = "https://github.com/typhdotcom/incomplete"
+rev = "7665fdac2de713d72e50d8b30c6109c6dcd1b609"
 
 [[require]]
 name = "anamnesis"
-path = "../anamnesis"
+git = "https://git.typh.com/typh/anamnesis.git"
+rev = "2c11d7700fbc4ec55f2b6e7b1527298439ec1cb7"
 
 [[lean_lib]]
 name = "Parallaxis"
+
+[[lean_lib]]
+name = "Headlines"
+roots = ["comparator.Challenge", "comparator.Solution"]

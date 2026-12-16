@@ -1,0 +1,21 @@
+version: "v0.3"
+project:
+  name: parallaxis
+  authors: [typh]
+  license: Apache-2.0
+sources:
+  - title: Multi-Clock Dynamics, Rigidity, and Synchronization
+    id: docs/clocks-and-rigidity.md
+  - title: Arithmetical Realization, Schedule Repair, and Endogenous Clocks
+    id: docs/arithmetic-and-repair.md
+  - title: Quantified Schism and 2D Heyting Parallax
+    id: docs/schism-and-heyting.md
+  - title: Quantum Clock Error Correction and Radial HaPPY RG Flow
+    id: docs/quantum-clock-correction.md
+status:
+  scope: The solutions to comparator/Challenge.lean relative to Parallaxis.Basic, Anamnesis.State, Anamnesis.Channel, and Mathlib
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  description: AI-assisted formalization and documentation
+review:
+  status: self-assessed
