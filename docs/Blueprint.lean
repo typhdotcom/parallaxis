@@ -34,7 +34,7 @@ changes; vacuum ignition holds iff `firstTick W₀ ≠ firstTick W₁`; and
 freezing at `t + 1` frozen clocks.
 :::
 
-:::theorem "arithmetical_realization_and_repair" (lean := "Parallaxis.Arith.arith_satisfies_eqs, Parallaxis.Arith.arith_vacuum_ignition, Parallaxis.Arith.arith_sound_hole_catalysis, Parallaxis.Arith.arith_sound_hole_rebound, Parallaxis.Repair.Graph.arithmetic_compression, Parallaxis.Repair.Cycle.arithmetic_optimum") (uses := "timewarp_interval_consensus")
+:::theorem "arithmetical_realization_and_repair" (lean := "Parallaxis.Arith.arith_satisfies_eqs, Parallaxis.Arith.arith_vacuum_ignition, Parallaxis.Arith.arith_sound_hole_catalysis, Parallaxis.Arith.arith_sound_hole_rebound, Parallaxis.Repair.Graph.arithmetic_compression, Parallaxis.Repair.Cycle.period_floor, Parallaxis.Repair.Cycle.arithmetic_optimum, Headline.cycle_repair_optimum_and_period_floor") (uses := "timewarp_interval_consensus")
 Via `Incomplete` (de Jongh–Sambin and letterless Solovay), every multi-clock
 `MSys` with letterless clock axioms compiles into arithmetical fixed-point
 sentence families realizing Vacuum Ignition, Hole Catalysis (`+3`), and Hole
@@ -43,7 +43,7 @@ two letterless clocks and attain the exact twist-parity failure minimum
 `r * (twists mod 2)` in arithmetic.
 :::
 
-:::theorem "endogenous_clocks" (lean := "Parallaxis.mutual_rigidity_dichotomy, Parallaxis.mutual_starvation_witness, Parallaxis.logical_reciprocity, Parallaxis.vacuumImmune_tfae") (uses := "mgsys_and_sync_dichotomy")
+:::theorem "endogenous_clocks" (lean := "Parallaxis.mutual_rigidity_dichotomy, Parallaxis.mutual_starvation_witness, Parallaxis.logical_reciprocity, Parallaxis.vacuumImmune_tfae, Headline.endogenous_mutual_clocking_and_vacuum_immunity") (uses := "mgsys_and_sync_dichotomy")
 Under endogenous mutual clocking of two single-clock systems, each side either
 stays 100% rigid (if the partner's clock vertex limits to `true`) or freezes
 at a finite snapshot (mutual starvation for two Gödel sentences); for bimodal
@@ -51,7 +51,7 @@ vacuums, universal immunity against all clock pairs is equivalent to surviving
 three minimal `Con(T)` probes.
 :::
 
-:::theorem "schism_and_heyting_parallax" (lean := "Parallaxis.Schism.holds_parity_nat, Parallaxis.Schism.infinite_clock_schism, Parallaxis.Heyting.parallaxFrame5_rulerLock, Parallaxis.Heyting.rulerLocked_bimodal_ignition, Parallaxis.Heyting.flat_heyting_card_chainChanges_le_two, Parallaxis.Heyting.sawtooth_shatters_interval_law, Parallaxis.Heyting.HFrame.crossed_iff_allTraces") (uses := "timewarp_interval_consensus")
+:::theorem "schism_and_heyting_parallax" (lean := "Parallaxis.Schism.holds_parity_nat, Parallaxis.Schism.infinite_clock_schism, Parallaxis.Heyting.parallaxFrame5_rulerLock, Parallaxis.Heyting.rulerLocked_bimodal_ignition, Parallaxis.Heyting.flat_heyting_card_chainChanges_le_two, Parallaxis.Heyting.sawtooth_shatters_interval_law, Parallaxis.Heyting.HFrame.crossed_iff_allTraces, Headline.quantified_schism_and_heyting_interval_dichotomy") (uses := "timewarp_interval_consensus")
 In two-variable quantified provability logic `QFm`, `parity` shatters
 infinite-clock consensus between `oddClock` and `evenPosClock`; on 2D
 Heyting–GL frames with `(□_i, □_c)`, ruler-locked frames still exhibit spatial

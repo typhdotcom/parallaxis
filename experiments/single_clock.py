@@ -15,9 +15,9 @@ Checks:
      stab(A) == s + |M_A| <= 2 * s, and Descent defect D_stab(A, B) >= 0;
    - below-base skip sets M subseteq range(s) have exact Descent defect D_stab == 0.
 3. Maintained negative controls (matching Parallaxis.Separations):
-   - D1 control (`singleSkipCtrl`): 1-clock on arbitrary skip sets Finset(Fin 3)
+   - Arbitrary-skip control (`singleSkipCtrl`): 1-clock on arbitrary skip sets Finset(Fin 3)
      gives stab = (1, 2, 1, 4) and Descent defect = -2 < 0.
-   - D2 control (`chainCtrl`): 3-vertex 1-clock chain with sound base vertex x2
+   - Elapsed-time control (`chainCtrl`): 3-vertex 1-clock chain with sound base vertex x2
      gives elapsed stab = 6 > 3 + 1 while activeChanges = 3 <= 4.
 4. Finite-clock (unsound-yet-consistent) hole catalysis (D_holes > 0) and rebound (< 0).
 """
@@ -140,7 +140,7 @@ def fmt_sys(n_verts, edges, nu):
 def check_negative_controls():
     max_levels = 16
 
-    # D1 Negative Control: 1-clock negative defect on arbitrary skip sets Finset(Fin 3)
+    # Negative control: 1-clock negative defect on arbitrary skip sets Finset(Fin 3)
     single_edges = [(0, 0, False, False)]
     single_nu = (True, False, False)
     stabs = {}
@@ -163,7 +163,7 @@ def check_negative_controls():
     )
     assert d_single == -2
 
-    # D2 Negative Control: 3-vertex 1-clock chain reaches elapsed stab = 6 > 3 + 1
+    # Negative control: 3-vertex 1-clock chain reaches elapsed stab = 6 > 3 + 1
     chain_edges = [(0, 0, False, False), (1, 0, False, True), (2, 1, False, True)]
     chain_nu = (True, True, True)
     base_vals = eval_base(3, chain_edges, chain_nu, max_levels)
@@ -179,11 +179,11 @@ def check_negative_controls():
 
     print("=== MAINTAINED SINGLE-CLOCK NEGATIVE CONTROLS ===")
     print(
-        f"  D1 control (singleSkipCtrl on arbitrary skip sets): "
+        f"  arbitrary-skip control (singleSkipCtrl on arbitrary skip sets): "
         f"stabs=(1, 2, 1, 4), D_stab={d_single} (1-clock already < 0!)"
     )
     print(
-        f"  D2 control (chainCtrl with sound axiom x2): "
+        f"  elapsed-time control (chainCtrl with sound axiom x2): "
         f"base stab={r_base['stab']}, ext elapsed stab={r_ext['stab']} > 3+1, "
         f"activeChanges={r_ext['active']} <= 3+1"
     )

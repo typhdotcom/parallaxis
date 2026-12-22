@@ -8,27 +8,27 @@ public import Parallaxis.Witnesses
 This module pairs exact single-clock negative controls with valid,
 same-domain, same-coordinate two-clock separations:
 
-1. **D1 Negative Control (`single_skip_negative_defect`)**: on arbitrary
+1. **Single-Clock Negative Control (`single_skip_negative_defect`)**: on arbitrary
    cofinite skip sets `Finset (Fin 3)`, even a 1-clock system (`singleSkipCtrl`)
    gives stabilization `(1, 2, 1, 4)` and `Descent.defect = -2 < 0`, because
    skipping `{0}` and `{1}` pulls the previously inactive skip `{2}` into the
    active window.
-2. **D1 Common-Domain Separation A (`bimodal_soundVert_negative_defect`)**:
+2. **Common-Domain Defect Separation A (`bimodal_soundVert_negative_defect`)**:
    on the lattice `Finset (SoundVertSync S)` of sound base-vertex axioms—the
    exact domain where 1-clock is proved `≥ 0` (`defect_stabField_nonneg`)—the
    4-vertex bimodal system `soundVertNegSys` (`s_sync = 3`) achieves
    `Descent.defect = -4 < 0`.
-3. **D1 Common-Domain Separation B (`bimodal_belowBase_negative_defect`)**:
+3. **Common-Domain Defect Separation B (`bimodal_belowBase_negative_defect`)**:
    on below-base skip sets `Finset (Fin s_sync)`—where 1-clock is an exact
    `Descent` valuation (`defect_belowBaseStabField_eq_zero`, defect `= 0`)—the
    3-vertex bimodal system `belowBaseNegSys` (`s_sync = 4`) achieves
    `Descent.defect = -9 < 0`.
-4. **D2 Negative Control (`chain_single_clock_elapsed_six`)**: on a 3-vertex
+4. **Elapsed-Time Negative Control (`chain_single_clock_elapsed_six`)**: on a 3-vertex
    single-clock chain (`s = 3`), promoting its own sound vertex `x2` (whose
    visibility is `skipClock {0, 1, 2}`) gives elapsed `stab = 6 > 3 + 1` with
    one clock (within the valid 1-clock ceilings `|V| + 1 + |M| = 7` and
    `2 * s = 6`), while intrinsic `activeChanges` stays `3 ≤ 3 + 1`.
-5. **D2 Schedule-Independent Separation (`grayCode_beats_oneClock_activeChanges`)**:
+5. **Schedule-Independent Active-Change Separation (`grayCode_beats_oneClock_activeChanges`)**:
    measured in `activeChanges`, *every* 1-clock system on `Fin 2` under *every*
    clock `W` satisfies `activeChanges ≤ 2 + 1 = 3` (`card_activeChanges_oneClock_le`),
    whereas the 2-vertex, 4-edge bimodal system `grayCodeSys` under `Con(T)`
@@ -40,7 +40,7 @@ same-domain, same-coordinate two-clock separations:
 
 namespace Parallaxis
 
-/-! ### D1 Negative Control: 1-Clock Negative Defect on Arbitrary Skip Sets -/
+/-! ### Negative Control: 1-Clock Negative Defect on Arbitrary Skip Sets -/
 
 /-- Single-clock 3-vertex system (`x0 <-> ~Box(x0)`, `x1, x2` constant) whose
 base stabilization is `1`. -/
@@ -51,7 +51,7 @@ def singleSkipCtrl : MSys (Fin 3) (Fin 1) Unit :=
 noncomputable def singleSkipField : Descent.ContextField (Finset (Fin 3)) ℤ :=
   fun M => (singleSkipCtrl.stabM (constClock (skipClock M)) : ℤ)
 
-/-- **D1 Negative Control.** Even a single-clock system produces a negative
+/-- **Arbitrary-Skip Negative Control.** Even a single-clock system produces a negative
 stabilization defect (`-2`) on arbitrary cofinite skip sets `Finset (Fin 3)`. -/
 theorem single_skip_negative_defect :
     singleSkipField {2} = 1 ∧
@@ -86,7 +86,7 @@ theorem single_skip_negative_defect :
   rw [hinf, hsup, hI, hA, hB, hU]
   norm_num
 
-/-! ### D1 Common-Domain Separation A: Sound Base-Vertex Axioms (`Finset (SoundVertSync S)`) -/
+/-! ### Common-Domain Defect Separation A: Sound Base-Vertex Axioms (`Finset (SoundVertSync S)`) -/
 
 /-- Vertices of a bimodal system `S` that are true in the synchronized base limit
 (`Box0 = Box1 = fullClock`). For single-clock systems this coincides with `SoundVert`. -/
@@ -218,7 +218,7 @@ private theorem bimodalAxiomClock_eq_bimodalClock {V E : Type*} [Fintype E] [Dec
   · rfl
   · exact h
 
-/-- **D1 Common-Domain Separation A (`Finset (SoundVertSync S)`).**
+/-- **Common-Domain Defect Separation A (`Finset (SoundVertSync S)`).**
 On the exact sound-base-vertex axiom domain where 1-clock satisfies
 `Descent.defect ≥ 0` (`MSys.defect_stabField_nonneg`), the bimodal system
 `soundVertNegSys` has stabilization `(5, 1, 1, 1)` on `({sv0}, {sv0, sv2},
@@ -265,7 +265,7 @@ theorem bimodal_soundVert_negative_defect :
   rw [hinf, hsup, hI, hA, hB, hU]
   norm_num
 
-/-! ### D1 Common-Domain Separation B: Below-Base Skip Sets (`Finset (Fin s_sync)`) -/
+/-! ### Common-Domain Defect Separation B: Below-Base Skip Sets (`Finset (Fin s_sync)`) -/
 
 /-- Bimodal clock family skipping only levels in `M : Finset (Fin s)` strictly below `s`. -/
 def belowBimodalClock {s : ℕ} (M : Finset (Fin s)) : Bool → Clock
@@ -290,7 +290,7 @@ def belowBaseNegSys : MSys (Fin 3) (Fin 8) Bool :=
       (2, 2, false, false, true) ]
     (fun | 0 => true | 1 => false | 2 => true)
 
-/-- **D1 Common-Domain Separation B (`Finset (Fin s_sync)`).**
+/-- **Common-Domain Defect Separation B (`Finset (Fin s_sync)`).**
 `belowBaseNegSys` has synchronized base stabilization `s_sync = 4`. On the
 strictly below-base skip lattice `Finset (Fin 4)`—where every 1-clock system
 is an exact valuation (`MSys.defect_belowBaseStabField_eq_zero`, defect `= 0`)—
@@ -332,7 +332,7 @@ theorem bimodal_belowBase_negative_defect :
   rw [hinf, hsup, hI, hA, hB, hU]
   norm_num
 
-/-! ### D2 Negative Control: Single-Clock Sound Chain Reaches Elapsed `stab = 6 > 3 + 1` -/
+/-! ### Elapsed-Time Negative Control: Single-Clock Sound Chain Reaches Elapsed `stab = 6 > 3 + 1` -/
 
 /-- 3-vertex single-clock chain with base trace `000, 100, 110, 111, ...` (`stab = 3`). -/
 def chainCtrl : MSys (Fin 3) (Fin 3) Unit :=
@@ -349,7 +349,7 @@ theorem chainCtrl_base_cert :
 theorem chainCtrl_lim2 : chainCtrl.limit (constClock fullClock) 2 = true := by
   rw [MSys.limit_eq_of_cert _ _ chainCtrl_base_cert]; decide
 
-/-- **D2 Negative Control.** Promoting the sound base vertex `x2` of `chainCtrl`
+/-- **Elapsed-Time Negative Control.** Promoting the sound base vertex `x2` of `chainCtrl`
 to an axiom yields `skipClock {0, 1, 2}` and elapsed stabilization `6 > 3 + 1`
 using a *single* clock (matching `stab_axiomClock_le`: `6 ≤ 2 * 3`), while its
 intrinsic active state-change count remains `3 ≤ 3 + 1`. -/
@@ -391,7 +391,7 @@ theorem chain_single_clock_elapsed_six :
       (by decide) (by decide) (by decide)
   refine ⟨hs0, hvis, hs6, by decide⟩
 
-/-! ### D2 True Multi-Clock Separation: Schedule-Independent `activeChanges` -/
+/-! ### True Multi-Clock Separation: Schedule-Independent `activeChanges` -/
 
 /-- 2-vertex, 4-edge bimodal Gray-code system:
 - `x0 <-> ~(Box1(x1) & ~Box1(~x0))`
@@ -404,7 +404,7 @@ def grayCodeSys : MSys (Fin 2) (Fin 4) Bool :=
       (1, 0, true,  true,  false) ]
     (fun | 0 => true | 1 => false)
 
-/-- **D2 Schedule-Independent Multi-Clock Separation.**
+/-- **Schedule-Independent Multi-Clock Separation.**
 On `Fin 2`, *every* single-clock system under *every* clock `W` satisfies
 `activeChanges ≤ 2 + 1 = 3` (`MSys.card_activeChanges_oneClock_le`), whereas
 `grayCodeSys` under `bimodalClock {0}` (`Con(T)`) cycles through all four

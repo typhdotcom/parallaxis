@@ -26,7 +26,7 @@ quantum holographic clocks from classical majority clocks:
      `happyPoly a := ∑_{|S| ≥ 4} ∏_{i ∈ S} a_i ∏_{j ∉ S} (1 - a_j) + (1/4) ∑_{|S| = 3} ...`.
 
 2. **Arbitrary-Depth Radial HaPPY Trees, 125-Clock Simultaneous Three-Zone Stratification,
-   Inward Migration, and D12 Wire Marginals (`happyTreeChannel`, `happyTreeChannel_exact`,
+   Inward Migration, and Internal Wire Marginals (`happyTreeChannel`, `happyTreeChannel_exact`,
    `radial125_simultaneous_three_zones`, `radial125_horizon_migration`,
    `happyV_site_marginal_uniform`)**:
    - Proves exact closed-form radial contraction at every depth `L : ℕ`.
@@ -35,7 +35,7 @@ quantum holographic clocks from classical majority clocks:
      exact `conjMap 1`, exact `(1/4) • conjMap K + (3/4) • D` (non-pure Choi state), and
      exact `conjMap K`, and proves exact inward horizon migration to
      `(37/64) • conjMap K + (27/64) • D` when a second outer sector freezes.
-   - Proves the D12 internal-wire marginal theorem: for *every* logical density matrix `ρ`
+   - Proves the internal-wire marginal theorem: for *every* logical density matrix `ρ`
      and every site `j : Fin 5`, the single-site reduced state of `happyV * ρ * happyVᴴ`
      is identically `Density.uniform Bool` (`I/2`).
 
@@ -85,20 +85,6 @@ open scoped Matrix BigOperators Kronecker
 /-! ### Section 1: 5-Qubit Tensor-Channel Algebra and Exact 243-Pattern Cone Closure -/
 
 section TensorChannel5
-
-/-- Exact 5-qubit tensor product of five single-qubit linear maps on `Matrix Bool Bool ℂ`. -/
-def tensorChannel5 (Φ : Fin 5 → Matrix Bool Bool ℂ →ₗ[ℂ] Matrix Bool Bool ℂ) :
-    Matrix (Fin 5 → Bool) (Fin 5 → Bool) ℂ →ₗ[ℂ] Matrix (Fin 5 → Bool) (Fin 5 → Bool) ℂ where
-  toFun X := Matrix.of fun x y =>
-    ∑ u : Fin 5 → Bool, ∑ v : Fin 5 → Bool,
-      X u v * ∏ i : Fin 5, Φ i (unitMat (u i) (v i)) (x i) (y i)
-  map_add' X Y := by
-    ext x y
-    simp only [Matrix.of_apply, Matrix.add_apply, add_mul, Finset.sum_add_distrib]
-  map_smul' c X := by
-    ext x y
-    simp only [Matrix.of_apply, Matrix.smul_apply, smul_eq_mul, RingHom.id_apply,
-      mul_assoc, Finset.mul_sum]
 
 private theorem matrix_eq_sum_unitMat (X : Matrix Bool Bool ℂ) :
     X = ∑ a : Bool, ∑ b : Bool, X a b • unitMat a b := by
@@ -222,12 +208,7 @@ theorem tensorChannel5_sum_smul {ι : Type} [Fintype ι]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => by ring
 
-/-- Exact single-layer `[[5,1,3]]` HaPPY RG step on 5 child single-qubit channels. -/
-noncomputable def happyBulkStep
-    (Φ : Fin 5 → Matrix Bool Bool ℂ →ₗ[ℂ] Matrix Bool Bool ℂ) :
-    Matrix Bool Bool ℂ →ₗ[ℂ] Matrix Bool Bool ℂ :=
-  inducedLogicalChannel happyV happyRecovery (tensorChannel5 Φ)
-
+/-- On five unitary/conjugation child channels, `happyBulkStep` expands into 16 Kraus conjugations. -/
 theorem happyBulkStep_conjMap (M : Fin 5 → Matrix Bool Bool ℂ) :
     happyBulkStep (fun i => conjMap (M i)) =
       ∑ α : Fin 16, conjMap (happyVᴴ * (happyError α)ᴴ * tensorN M * happyV) := by
@@ -2477,11 +2458,6 @@ noncomputable def happyPoly (a : Fin 5 → ℝ) : ℝ :=
       (∏ i ∈ S, a i) * ∏ j ∈ Sᶜ, (1 - a j)
 
 /-- A 3-channel simplex combination `a • conjMap K + b • conjMap 1 + (1 - a - b) • D`. -/
-noncomputable def simplexChan (a b : ℝ) :
-    Matrix Bool Bool ℂ →ₗ[ℂ] Matrix Bool Bool ℂ :=
-  (a : ℂ) • conjMap cliffordK + (b : ℂ) • conjMap (1 : Matrix Bool Bool ℂ) +
-    ((1 - a - b : ℝ) : ℂ) • depolChannel Bool
-
 private theorem sum_indicator_weight (a b : Fin 5 → ℝ) (k : Fin 3)
     (S : Finset (Fin 5)) :
     let w : Fin 5 → Fin 3 → ℂ := fun i r =>
@@ -2688,7 +2664,7 @@ theorem happyBulkStep_cone_closed (a b : Fin 5 → ℝ) :
 
 end TensorChannel5
 
-/-! ### Section 2: Arbitrary-Depth Radial HaPPY Trees, 125-Clock Stratification, and D12 Marginals -/
+/-! ### Section 2: Arbitrary-Depth Radial HaPPY Trees, 125-Clock Stratification, and Wire Marginals -/
 
 section RadialTree
 
@@ -2993,21 +2969,6 @@ private theorem simplexChan_zero_right_choi_not_pure (a : ℝ) (ha0 : 0 ≤ a) (
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => by ring
 
-/-- A boundary clock-freeze pattern on a depth-`L` 5-ary radial HaPPY tree (`5^L` boundary clocks).
-At depth `0`, `true` denotes a frozen boundary clock (`conjMap 1`) and `false` denotes
-an active ticking clock (`conjMap cliffordK`). -/
-def BoundaryTree : ℕ → Type
-  | 0 => Bool
-  | L + 1 => Fin 5 → BoundaryTree L
-
-/-- Exact recursive channel of a depth-`L` radial HaPPY tree obtained by iterated
-`[[5,1,3]]` tensor-channel contraction (`happyBulkStep`) from the `5^L` boundary leaves. -/
-noncomputable def happyTreeChannel : (L : ℕ) → BoundaryTree L →
-    (Matrix Bool Bool ℂ →ₗ[ℂ] Matrix Bool Bool ℂ)
-  | 0, true => conjMap (1 : Matrix Bool Bool ℂ)
-  | 0, false => conjMap cliffordK
-  | L + 1, T => happyBulkStep fun i => happyTreeChannel L (T i)
-
 /-- Exact recursive tick coefficient `a(T)` of a depth-`L` radial HaPPY tree. -/
 noncomputable def treeTickCoeff : (L : ℕ) → BoundaryTree L → ℝ
   | 0, true => 0
@@ -3266,7 +3227,7 @@ theorem radial125_horizon_migration :
   exact ⟨hmig, happyTreeChannel_preserves_uniform 3 patMigrated, hmig_not_pure,
     hsep.1, hsep.2.1, hsep.2.2.2.1, hsep.2.2.2.2.1⟩
 
-/-! #### D12 Single-Site Internal-Wire Marginal Theorem for `[[5,1,3]]` -/
+/-! #### Single-Site Internal-Wire Marginal Theorem for `[[5,1,3]]` -/
 
 /-- Single-qubit reduced matrix on physical site `j : Fin 5` obtained by tracing out the
 other four qubits of a 5-qubit operator `σ`. -/
@@ -3343,7 +3304,7 @@ private theorem trace_singleSite_op_mul (j : Fin 5) (P : Matrix Bool Bool ℂ)
   refine Finset.sum_congr rfl fun x _ => ?_
   simp [e]
 
-/-- **D12 Internal-Wire Marginal Theorem for `[[5,1,3]]`.**
+/-- **Internal-Wire Marginal Theorem for `[[5,1,3]]`.**
 For *every* logical density matrix `ρ : Density Bool` and *every* physical site `j : Fin 5`,
 the single-site reduced state of the encoded 5-qubit state `happyV * ρ.val * happyVᴴ` on site `j`
 is identically the maximally mixed state `Density.uniform Bool` (`I / 2`). -/
@@ -3421,15 +3382,6 @@ end RadialTree
 /-! ### Section 3: Exact Infinite-Depth RG Phase Diagram (`happyRG` vs. `maj5RG`) -/
 
 section RGPhaseDiagram
-
-/-- Exact homogeneous `[[5,1,3]]` HaPPY RG polynomial `x ↦ (5/2) x³ - (3/2) x⁵`. -/
-noncomputable def happyRG (x : ℝ) : ℝ := (5 / 2 : ℝ) * x ^ 3 - (3 / 2 : ℝ) * x ^ 5
-
-/-- Exact homogeneous 5-clock classical majority RG polynomial `x ↦ x³(10 - 15x + 6x²)`. -/
-noncomputable def maj5RG (x : ℝ) : ℝ := x ^ 3 * (10 - 15 * x + 6 * x ^ 2)
-
-/-- Exact unstable critical threshold `x_* = √(2/3)` of the `[[5,1,3]]` HaPPY RG flow. -/
-noncomputable def happyCritical : ℝ := Real.sqrt (2 / 3)
 
 /-- On homogeneous inputs `fun _ => x`, the 5-linear `[[5,1,3]]` HaPPY polynomial collapses
 identically to `happyRG x = (5/2) x³ - (3/2) x⁵`. -/
@@ -3822,33 +3774,11 @@ end RGPhaseDiagram
 
 section BernoulliEnsemble
 
-/-- Canonical `DecidableEq` instance on depth-`L` radial boundary trees. -/
-instance instDecidableEqBoundaryTree : ∀ L : ℕ, DecidableEq (BoundaryTree L)
-  | 0 => inferInstanceAs (DecidableEq Bool)
-  | L + 1 =>
-    letI := instDecidableEqBoundaryTree L
-    inferInstanceAs (DecidableEq (Fin 5 → BoundaryTree L))
-
-/-- Canonical `Fintype` instance on depth-`L` radial boundary trees (`2^(5^L)` patterns). -/
-instance instFintypeBoundaryTree : ∀ L : ℕ, Fintype (BoundaryTree L)
-  | 0 => inferInstanceAs (Fintype Bool)
-  | L + 1 =>
-    letI := instFintypeBoundaryTree L
-    inferInstanceAs (Fintype (Fin 5 → BoundaryTree L))
-
 /-- Value (`true` = frozen, `false` = active tick) of the leaf at address `addr : Fin L → Fin 5`
 in a depth-`L` boundary tree `T`. -/
 def leafAt : (L : ℕ) → BoundaryTree L → (Fin L → Fin 5) → Bool
   | 0, b, _ => b
   | L + 1, T, addr => leafAt L (T (addr 0)) (fun k => addr k.succ)
-
-/-- Explicit finite independent Bernoulli(`p`) product weight on a depth-`L` radial boundary tree:
-each of the `5^L` leaves is independently frozen (`true`) with weight `p` and ticking (`false`)
-with weight `1 - p`. -/
-def bernoulliTreeWeight (p : ℝ) : (L : ℕ) → BoundaryTree L → ℝ
-  | 0, true => p
-  | 0, false => 1 - p
-  | L + 1, T => ∏ i : Fin 5, bernoulliTreeWeight p L (T i)
 
 /-- Every independent Bernoulli(`p`) tree weight is nonnegative for `0 ≤ p ≤ 1`. -/
 theorem bernoulliTreeWeight_nonneg (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
@@ -3907,13 +3837,6 @@ theorem bernoulliTreeWeight_leaf_marginal (p : ℝ) :
       simp only [g, hi, ↓reduceIte]
       exact bernoulliTreeWeight_sum_one p L
     · intro h; exact absurd (Finset.mem_univ i₀) h
-
-/-- Ensemble-averaged bulk channel of a depth-`L` radial HaPPY tree under independent
-Bernoulli(`p`) boundary freezes, defined directly as the finite weighted sum of the
-deterministic channels `happyTreeChannel L T` over all `T : BoundaryTree L`. -/
-noncomputable def iidHappyTreeChannel (p : ℝ) (L : ℕ) :
-    Matrix Bool Bool ℂ →ₗ[ℂ] Matrix Bool Bool ℂ :=
-  ∑ T : BoundaryTree L, ((bernoulliTreeWeight p L T : ℝ) : ℂ) • happyTreeChannel L T
 
 /-- **Exact Independent-Tree Factorization.**
 From product independence of `bernoulliTreeWeight` and 5-linearity of `happyBulkStep`

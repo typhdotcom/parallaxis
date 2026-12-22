@@ -5,6 +5,7 @@ public import Anamnesis.Entropy
 public import Anamnesis.Marginal
 public import Anamnesis.Pure
 public import Anamnesis.State
+public import Parallaxis.QuantumDefs
 public import Parallaxis.QuantumGap
 
 /-!
@@ -24,12 +25,12 @@ quantum-information library (`Anamnesis.Density`, `Anamnesis.IsChannel`,
      hence zero Choi von Neumann entropy (`vonNeumannEntropy (choiState ...) = 0`).
 2. **Universal Depolarizing Control (`depolChannel`, `depolChannel_preserves_uniform`,
    `choiState_depolChannel`, `depolChannel_choiState_ne_unitary`)**:
-   - Formalizes the D12 discriminating control in every dimension `d ≥ 2`: the
+   - Formalizes the depolarizing discriminating control in every dimension `d ≥ 2`: the
      completely depolarizing channel `depolChannel ι` preserves the maximally mixed
      marginal `Density.uniform ι` identically, yet its Choi state is
      `Density.uniform (ι × ι)`, which is never pure and therefore differs from
      `choiState (conjMap U)` for *every* unitary `U`.
-3. **Exact 3-Qutrit ADH Code, Reference Decoupling, and Transported D10 Control
+3. **Exact 3-Qutrit ADH Code, Reference Decoupling, and Transported Unrecoverable Control
    (`adhV_isometry`, `adhV_logicalX`, `adh_refDecoupled_all_sites`,
    `adh_site2_marginal_uniform`, `unrecV_isometry`, `unrecV_refSite2_eq_bell`,
    `unrecV_active_pair_blind`, `d10Transport_conj_adhFullTick`,
@@ -46,7 +47,7 @@ quantum-information library (`Anamnesis.Density`, `Anamnesis.IsChannel`,
    - Builds the canonical computational-basis site-2 encoder `unrecV` (`|i⟩ ↦ |0,0,i⟩`)
      and transports it by the explicit local unitary `d10Transport = I ⊗ d10W1 ⊗ d10W2`
      (which maps `(adhU0, adhU1, adhU2)` to `(Z3, Z3, X3)`) to construct the exact
-     fixed-tick D10 negative control `d10ControlV`: isometric, intertwining the
+     fixed-tick unrecoverable negative control `d10ControlV`: isometric, intertwining the
      exact production ADH factors `adhFullTick * d10ControlV = d10ControlV * qutritX`,
      active-pair blind for all logical densities, matching the logical-`X` target
      on `{0, 1}` after the partial tick `adhPartialTick = adhU0 ⊗ adhU1 ⊗ I` for
@@ -144,10 +145,6 @@ theorem traceRight_bellState (ι : Type) [Fintype ι] [DecidableEq ι] [Nonempty
     have : ¬(i = j ∧ i' = j) := fun ⟨h1, h2⟩ => h (h1.trans h2.symm)
     simp [this]
 
-/-- Matrix unit `E_{i, i'}` with `1` at `(i, i')` and `0` elsewhere. -/
-def unitMat (i i' : ι) : Matrix ι ι ℂ :=
-  Matrix.of fun b b' => if b = i ∧ b' = i' then 1 else 0
-
 theorem eq_sum_unitMat (M : Matrix ι ι ℂ) :
     M = ∑ i : ι, ∑ i' : ι, M i i' • unitMat i i' := by
   ext a b
@@ -243,12 +240,7 @@ theorem vonNeumannEntropy_choiState_isometry [Nonempty ι]
     vonNeumannEntropy (choiState (conjMap V) (isChannel_conjMap_of_isometry V hV)) = 0 :=
   vonNeumannEntropy_of_isPure _ (choiState_conjMap_isPure V hV)
 
-/-! ### Section 2: Completely Depolarizing Channel & D12 Universal Separation -/
-
-/-- Completely depolarizing channel `D(X) = Tr(X) • (|ι|⁻¹ • I)` on `ι`. -/
-noncomputable def depolChannel (ι : Type) [Fintype ι] [DecidableEq ι] [Nonempty ι] :
-    Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ :=
-  traceSupplement (1 : Matrix ι ι ℂ) (Density.uniform ι).val
+/-! ### Section 2: Completely Depolarizing Channel & Universal Separation -/
 
 theorem isChannel_depolChannel (ι : Type) [Fintype ι] [DecidableEq ι] [Nonempty ι] :
     IsChannel (depolChannel ι) where
@@ -299,7 +291,7 @@ theorem not_isPure_uniform (ι : Type) [Fintype ι] [DecidableEq ι] [Nonempty �
   have hnat : Fintype.card ι = 1 := by exact_mod_cast hc1
   omega
 
-/-- **Universal D12 Discriminating Separation.**
+/-- **Universal Depolarizing Separation.**
 In every dimension `|ι| ≥ 2`, `depolChannel ι` preserves the maximally mixed
 marginal `Density.uniform ι` identically, yet its Choi state differs from
 `choiState (conjMap U)` (and hence `depolChannel ι ≠ conjMap U`) for *every*
@@ -331,7 +323,7 @@ theorem depolChannel_choiState_ne_isometry (ι : Type) [Fintype ι] [DecidableEq
 
 end Choi
 
-/-! ### Section 3: Exact 3-Qutrit ADH Code, Reference Decoupling, and D10 Control -/
+/-! ### Section 3: Exact 3-Qutrit ADH Code, Reference Decoupling, and Unrecoverable Control -/
 
 section ADH
 
@@ -456,7 +448,7 @@ private lemma fin3_site2_unique (a b c i : Fin 3) :
     (a + b + c = 0 ∧ b - a = i) ↔ a = i + c ∧ b = c - i := by
   fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases i <;> decide
 
-/-- **ADH Reference Decoupling on All Three Sites (ADH eq. 19, D10).**
+/-- **ADH Reference Decoupling on All Three Sites (ADH eq. 19).**
 For every erased site `E ∈ {0, 1, 2}`, the reference-erasure marginal of the
 3-qutrit ADH encoder factors identically as `(I/3) ⊗ (I/3)`. -/
 theorem adh_refDecoupled_all_sites :
@@ -628,7 +620,7 @@ theorem adh_site2_marginal_uniform (ρ : Density (Fin 3)) :
   · simp [hcc]
 
 /-- Canonical computational-basis site-2 encoder (`|i⟩ ↦ |0, 0, i⟩`) used as the
-building block for the local-unitary-transported D10 negative control `d10ControlV`.
+building block for the local-unitary-transported negative control `d10ControlV`.
 Stores all logical qutrit data on site 2: isometric, active-pair blind (`{0, 1}`
 marginal is always `|0, 0⟩⟨0, 0|`), and fails reference decoupling on site 2. -/
 def unrecV : Matrix Qutrit3 (Fin 3) ℂ :=
@@ -683,7 +675,7 @@ theorem unrecV_active_pair_blind (ρ : Density (Fin 3)) :
   fin_cases a <;> fin_cases b <;> fin_cases a' <;> fin_cases b' <;>
     simp [Fin.sum_univ_three, htr]
 
-/-! #### Production ADH Physical Tick & Local-Basis Transported D10 Negative Control -/
+/-! #### Production ADH Physical Tick & Local-Basis Transported Unrecoverable Control -/
 
 /-- Primitive cube root of unity `ω = exp(2πi / 3)`. -/
 noncomputable def omega3 : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
@@ -895,7 +887,7 @@ noncomputable def d10W2 : Matrix (Fin 3) (Fin 3) ℂ :=
 noncomputable def d10Transport : Matrix Qutrit3 Qutrit3 ℂ :=
   (1 : Matrix (Fin 3) (Fin 3) ℂ) ⊗ₖ (d10W1 ⊗ₖ d10W2)
 
-/-- **Formal D10 Unrecoverable Negative-Control Encoder.**
+/-- **Unrecoverable Negative-Control Encoder.**
 Transported from `unrecV` by `d10Transport = I3 ⊗ d10W1 ⊗ d10W2`, matching the
 production `build_unrecoverable_adh_control` encoder: isometric, compatible with
 the exact production ADH physical tick `adhFullTick = Z3 ⊗ (X3 Z3) ⊗ (X3² Z3)`
@@ -973,7 +965,7 @@ theorem d10Transport_conj_adhFullTick :
       Matrix.conjTranspose_one, ← Matrix.mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one,
       hw1, d10W2_unitary.1]
 
-/-- **D10 Control Isometry (`d10ControlVᴴ * d10ControlV = 1`).** -/
+/-- **Unrecoverable Control Isometry (`d10ControlVᴴ * d10ControlV = 1`).** -/
 theorem d10ControlV_isometry : d10ControlVᴴ * d10ControlV = 1 := by
   calc d10ControlVᴴ * d10ControlV
       = unrecVᴴ * (d10Transportᴴ * d10Transport) * unrecV := by
@@ -997,7 +989,7 @@ private lemma unrecV_transported_partialTick :
   simp only [Matrix.kronecker_apply, qutritZ, unrecV, Matrix.of_apply, Matrix.one_apply]
   fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases j <;> simp [Fin.sum_univ_three]
 
-/-- **D10 Control Full-Product Logical-`X` Intertwining (D13).**
+/-- **Unrecoverable Control Full-Product Logical-`X` Intertwining.**
 Using the exact production ADH physical tick `adhFullTick = Z3 ⊗ (X3 Z3) ⊗ (X3² Z3)`,
 `adhFullTick * d10ControlV = d10ControlV * qutritX`. -/
 theorem d10ControlV_logicalX : adhFullTick * d10ControlV = d10ControlV * qutritX := by
@@ -1053,7 +1045,7 @@ private lemma d10ControlV_apply (a b c i : Fin 3) :
     simp [ha']
   · intro h0; exact absurd (Finset.mem_univ _) h0
 
-/-- **D10 Control All-Input Active-Pair Blindness (D13).**
+/-- **Unrecoverable Control All-Input Active-Pair Blindness.**
 For EVERY logical density `ρ : Density (Fin 3)`, the active-pair `{0, 1}` marginal of
 `conjMap d10ControlV ρ.val` is the fixed pure product state
 `conjMap (I3 ⊗ d10W1) |0, 0⟩⟨0, 0|`, independent of `ρ`. -/
@@ -1112,7 +1104,7 @@ theorem d10ControlV_active_pair_blind (ρ : Density (Fin 3)) :
     · intro hi; exact absurd (Finset.mem_univ _) hi
   rw [hsum, mul_one]
 
-/-- **D10 Control Active-Pair Partial-Tick Agreement (D13).**
+/-- **Unrecoverable Control Active-Pair Partial-Tick Agreement.**
 For EVERY logical density `ρ : Density (Fin 3)`, applying the fixed partial physical
 tick `adhPartialTick = adhU0 ⊗ adhU1 ⊗ I3` (site 2 frozen) to `d10ControlV` produces
 the exact same `{0, 1}` reduced density matrix as the encoded logical-`X` target
@@ -1160,7 +1152,7 @@ private lemma conjMap_one_kronecker_d10W2_bellState (i c i' c' : Fin 3) :
     · simp [Matrix.one_apply, h1]
   · intro hi'; exact absurd (Finset.mem_univ _) hi'
 
-/-- **D10 Control Site-2 Reference Marginal Is the Transported Bell State (D13).**
+/-- **Unrecoverable Control Site-2 Reference Marginal Is the Transported Bell State.**
 Tracing out `{0, 1}` on the reference-encoded state for `d10ControlV` leaves the
 pure maximally entangled state `conjMap (I3 ⊗ d10W2) (bellState (Fin 3))`. -/
 theorem d10ControlV_refSite2_eq_transported_bell :
@@ -1190,7 +1182,7 @@ theorem d10ControlV_refSite2_eq_transported_bell :
     simp [ha]
   · intro h0; exact absurd (Finset.mem_univ _) h0
 
-/-- **D10 Control Reference-Decoupling Failure on Site 2 (D13).**
+/-- **Unrecoverable Control Reference-Decoupling Failure on Site 2.**
 `d10ControlV` provably violates ADH eq. 19 reference decoupling when site 2 is erased. -/
 theorem d10ControlV_not_refDecoupled_site2 :
     refSite2Marginal d10ControlV d10ControlV_isometry ≠
@@ -1211,14 +1203,6 @@ end ADH
 section Hierarchical
 
 variable {ιLog ιPhys : Type} [Fintype ιLog] [DecidableEq ιLog] [Fintype ιPhys] [DecidableEq ιPhys]
-
-/-- Induced logical channel `N_log(σ) = Vᴴ · R(Φ_phys(V σ Vᴴ)) · V` of a block code
-with encoder `V`, physical noise/clock channel `Φ_phys`, and recovery channel `R`. -/
-def inducedLogicalChannel
-    (V : Matrix ιPhys ιLog ℂ)
-    (R Φ_phys : Matrix ιPhys ιPhys ℂ →ₗ[ℂ] Matrix ιPhys ιPhys ℂ) :
-    Matrix ιLog ιLog ℂ →ₗ[ℂ] Matrix ιLog ιLog ℂ :=
-  conjMap Vᴴ ∘ₗ R ∘ₗ Φ_phys ∘ₗ conjMap V
 
 omit [DecidableEq ιPhys] in
 /-- **Exact CPTP Closure of Hierarchical Contraction.**
@@ -1268,7 +1252,7 @@ theorem inducedLogicalChannel_eq_conjMap_of_recovery
       _ = U * X * Uᴴ := by rw [hV, Matrix.one_mul, Matrix.mul_one]
   rw [hsimp]
 
-/-- **Three-Zone Radial Channel Separation (Formal D12 Capstone).**
+/-- **Three-Zone Radial Channel Separation.**
 Let `Φ_freeze = conjMap 1`, `Φ_tick = conjMap U` (for any non-scalar unitary `U`
 with `conjMap U ≠ conjMap 1`), and `Φ_horizon` be any channel whose Choi state is
 not pure (`¬ IsPure (choiState Φ_horizon hH)`, e.g., a stretched-horizon Quantum

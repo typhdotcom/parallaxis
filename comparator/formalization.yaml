@@ -13,7 +13,7 @@ sources:
   - title: Quantum Clock Error Correction and Radial HaPPY RG Flow
     id: docs/quantum-clock-correction.md
 status:
-  scope: The solutions to comparator/Challenge.lean relative to Parallaxis.Basic, Anamnesis.State, Anamnesis.Channel, and Mathlib
+  scope: The solutions to comparator/Challenge.lean relative to Parallaxis.Basic, Parallaxis.HeytingDefs, Parallaxis.QuantumDefs, Parallaxis.SchismDefs, Anamnesis.State, Anamnesis.Channel, and Mathlib
   axioms: [propext, Classical.choice, Quot.sound]
 automation:
   description: AI-assisted formalization and documentation

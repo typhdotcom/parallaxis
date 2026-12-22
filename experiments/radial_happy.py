@@ -646,7 +646,7 @@ def run_3layer_radial_happy(channel_fn: ChannelFn | None = None) -> dict[str, ob
     ov_mid_tree = rho_fidelity_pure(rho_mid_tree_out, c_init)
     f_core_tree_ev = rho_fidelity_pure(rho_core_tree_out, K_l3 @ c_init)
 
-    # Assert D12 counterexample: both internal shells stay I/2 (entropy ln 2, overlap 0.5)
+    # Assert marginal-blindness counterexample: both internal shells stay I/2 (entropy ln 2, overlap 0.5)
     # despite distinct channel phases (identity vs. non-unitary horizon)
     require(
         abs(s_outer_tree - math.log(2)) <= TOL and abs(s_mid_tree - math.log(2)) <= TOL,
@@ -746,7 +746,7 @@ def run_3layer_radial_happy(channel_fn: ChannelFn | None = None) -> dict[str, ob
         f"{s_core_tree:>11.6f} | {probe_r0_core[1]:>11.6f} | {probe_r0_core[2]:>13.6f}"
     )
     print(
-        "    -> D12 counterexample verified: actual encoded-tree wire marginals are I/2 "
+        "    -> Marginal counterexample verified: actual encoded-tree wire marginals are I/2 "
         "(S = ln 2 = 0.693147, overlap = 0.5) at both r=2 and r=1; channel Choi certificates "
         "(Table 3A) separate exact freeze from the non-unitary stretched horizon."
     )
@@ -898,7 +898,7 @@ def run_fault_detection_tests() -> None:
         f"  [PASS] Valid-CPTP wrong-dynamics channel rejected by 2-layer check: {depol_msg}"
     )
 
-    # 4. D12 discriminating control: qubit depolarizing channel D(sigma) = Tr(sigma) I/2
+    # 4. Depolarizing discriminating control: qubit depolarizing channel D(sigma) = Tr(sigma) I/2
     #    preserves the tree marginal I/2 identically, yet MUST fail coherent-freeze (I)
     #    and coherent-tick (K_l1) full-channel certificates!
     depol_qubit_kraus = [0.5 * P for P in (I2, X, Y, Z)]
@@ -928,7 +928,7 @@ def run_fault_detection_tests() -> None:
         f"Coherent-tick certificate failed to reject I/2-preserving depolarizer: {tick_reject_msg!r}",
     )
     print(
-        f"  [PASS] D12 control: depolarizing channel preserves I/2 (dev={depol_marg_dev:.2e}, S=ln 2) "
+        f"  [PASS] Depolarizing control: depolarizing channel preserves I/2 (dev={depol_marg_dev:.2e}, S=ln 2) "
         f"yet fails both coherent freeze ({freeze_reject_msg}) and tick ({tick_reject_msg})"
     )
 

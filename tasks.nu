@@ -47,9 +47,10 @@ def "main radial" [] {
     uv run experiments/radial_happy.py
 }
 
-# Evaluate the flake, run its checks, and audit axioms
+# Evaluate the flake, build the Lean targets, and audit axioms
 def "main check" [] {
     nix flake check
+    lake build Parallaxis comparator.Solution --wfail
     main axioms
 }
 

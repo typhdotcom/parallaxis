@@ -6,6 +6,9 @@
   "theorem_names": [
     "Headline.interval_law_timewarp_and_consensus",
     "Headline.mgsys_sharp_ceiling_and_sync_dichotomy",
+    "Headline.cycle_repair_optimum_and_period_floor",
+    "Headline.endogenous_mutual_clocking_and_vacuum_immunity",
+    "Headline.quantified_schism_and_heyting_interval_dichotomy",
     "Headline.operational_quantum_singleton_and_gap",
     "Headline.happy513_rg_three_phases"
   ]

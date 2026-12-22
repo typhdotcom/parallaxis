@@ -3,6 +3,7 @@ version = "0.3.0"
 description = "Multi-clock provability dynamics and Descent defects over theory extensions."
 keywords = ["math", "provability-logic", "modal-logic", "lattice-theory"]
 license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
 defaultTargets = ["Parallaxis"]
 
 [leanOptions]
@@ -18,17 +19,17 @@ rev = "v4.37.0-rc1"
 [[require]]
 name = "descent"
 git = "https://github.com/typhdotcom/descent"
-rev = "e2fa30fffa745e1bd88616eeeac9ef9110f00feb"
+rev = "a1c086ea4f8886ae5cbe77c537f5dc104aba1fa0"
 
 [[require]]
 name = "incomplete"
 git = "https://github.com/typhdotcom/incomplete"
-rev = "7665fdac2de713d72e50d8b30c6109c6dcd1b609"
+rev = "d2364e8a4857a54ebf377fe253002b0865e5da93"
 
 [[require]]
 name = "anamnesis"
-git = "https://git.typh.com/typh/anamnesis.git"
-rev = "2c11d7700fbc4ec55f2b6e7b1527298439ec1cb7"
+git = "https://github.com/typhdotcom/anamnesis"
+rev = "895f05f547ef41002a4669190d9216a02474c0b0"
 
 [[lean_lib]]
 name = "Parallaxis"

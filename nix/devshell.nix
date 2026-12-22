@@ -22,6 +22,7 @@
           pkgs.curl
           pkgs.nushell
           pkgs.python3
+          pkgs.uv
         ];
 
         shellHook = ''

@@ -452,23 +452,6 @@ end NoCloning
 
 section Rep3Separation
 
-/-- Single-qubit Pauli `X` on `Bool`. -/
-def pauliX : Matrix Bool Bool ℂ :=
-  Matrix.of fun a b => if a = !b then 1 else 0
-
-/-- Single-qubit Pauli `Y` on `Bool`. -/
-def pauliY : Matrix Bool Bool ℂ :=
-  Matrix.of fun a b => if a = !b then (if b then -Complex.I else Complex.I) else 0
-
-/-- Single-qubit Pauli `Z` on `Bool`. -/
-def pauliZ : Matrix Bool Bool ℂ :=
-  Matrix.of fun a b => if a = b then (if a then -1 else 1) else 0
-
-/-- `n`-qubit tensor product `⨂_{i : Fin n} M i` on `Fin n → Bool`. -/
-def tensorN {n : ℕ} (M : Fin n → Matrix Bool Bool ℂ) :
-    Matrix (Fin n → Bool) (Fin n → Bool) ℂ :=
-  Matrix.of fun x y => ∏ i : Fin n, M i (x i) (y i)
-
 theorem tensorN_one {n : ℕ} :
     tensorN (fun _ : Fin n => (1 : Matrix Bool Bool ℂ)) = 1 := by
   ext x y
@@ -496,11 +479,6 @@ theorem tensorN_mul {n : ℕ} (M N : Fin n → Matrix Bool Bool ℂ) :
   rw [hprod]
   refine Finset.sum_congr rfl fun y _ => ?_
   rw [Finset.prod_mul_distrib]
-
-/-- Transversal clock tick on `n` qubits: `I` on frozen sites, `U` on active sites. -/
-def qubitTick {n : ℕ} (U : Matrix Bool Bool ℂ) (frozen : Finset (Fin n)) :
-    Matrix (Fin n → Bool) (Fin n → Bool) ℂ :=
-  tensorN fun i => if i ∈ frozen then 1 else U
 
 /-- 3-qubit bit-flip encoder `|0⟩ ↦ |000⟩`, `|1⟩ ↦ |111⟩` on `Fin 3 → Bool`. -/
 def rep3V : Matrix (Fin 3 → Bool) Bool ℂ :=
@@ -850,9 +828,6 @@ def giAdd (a b : ℤ × ℤ) : ℤ × ℤ := (a.1 + b.1, a.2 + b.2)
 /-- Gaussian-integer multiplication `(a₁ + a₂ i)(b₁ + b₂ i)`. -/
 def giMul (a b : ℤ × ℤ) : ℤ × ℤ := (a.1 * b.1 - a.2 * b.2, a.1 * b.2 + a.2 * b.1)
 
-/-- Embed `ℤ × ℤ` into `ℂ` as `a.1 + a.2 * i`. -/
-def giToC (a : ℤ × ℤ) : ℂ := (a.1 : ℂ) + (a.2 : ℂ) * Complex.I
-
 private theorem giToC_add (a b : ℤ × ℤ) : giToC (giAdd a b) = giToC a + giToC b := by
   simp only [giToC, giAdd, Int.cast_add]; ring
 
@@ -892,13 +867,6 @@ def bit5Equiv : Fin 32 ≃ (Fin 5 → Bool) where
       cases h3 : x 3 <;> cases h4 : x 4 <;> simp [h0, h1, h2, h3, h4]
 
 /-! #### Single-qubit and 5-qubit Pauli algebra -/
-
-/-- Single-qubit Pauli matrices indexed by `Fin 4` (`0 ↦ I, 1 ↦ X, 2 ↦ Y, 3 ↦ Z`). -/
-def pauliMat : Fin 4 → Matrix Bool Bool ℂ
-  | ⟨0, _⟩ => 1
-  | ⟨1, _⟩ => pauliX
-  | ⟨2, _⟩ => pauliY
-  | ⟨3, _⟩ => pauliZ
 
 /-- Bit flip action of Pauli `p : Fin 4` on `Bool`. -/
 def pauliFlip (p : Fin 4) (b : Bool) : Bool :=
@@ -940,10 +908,6 @@ private theorem pauliMat_mul (r s : Fin 4) :
     pauliMat r * pauliMat s = giToC (pauliMul1 r s).1 • pauliMat (pauliMul1 r s).2 := by
   fin_cases r <;> fin_cases s <;> ext a b <;> cases a <;> cases b <;>
     simp [Matrix.mul_apply, pauliMat, pauliX, pauliY, pauliZ, pauliMul1, giToC]
-
-/-- 5-qubit Pauli string operator `⨂_{i : Fin 5} pauliMat (p i)`. -/
-def pauli5 (p : Fin 5 → Fin 4) : Matrix (Fin 5 → Bool) (Fin 5 → Bool) ℂ :=
-  tensorN fun i => pauliMat (p i)
 
 /-- Bit flip action of 5-qubit Pauli string `p`. -/
 def pauli5Flip (p : Fin 5 → Fin 4) (y : Fin 5 → Bool) : Fin 5 → Bool :=
@@ -994,28 +958,6 @@ private theorem pauli5_mul (p q : Fin 5 → Fin 4) :
   ring
 
 /-! #### Exact `[[5,1,3]]` HaPPY encoder `happyV` -/
-
-/-- Exact sign `(-1)^{adj(x)}` of the 5-cycle graph state on `x : Fin 5 → Bool`. -/
-def happySignInt (x : Fin 5 → Bool) : ℤ :=
-  let adj : ℕ :=
-    (if x 0 && x 1 then 1 else 0) + (if x 1 && x 2 then 1 else 0) +
-    (if x 2 && x 3 then 1 else 0) + (if x 3 && x 4 then 1 else 0) +
-    (if x 4 && x 0 then 1 else 0)
-  if adj % 2 = 0 then 1 else -1
-
-/-- Unnormalized integer entries `4 * happyV x b ∈ {0, 1, -1}` of the `[[5,1,3]]` HaPPY encoder. -/
-def happyVInt (x : Fin 5 → Bool) (b : Bool) : ℤ :=
-  let wt : ℕ :=
-    (if x 0 then 1 else 0) + (if x 1 then 1 else 0) + (if x 2 then 1 else 0) +
-    (if x 3 then 1 else 0) + (if x 4 then 1 else 0)
-  if !b then
-    if wt % 2 = 0 then happySignInt x else 0
-  else
-    if wt % 2 = 1 then happySignInt (fun i => !x i) else 0
-
-/-- Exact 5-qubit `[[5,1,3]]` HaPPY holographic isometry `V : ℂ² → (ℂ²)⊗⁵`. -/
-noncomputable def happyV : Matrix (Fin 5 → Bool) Bool ℂ :=
-  Matrix.of fun x b => (1 / 4 : ℂ) * (happyVInt x b : ℂ)
 
 /-- O(1) lookup table for `happyVInt (bit5Equiv k) b` on `Fin 32 × Bool`. -/
 def happyVInt32 (k : Fin 32) (b : Bool) : ℤ :=
@@ -1351,18 +1293,6 @@ theorem happyV_isometry : happyVᴴ * happyV = 1 := by
 
 /-! #### Exact 16-syndrome Knill–Laflamme conditions and CPTP recovery channel -/
 
-/-- Index of the 16 weight-`≤ 1` single-qubit Pauli errors on 5 qubits:
-`0 ↦ I`, `1 + 3*j + r ↦ pauli (r + 1)` on site `j`. -/
-def happyErrIdx (α : Fin 16) : Fin 5 → Fin 4 :=
-  if α.1 = 0 then fun _ => 0
-  else
-    let k := α.1 - 1
-    fun i => if i.1 = k / 3 then ⟨k % 3 + 1, by omega⟩ else 0
-
-/-- The 16 weight-`≤ 1` error operators `{I} ∪ {X_j, Y_j, Z_j}`. -/
-def happyError (α : Fin 16) : Matrix (Fin 5 → Bool) (Fin 5 → Bool) ℂ :=
-  pauli5 (happyErrIdx α)
-
 private theorem happyError_herm (α : Fin 16) : (happyError α)ᴴ = happyError α :=
   pauli5_herm (happyErrIdx α)
 
@@ -1495,15 +1425,6 @@ theorem happy_knill_laflamme (α β : Fin 16) :
       exact (rot5ErrPerm k).injective.eq_iff
     simp only [hiff]
 
-/-- Syndrome recovery Kraus operators `K_α = P_code * E_αᴴ` for `[[5,1,3]]`. -/
-noncomputable def happyKraus (α : Fin 16) : Matrix (Fin 5 → Bool) (Fin 5 → Bool) ℂ :=
-  (happyV * happyVᴴ) * (happyError α)ᴴ
-
-/-- Exact 16-Kraus syndrome recovery channel for `[[5,1,3]]`. -/
-noncomputable def happyRecovery : Matrix (Fin 5 → Bool) (Fin 5 → Bool) ℂ →ₗ[ℂ]
-    Matrix (Fin 5 → Bool) (Fin 5 → Bool) ℂ :=
-  ∑ α : Fin 16, conjMap (happyKraus α)
-
 private theorem happy_proj_mul_self :
     (happyV * happyVᴴ) * (happyV * happyVᴴ) = happyV * happyVᴴ := by
   calc (happyV * happyVᴴ) * (happyV * happyVᴴ)
@@ -1627,14 +1548,6 @@ private theorem happy_induced_kraus (U : Matrix (Fin 5 → Bool) (Fin 5 → Bool
   exact congrFun (congrFun hmat a) b
 
 /-! #### Production Clifford tick `K = S H` and exact 32-pattern channel evaluation -/
-
-/-- Integer-scaled Clifford gate `√2 · (S H) = [[1, 1], [i, -i]]` on `Bool`. -/
-def cliffordKGI (a b : Bool) : ℤ × ℤ :=
-  if !a then (1, 0) else if !b then (0, 1) else (0, -1)
-
-/-- The exact production transversal Clifford tick `K = S H = (1/√2) [[1, 1], [i, -i]]`. -/
-noncomputable def cliffordK : Matrix Bool Bool ℂ :=
-  ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ • Matrix.of fun a b => giToC (cliffordKGI a b)
 
 private lemma sqrt2_inv_sq :
     ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ * ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ = (2 : ℂ)⁻¹ := by
@@ -1761,10 +1674,6 @@ theorem happyV_transversal_K :
   ring
 
 /-- Induced bulk qubit channel of the `[[5,1,3]]` HaPPY code under freeze pattern `frozen`. -/
-noncomputable def happyChannel (frozen : Finset (Fin 5)) :
-    Matrix Bool Bool ℂ →ₗ[ℂ] Matrix Bool Bool ℂ :=
-  inducedLogicalChannel happyV happyRecovery (conjMap (qubitTick cliffordK frozen))
-
 theorem isChannel_happyChannel (frozen : Finset (Fin 5)) :
     IsChannel (happyChannel frozen) := by
   have htick_iso : (qubitTick cliffordK frozen)ᴴ * qubitTick cliffordK frozen = 1 := by

@@ -13,11 +13,11 @@ Demonstrates shared unprovable holes alongside Disjoint Infinite-Clock Consensus
 
 Experiment C: verified common-domain and common-coordinate two-clock separations
 (matching Parallaxis.Separations):
-  - D1A: negative stabilization defect D = -4 on Finset(SoundVertSync S), where
+  - Sound-vertex defect separation: negative stabilization defect D = -4 on Finset(SoundVertSync S), where
     1-clock is proved >= 0 (MSys.defect_stabField_nonneg).
-  - D1B: negative stabilization defect D = -9 on below-base skip sets Finset(Fin s_sync),
+  - Below-base defect separation: negative stabilization defect D = -9 on below-base skip sets Finset(Fin s_sync),
     where 1-clock is an exact valuation (MSys.defect_belowBaseStabField_eq_zero).
-  - D2: schedule-independent activeChanges = 4 > 2 + 1 = 3 on 2 vertices under Con(T),
+  - Active-change separation: schedule-independent activeChanges = 4 > 2 + 1 = 3 on 2 vertices under Con(T),
     beating the universal 1-clock ceiling MSys.card_activeChanges_oneClock_le.
 """
 
@@ -212,7 +212,7 @@ def check_common_domain_separations():
     ) == (6, 3, 2, 8)
     assert d_bb == -9
 
-    # D2: Schedule-independent activeChanges separation on 2 vertices under Con(T)
+    # Schedule-independent activeChanges separation on 2 vertices under Con(T)
     gc_edges = [
         (0, 1, False, False, 1),
         (0, 0, True, True, 1),
@@ -226,13 +226,13 @@ def check_common_domain_separations():
 
     print("\n=== VERIFIED COMMON-DOMAIN & ACTIVE-CHANGE TWO-CLOCK SEPARATIONS ===")
     print(
-        f"  D1A (soundVertNegSys on Finset(SoundVertSync)): stabs=(5, 1, 1, 1), D_stab={d_sv} < 0 (1-clock >= 0)"
+        f"  soundVert (soundVertNegSys on Finset(SoundVertSync)): stabs=(5, 1, 1, 1), D_stab={d_sv} < 0 (1-clock >= 0)"
     )
     print(
-        f"  D1B (belowBaseNegSys on Finset(Fin 4)):         stabs=(6, 3, 2, 8), D_stab={d_bb} < 0 (1-clock == 0)"
+        f"  belowBase (belowBaseNegSys on Finset(Fin 4)):         stabs=(6, 3, 2, 8), D_stab={d_bb} < 0 (1-clock == 0)"
     )
     print(
-        f"  D2  (grayCodeSys on Fin 2 under Con(T)):        activeChanges={r_gc['active']} > 2+1 "
+        f"  grayCode  (grayCodeSys on Fin 2 under Con(T)):        activeChanges={r_gc['active']} > 2+1 "
         f"(1-clock <= 3 for every clock W)"
     )
 

@@ -1,14 +1,16 @@
 {
-  "digest": "a856799b570f57f739158515195e22843cc662c841721d36fe9e4529b4d2824c",
+  "digest": "1bf2d0ae0be82ae180e225dade62b3687d119429a0a6a89463b4117e2facd124",
   "findings": {
     "arithmetical_realization_and_repair": {
       "kind": "theorem",
       "evidence": {
+        "Headline.cycle_repair_optimum_and_period_floor": "comparator/Solution.lean",
         "Parallaxis.Arith.arith_satisfies_eqs": "Parallaxis/Arith.lean",
         "Parallaxis.Arith.arith_sound_hole_catalysis": "Parallaxis/ArithWitnesses.lean",
         "Parallaxis.Arith.arith_sound_hole_rebound": "Parallaxis/ArithWitnesses.lean",
         "Parallaxis.Arith.arith_vacuum_ignition": "Parallaxis/ArithWitnesses.lean",
         "Parallaxis.Repair.Cycle.arithmetic_optimum": "Parallaxis/RepairRing.lean",
+        "Parallaxis.Repair.Cycle.period_floor": "Parallaxis/RepairPrice.lean",
         "Parallaxis.Repair.Graph.arithmetic_compression": "Parallaxis/RepairSystem.lean"
       },
       "uses": ["timewarp_interval_consensus"],
@@ -18,6 +20,7 @@
     "endogenous_clocks": {
       "kind": "theorem",
       "evidence": {
+        "Headline.endogenous_mutual_clocking_and_vacuum_immunity": "comparator/Solution.lean",
         "Parallaxis.logical_reciprocity": "Parallaxis/Endogenous.lean",
         "Parallaxis.mutual_rigidity_dichotomy": "Parallaxis/Endogenous.lean",
         "Parallaxis.mutual_starvation_witness": "Parallaxis/Endogenous.lean",
@@ -71,12 +74,13 @@
         "Parallaxis.Quantum.radial125_simultaneous_three_zones": "Parallaxis/QuantumRadial.lean"
       },
       "uses": ["quantum_singleton_and_happy513"],
-      "direct": [],
+      "direct": ["quantum_singleton_and_happy513"],
       "page": "docs/quantum-clock-correction.md"
     },
     "schism_and_heyting_parallax": {
       "kind": "theorem",
       "evidence": {
+        "Headline.quantified_schism_and_heyting_interval_dichotomy": "comparator/Solution.lean",
         "Parallaxis.Heyting.HFrame.crossed_iff_allTraces": "Parallaxis/TraceLaw.lean",
         "Parallaxis.Heyting.flat_heyting_card_chainChanges_le_two": "Parallaxis/Heyting.lean",
         "Parallaxis.Heyting.parallaxFrame5_rulerLock": "Parallaxis/Heyting.lean",

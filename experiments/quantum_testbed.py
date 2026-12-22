@@ -428,7 +428,7 @@ def run_testbed_1(channel_fn: ChannelFn | None = None) -> dict[str, object]:
         adh_frozen_match <= TOL, f"ADH frozen-pair match failed: {adh_frozen_match:.3e}"
     )
 
-    # Maintained D10 negative control: unrecoverable encoder using the same u0, u1, u2
+    # Maintained unrecoverable negative control: unrecoverable encoder using the same u0, u1, u2
     V_bad = build_unrecoverable_adh_control(X3, Z3)
     bad_logical_err = float(np.linalg.norm(kron_all([u0, u1, u2]) @ V_bad - V_bad @ X3))
     require(
@@ -484,7 +484,7 @@ def run_testbed_1(channel_fn: ChannelFn | None = None) -> dict[str, object]:
         f"frozen-pair ||drho|| = {adh_frozen_match:.2e}"
     )
     print(
-        "  -> D10 negative control (unrecoverable site-2 encoder, same u0,u1,u2): "
+        "  -> Unrecoverable negative control (site-2 encoder, same u0,u1,u2): "
         f"active-pair match = {bad_active_match:.2e}, logical-0/1 active-pair diff = {bad_logical_sep:.2e}, "
         f"decoupling(E=2) = {bad_decoupling_e2:.6f} (REJECTED as unrecoverable)"
     )
@@ -1181,7 +1181,7 @@ def run_testbed_4() -> dict[str, object]:
     )
 
     # 4B: 4-qubit cut (A={0,1} | B={2,3}) — report 1-body marginal invariance and
-    # the named 2-body local interaction energy <H_int> separately (D11).
+    # the named 2-body local interaction energy <H_int> separately.
     I2 = np.eye(2, dtype=complex)
     X = np.array([[0, 1], [1, 0]], dtype=complex)
     Y = np.array([[0, -1j], [1j, 0]], dtype=complex)
@@ -1195,7 +1195,7 @@ def run_testbed_4() -> dict[str, object]:
     U_intra_2 = expm_hermitian(np.kron(X, X) + np.kron(Z, Z), -1j * (math.pi / 6.0))
     U_intra_4 = np.kron(U_intra_2, U_intra_2)
 
-    # Named local two-body interaction Hamiltonian (D11 negative control):
+    # Named local two-body interaction Hamiltonian (negative control):
     H_int = -(kron_all([Z, Z, I2, I2]) + kron_all([I2, I2, Z, Z]))
 
     print(
@@ -1229,7 +1229,7 @@ def run_testbed_4() -> dict[str, object]:
         )
         psi = U_intra_4 @ U_cut_4 @ psi
 
-    # Assert step 0, step 1, and D11 negative control explicitly:
+    # Assert step 0, step 1, and local interaction negative control explicitly:
     require(cut_rows[0][1] <= TOL, f"Step 0 expected S(rho_A)=0, got {cut_rows[0][1]}")
     require(
         abs(cut_rows[1][1] - 2.0 * math.log(2)) <= TOL,
@@ -1246,16 +1246,16 @@ def run_testbed_4() -> dict[str, object]:
     delta_e_int = cut_rows[1][3] - cut_rows[0][3]
     require(
         abs(delta_e_int - 2.0) <= TOL,
-        f"D11 negative control expected d<H_int>=+2.0 on step 0->1, got {delta_e_int}",
+        f"Interaction-energy negative control expected d<H_int>=+2.0 on step 0->1, got {delta_e_int}",
     )
     # Explicitly verify that 1-body marginal invariance coexists with nonzero 2-body energy shift:
     blanket_no_local_energy_change = abs(delta_e_int) <= TOL
     require(
         not blanket_no_local_energy_change,
-        "D11 negative control failed to reject blanket no-local-energy-change inference",
+        "Interaction-energy negative control failed to reject blanket no-local-energy-change inference",
     )
     print(
-        f"  -> VERIFIED [4B] (D11 separation): all 1-body marginals stay I/2 (<= {TOL:.0e}), "
+        f"  -> VERIFIED [4B]: all 1-body marginals stay I/2 (<= {TOL:.0e}), "
         "establishing invariance of single-qubit observables only; on the same step 0->1, "
         f"<H_int> for H_int = -Z0 Z1 - Z2 Z3 shifts by +{delta_e_int:.1f} (-2 -> 0), "
         "rejecting any blanket no-local-energy-change inference."
@@ -1265,13 +1265,13 @@ def run_testbed_4() -> dict[str, object]:
 
 
 # ---------------------------------------------------------------------------
-# TESTBED 5: Maintained Fault-Detection Self-Tests (D9 Closure)
+# TESTBED 5: Maintained Fault-Detection Self-Tests
 # ---------------------------------------------------------------------------
 
 
 def run_fault_detection_tests() -> None:
     print("\n" + "=" * 78)
-    print("TESTBED 5: MAINTAINED FAULT-DETECTION SELF-TESTS (D9)")
+    print("TESTBED 5: MAINTAINED FAULT-DETECTION SELF-TESTS")
     print("=" * 78)
 
     # Mutation 1: zero-output channel must fail state-validity check
