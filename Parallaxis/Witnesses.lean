@@ -387,8 +387,8 @@ theorem sound_negative_stab_defect :
 
 /-! ### Witness 5: 1-Clock Finite-Clock Catalysis (`D_holes = +1`) -/
 
-/-- 4-vertex single-clock system illustrating escape from Pacman via a finite
-(unsound-yet-consistent) clock `W_{0,3} = {0, 1}`:
+/-- 4-vertex single-clock system illustrating escape from single-clock rigidity
+via a finite (unsound-yet-consistent) clock `W_{0,3} = {0, 1}`:
 - `x0 <-> ~(Box(~x1) & ~Box(x2) & Box(x0) & ~Box(~x2))`
 - `x1 <-> ~(True)`
 - `x2 <-> Box(x1)`

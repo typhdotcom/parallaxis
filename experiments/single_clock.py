@@ -263,7 +263,7 @@ def main():
                         rebound_ex = (edges, nu, base_vals, s, a, b, res, dh)
 
     print(
-        f"\n=== SINGLE-CLOCK SCAN: verified Time-Warp, Sound Pacman, and baselines on {checked} pairs (0 exceptions) ==="
+        f"\n=== SINGLE-CLOCK SCAN: verified Time-Warp, infinite-clock rigidity, and baselines on {checked} pairs (0 exceptions) ==="
     )
     for k, c in sorted(counts.items()):
         print(f"  {k}: {c}")

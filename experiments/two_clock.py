@@ -249,7 +249,7 @@ def main():
     }
 
     counts = Counter()
-    best_super_pacman = (0, None)
+    best_excess_delay = (0, None)
     best_pos_d_holes1 = (0, None)
     best_neg_d_holes1 = (0, None)
     best_neg_d_stab = (0, None)
@@ -276,10 +276,10 @@ def main():
             if r["lim"] != base["lim"]:
                 counts["sound_flips_limit"] += 1
             if r["stab"] > base["stab"] + pop:
-                counts["super_pacman"] += 1
+                counts["sound_excess_delay"] += 1
                 excess = r["stab"] - (base["stab"] + pop)
-                if excess > best_super_pacman[0]:
-                    best_super_pacman = (excess, (edges, nu, res, m))
+                if excess > best_excess_delay[0]:
+                    best_excess_delay = (excess, (edges, nu, res, m))
             if r["stab"] < base["stab"]:
                 counts["sound_accelerates_stab"] += 1
 
@@ -318,11 +318,11 @@ def main():
         f"  max elapsed stab on 3 vertices with |M|<=3 (1-clock skip-budget <= 7): {max_stab}"
     )
 
-    if best_super_pacman[1]:
-        edges, nu, res, m = best_super_pacman[1]
+    if best_excess_delay[1]:
+        edges, nu, res, m = best_excess_delay[1]
         sk = [i for i in range(3) if (m >> i) & 1]
         print(
-            f"\n--- VACUUM IGNITION / SUPER-PACMAN (+{best_super_pacman[0]}, M={sk}) ---"
+            f"\n--- VACUUM IGNITION / EXCESS STABILIZATION DELAY (+{best_excess_delay[0]}, M={sk}) ---"
         )
         print(fmt_bimodal(n_verts, edges, nu))
         for label, mk in [("M=[]", 0), (f"M={sk}", m)]:

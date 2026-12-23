@@ -32,7 +32,7 @@ Additional results proved across the library:
 
 ## Documentation
 
-- [Multi-Clock Dynamics, Rigidity, and Synchronization](docs/clocks-and-rigidity.md) — Time-Warp, Sound Pacman Rigidity, `Descent` defects, multi-clock Interval Law, consensus, sharp `MGSys` optimality, `parallaxis_tfae`, and `2t + 1` majority clock-skew recovery.
+- [Multi-Clock Dynamics, Rigidity, and Synchronization](docs/clocks-and-rigidity.md) — Time-Warp, infinite-clock rigidity, `Descent` defects, multi-clock Interval Law, consensus, sharp `MGSys` optimality, `parallaxis_tfae`, and `2t + 1` majority clock-skew recovery.
 - [Arithmetical Realization, Schedule Repair, and Endogenous Clocks](docs/arithmetic-and-repair.md) — GL-to-arithmetic compilation via `Incomplete`, functional-graph compression, cycle twist-parity optima, mutual clocking, and catalytic vacuum immunity.
 - [Quantified Schism and 2D Heyting Parallax](docs/schism-and-heyting.md) — `QFm` `parity` schism, Heyting–GL `(□_i, □_c)` ruler lock, flat vs. sawtooth Interval Law dichotomy, fork frames, crossed trace laws, and `CheckerStack` order.
 - [Quantum Clock Error Correction and Radial HaPPY RG Flow](docs/quantum-clock-correction.md) — Hamming-ball gap dichotomy, Choi certificates, ADH decoupling, operational no-cloning Quantum Singleton bound, 3-qubit bit-flip vs. `[[5,1,3]]` HaPPY channels, 125-clock stratification, and i.i.d. Bernoulli RG limits.

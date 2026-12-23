@@ -6,7 +6,7 @@ The Python scripts under `experiments/` are standalone numerical and exhaustive-
 
 Run the five discrete scans with `nu tasks.nu experiments`:
 
-- [`experiments/single_clock.py`](../experiments/single_clock.py) — checks both single-clock negative controls (`singleSkipCtrl`, `chainCtrl`), verifies Time-Warp, Sound Pacman Rigidity, and single-clock ceilings across 80,000 `(system, axiom-set)` pairs, and locates finite-clock hole catalysis and rebound.
+- [`experiments/single_clock.py`](../experiments/single_clock.py) — checks both single-clock negative controls (`singleSkipCtrl`, `chainCtrl`), verifies Time-Warp, infinite-clock rigidity, and single-clock ceilings across 80,000 `(system, axiom-set)` pairs, and locates finite-clock hole catalysis and rebound.
 - [`experiments/two_clock.py`](../experiments/two_clock.py) — scans 15,000 3-vertex bimodal systems on `M ⊆ {0, 1, 2}` and 5,000 systems on disjoint even/odd infinite clocks, checking `soundVertNegSys`, `belowBaseNegSys`, and `grayCodeSys`.
 - [`experiments/heyting_parallax.py`](../experiments/heyting_parallax.py) — checks `parallaxFrame5` ruler lock, purely constructive holes, bimodal `HSys` ignition, and `sawtoothFrame N` Gödel oscillation.
 - [`experiments/fork_scan.py`](../experiments/fork_scan.py) — enumerates all 32 fork masks through height five, checker word pairs, crossed laws, and Gödel traces.

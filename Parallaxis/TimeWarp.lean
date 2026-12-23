@@ -4,7 +4,7 @@ public import Parallaxis.Interval
 public import Descent.Core.Defect
 
 /-!
-# 1-Clock Time-Warp, Sound Pacman Rigidity, and the Stabilization Descent Defect
+# 1-Clock Time-Warp, Infinite-Clock Rigidity, and the Stabilization Descent Defect
 
 For a single-clock system `S : MSys V E Unit`, changing the provability clock
 from `fullClock` (`fun _ => true`) to any clock `W : Clock` acts by Mostowski
@@ -12,7 +12,7 @@ collapse:
 
 1. **`MSys.val_timeWarp`**: `S.val1 W n v = S.valBase (ticks W n) v` for every
    clock `W` (infinite or finite), every level `n`, and every vertex `v`.
-2. **Sound Pacman Rigidity**: for every infinite clock `W`,
+2. **Infinite-Clock Rigidity**: for every infinite clock `W`,
    - `limit_eq_of_isInfinite`: asymptotic limits are unchanged;
    - `provable_iff_of_isInfinite` and `isHole_iff_of_isInfinite`: provability
      and holes are strictly invariant;
@@ -186,7 +186,7 @@ theorem val_timeWarp (S : MSys V E Unit) (W : Clock) (n : ℕ) (v : V) :
         exact hstep
     simp only [decide_eq_decide.mpr hbox]
 
-/-! ### Sound Pacman Rigidity (Infinite Clocks) -/
+/-! ### Infinite-Clock Rigidity -/
 
 /-- Under any infinite clock `W`, every vertex has the same asymptotic limit as in base `T`. -/
 theorem limit_eq_of_isInfinite (S : MSys V E Unit) {W : Clock} (hW : IsInfinite W) (v : V) :
@@ -216,7 +216,7 @@ theorem provable_iff_of_isInfinite (S : MSys V E Unit) {W : Clock} (hW : IsInfin
     rw [val_timeWarp]
     exact h (ticks W m) rfl
 
-/-- **Pacman Hole Invariance.** No infinite (sound) clock extension can ever
+/-- **Infinite-Clock Hole Invariance.** No infinite (sound) clock extension can ever
 cure or spawn a single hole in a re-solved single-clock system. -/
 theorem isHole_iff_of_isInfinite (S : MSys V E Unit) {W : Clock} (hW : IsInfinite W) (v : V) :
     S.IsHole (constClock W) W v ↔ S.IsHole (constClock fullClock) fullClock v := by
@@ -236,7 +236,7 @@ theorem holeCount_eq_of_isInfinite [Fintype V] (S : MSys V E Unit) {W : Clock} (
   ext v
   simp [isHole_iff_of_isInfinite S hW v]
 
-/-! ### Exact Stabilization Time and Sound Pacman Delay -/
+/-! ### Exact Stabilization Time and Missing-Level Delay -/
 
 /-- Exact stabilization level of a single-clock system `S` under clock `W`:
 the least `N` from which every vertex permanently equals its limit. -/
@@ -288,7 +288,7 @@ theorem stab_eq_zero_of_base_zero [Fintype V] (S : MSys V E Unit) (W : Clock)
     exact hconst N v
   exact Nat.eq_zero_of_le_zero (S.stab_le W fun n _ v => by rw [hlim]; exact hconst n v)
 
-/-- **Sound Pacman Delay Formula.** Whenever `s = stab S fullClock > 0` and `W`
+/-- **Missing-Level Delay Formula.** Whenever `s = stab S fullClock > 0` and `W`
 ticks at every level `m ≥ s`, stabilization under `W` shifts by exactly the
 number of missing levels below `s`:
 `stab S W = s + |{m < s : W m = false}|`. -/
@@ -467,7 +467,7 @@ theorem limit_freeze_of_bounded (S : MSys V E Unit) {W : Clock} {N : ℕ}
 
 /-- A finite clock whose total tick count reaches base stabilization `s`
 preserves both limits and holes identically—only clocks starved strictly below
-`s` can escape the Pacman treadmill. -/
+`s` can escape single-clock rigidity. -/
 theorem isHole_iff_of_bounded_ge_stab [Fintype V] (S : MSys V E Unit) {W : Clock} {N : ℕ}
     (hW : ∀ m ≥ N, W m = false) (hge : S.stab fullClock ≤ ticks W N) (v : V) :
     S.IsHole (constClock W) W v ↔ S.IsHole (constClock fullClock) fullClock v := by
